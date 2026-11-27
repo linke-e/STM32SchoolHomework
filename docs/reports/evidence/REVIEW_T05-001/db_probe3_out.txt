@@ -1,0 +1,44 @@
+[message-id index only] PAGE 1000 (1h window): rows=1000 1.6 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] SERIES 1h plain: rows=721 1.7 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] SERIES 1h +device join: rows=721 2.0 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] SERIES 1d plain: rows=17281 47.4 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] SERIES 7d plain: rows=120000 351.6 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] SERIES 7d +device join: rows=120000 360.1 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] LATEST single value: rows=1 0.0 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id index only] write 1000 msg x 2 values (single tx): 21.4 ms
+[message-id + 4-col query index] PAGE 1000 (1h window): rows=1000 1.5 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id + 4-col query index] SERIES 1h plain: rows=721 1.7 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id + 4-col query index] SERIES 1h +device join: rows=721 2.2 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_query (device_id=? AND sensor_id=? AND metric_key=? AND message_id=?)
+[message-id + 4-col query index] SERIES 1d plain: rows=17281 45.4 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id + 4-col query index] SERIES 7d plain: rows=120000 344.2 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id + 4-col query index] SERIES 7d +device join: rows=120000 428.9 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_query (device_id=? AND sensor_id=? AND metric_key=? AND message_id=?)
+[message-id + 4-col query index] LATEST single value: rows=1 0.0 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[message-id + 4-col query index] write 1000 msg x 2 values (single tx): 25.0 ms

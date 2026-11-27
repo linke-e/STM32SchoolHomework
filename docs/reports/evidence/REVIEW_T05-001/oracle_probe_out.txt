@@ -1,0 +1,86 @@
+
+======== P1 regex $ anchor: ID with trailing newline accepted? ========
+'stm32_001' ID_RE.match -> True
+'stm32_001\n' ID_RE.match -> True
+'stm32_001\r' ID_RE.match -> False
+'stm32_001\x00' ID_RE.match -> False
+topic with trailing newline -> ('stm32_001', 'telemetry')
+command_id with trailing newline validate_command -> True
+
+======== P2 telemetry: status=error with error_code=0 ========
+telemetry error/0 -> valid = True [] []
+telemetry unavailable w/ 9999 -> valid = True warnings: []
+sensor_status unavailable w/ 9999 -> valid = True warnings: ['error_code=9999 Ϊδע���루DATA_SCHEMA ��5�������뾭 ADR��', 'unavailable ״̬�� DATA_SCHEMA ��3 ӦЯ�� error_code=2003']
+telemetry error w/ UNREGISTERED 9999 -> valid = True []
+sensor_status error w/ UNREGISTERED 9999 -> valid = True ['error_code=9999 Ϊδע���루DATA_SCHEMA ��5�������뾭 ADR��']
+
+======== P3 integer widths / precision ========
+sequence=2^40 uptime=2^40 -> valid = True
+precision>1 decimal -> valid = True warn: ["ָ�� 'temperature_c'=25.123456 ���ȳ��� 1 λС�������Ͷ�Լ�������ն˲��ܾ���"]
+integer-valued metric (25) + unknown key -> valid = True [] ["δע��ָ��� 'bogus_key'��DATA_SCHEMA ��2 ע����⣬�� ADR ǰ������Ϊ��Чָ����⣩"]
+
+======== P4 resync semantics: false SOF adjacent to real frame / overrun byte loss ========
+noise AA55 + real: events=['crc_error'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+noise AA55 AA55 + real: events=['crc_error'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+control: noise 00FF + real: events=['frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+overrun sim (A loses 6 bytes mid-frame) + B: events=['crc_error'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+bad CRC + real: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+bad version + real: events=['version_error', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 1, 'buffer_overflow': 0}
+unknown type + real: events=['unknown_type', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 1, 'dropped_frames': 0, 'buffer_overflow': 0}
+payload invalid + real: events=['payload_bad', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 1, 'buffer_overflow': 0}
+length>512 + real: events=['length_error', 'frame'] counters={'crc_errors': 0, 'length_errors': 1, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+
+======== P5 JSON details: dup keys / non-ASCII / NaN / inf ========
+dup key last-wins: True []
+NaN: False
+1e999: False
+non-ASCII message (RESPONSE) -> True
+non-ASCII raw frame bytes: b'\xaaU\x01\x11\x00\x00\x00I\x00{"command_id":"c1","result":"success","error_code":0,"message":"\xe6\xb8\xa9\xe5\xba\xa6U"}\xd2\xf8'
+bool as sequence: False
+float uptime 1.0: False
+top-level array: False | empty payload: False
+empty payload HEARTBEAT via parser: ['payload_bad']
+
+======== P6 MQTT envelope shapes: response/command without time fields; response.data validation ========
+response w/o timestamp/gateway_uptime/data -> {'valid': True, 'errors': [], 'warnings': []}
+query success response data=garbage -> valid = True
+command w/o timestamp_utc_ms -> True
+command timestamp_utc_ms=null -> True
+command with gateway_uptime_ms -> True
+schema_version='abc' -> (False, "���汾��ͬ: got='abc' cur='1.0'")
+schema_version='1' -> (True, '���汾��ͬ�����ܣ�δ֪��ѡ�ֶκ��ԣ�')
+schema_version='1.0.5' -> (True, '���汾��ͬ�����ܣ�δ֪��ѡ�ֶκ��ԣ�')
+schema_version='01.0' -> (False, "���汾��ͬ: got='01.0' cur='1.0'")
+schema_version='1.x' -> (True, '���汾��ͬ�����ܣ�δ֪��ѡ�ֶκ��ԣ�')
+schema_version=' 1.0' -> (False, "���汾��ͬ: got=' 1.0' cur='1.0'")
+schema_version='1' accepted as message: True
+message_id len 65 -> False
+message_id 'a b/c#' -> True
+message_id with trailing newline -> True
+
+======== P7 LWT fixed message_id vs message_id idempotency ========
+  online#1: message_id='u-1' first_time=True
+  LWT offline#1: message_id='lwt-offline' first_time=True
+  online#2: message_id='u-2' first_time=True
+  LWT offline#2 (after reconnect): message_id='lwt-offline' first_time=False
+  LWT gateway_uptime_ms fixed at connect: 1000
+
+======== P8 command parameter strictness / precedence ========
+set_sampling_interval extra key: {'accepted': True, 'result': 'success', 'error_code': 0, 'message': 'accepted', 'forward_to_uart': True}
+interval_ms=5000.0: 1002
+interval_ms=True: 1002
+interval_ms='5000': 1002
+device mismatch + unknown cmd: {'accepted': False, 'result': 'rejected', 'error_code': 1004, 'message': "device_id 'other' ��ƥ�䱾���� 'stm32_001'", 'forward_to_uart': False}
+device ok + cmd None + params None: {'accepted': False, 'result': 'rejected', 'error_code': 1001, 'message': "δ֪���� 'None'���������⣩", 'forward_to_uart': False}
+device missing: 1004
+
+======== P9 rate limiting pairs ========
+hb lost t=0: True  t=30s: False  recovered t=40s: True  lost t=41s: True
+uart_error_rate_high t=0: True  t=61s: True
+wifi_disconnected with severity=info: {'valid': True, 'errors': [], 'warnings': ["severity='info' ��ע���Ĭ�� 'error' ��һ�£�����ƫ���˵����"]}
+status wifi_rssi_dbm=500: True
+status missing firmware_version key: True
+status with extra key: True
+
+======== P10 timeout budget (v1.1 text values) ========
+STM32 exec deadline 1000ms x3 attempts + 2x500ms gaps = 4000 ms vs Qt timeout 5000ms

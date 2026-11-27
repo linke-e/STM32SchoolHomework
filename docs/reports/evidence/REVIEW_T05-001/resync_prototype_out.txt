@@ -1,0 +1,19 @@
+noise AA55 + real: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+noise AA55 AA55 + real: events=['crc_error', 'crc_error', 'frame'] counters={'crc_errors': 2, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+control: noise 00FF + real: events=['frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+overrun sim (A loses 6 bytes at 40) + B: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+overrun sim (A loses 1 bytes at 20) + B: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+overrun sim (A loses 2 bytes at 12) + B: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+overrun sim (A loses 30 bytes at 30) + B: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+bad CRC + real: events=['crc_error', 'frame'] counters={'crc_errors': 1, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+bad version + real: events=['version_error', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 1, 'buffer_overflow': 0}
+unknown type + real: events=['unknown_type', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 1, 'dropped_frames': 0, 'buffer_overflow': 0}
+payload invalid + real: events=['payload_bad', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 1, 'buffer_overflow': 0}
+length>512 + real: events=['length_error', 'frame'] counters={'crc_errors': 0, 'length_errors': 1, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+single valid: events=['frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+glued two valid: events=['frame', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+AA54 bad SOF + real: events=['frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+bytewise valid (0.5ms/byte): events=['frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+timeout half-frame then new: events=['timeout_drop', 'frame'] counters={'crc_errors': 0, 'length_errors': 0, 'unknown_type': 0, 'dropped_frames': 1, 'buffer_overflow': 0}
+AA55 pattern flood x40 + real: events=['length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error'] counters={'crc_errors': 0, 'length_errors': 37, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}
+nested false frame: AA55 <hdr len=40> AA55 <..> + real: events=['crc_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error', 'length_error'] counters={'crc_errors': 1, 'length_errors': 7, 'unknown_type': 0, 'dropped_frames': 0, 'buffer_overflow': 0}

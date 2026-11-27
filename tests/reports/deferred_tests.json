@@ -1,0 +1,65 @@
+{
+  "comment": "Agent 05 声明但 M0 不可执行的测试清单（状态强制 NOT_RUN）。run_vectors.py 会把本清单附加进报告。",
+  "declared_tests": [
+    {
+      "id": "T-QT-001",
+      "title": "tst_json_validate — Qt MQTT 消息校验重放 TV-MQTT 向量",
+      "status": "NOT_RUN",
+      "reason": "被测代码（Agent 03 infrastructure）与 Qt 构建环境（G11/O3）未交付",
+      "depends_on": ["Agent 03 MqttService", "Qt 6.0 + qtmqtt 构建"],
+      "vectors": "tests/vectors/TV-MQTT/tv-mqtt.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-QT-002",
+      "title": "tst_repository — Repository 写入规则重放 TV-DB 向量（--impl product）",
+      "status": "NOT_RUN",
+      "reason": "产品迁移与 Repository 未交付（Agent 03）；当前仅 fixture 可执行",
+      "depends_on": ["Agent 03 迁移 001 + TelemetryRepository"],
+      "vectors": "tests/vectors/TV-DB/tv-db.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-QT-003",
+      "title": "tst_command_ui_states — UI 四态与迟到响应",
+      "status": "NOT_RUN",
+      "reason": "Agent 04 UI 未开始（M2）",
+      "depends_on": ["Agent 04 presentation 层"],
+      "vectors": "tests/vectors/TV-CMD/tv-cmd.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-INT-001",
+      "title": "Broker 重启恢复（ESP 重连 + Qt 重订阅）",
+      "status": "NOT_RUN",
+      "reason": "EMQX 未部署（Agent 06 遗留项 O2）；脚本就绪：scripts/mqtt_broker_restart_test.py",
+      "depends_on": ["O2 EMQX 实测版本固定", "MQTT 凭据配置"],
+      "mode": "SIMULATED",
+      "label_note": "真实 Broker 属 SIMULATED/HARDWARE 边界：Broker 为真实进程，链路无硬件"
+    },
+    {
+      "id": "T-INT-002",
+      "title": "QoS 1 重复/乱序注入 → Qt 幂等断言",
+      "status": "NOT_RUN",
+      "reason": "依赖 T-INT-001 的 Broker 与 Qt 端运行",
+      "depends_on": ["T-INT-001", "Agent 03 Qt 应用可运行"],
+      "tool": "mqtt_simulator.py attack",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-INT-003",
+      "title": "Wi-Fi 断开恢复 / LWT offline→online（真实 ESP）",
+      "status": "NOT_RUN",
+      "reason": "无硬件（HARDWARE 场景，M3/M4 由 Agent 06 组织）",
+      "depends_on": ["Agent 01/02 固件", "真实 ESP-01S + STM32"],
+      "mode": "HARDWARE"
+    },
+    {
+      "id": "T-SOAK-001",
+      "title": "24h 稳定性（Soak）",
+      "status": "NOT_RUN",
+      "reason": "M4 阶段任务（Agent 05/06 协作）",
+      "mode": "HARDWARE"
+    }
+  ]
+}

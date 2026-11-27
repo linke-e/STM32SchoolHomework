@@ -1,0 +1,5 @@
+{
+  "comment": "TV-CRC-008 使用的恰好 512 字节 payload 字面值（pad=316 个 x）。UTF-8 编码后长度必须为 512。",
+  "payload_utf8_length": 512,
+  "payload": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}],\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+}

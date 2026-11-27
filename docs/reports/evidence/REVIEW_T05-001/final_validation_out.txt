@@ -1,0 +1,28 @@
+DDL executes: OK
+user_version = 1
+objects: [('index', 'idx_command_history_dev_created'), ('index', 'idx_device_events_dev_occurred'), ('index', 'idx_telemetry_messages_dev_recv'), ('index', 'idx_telemetry_values_message'), ('table', 'command_history'), ('table', 'device_events'), ('table', 'devices'), ('table', 'sensors'), ('table', 'telemetry_messages'), ('table', 'telemetry_values')]
+sensors PK columns: ['device_id', 'sensor_id']
+telemetry_values FKs: [(0, 0, 'sensors', 'device_id', 'device_id', 'NO ACTION', 'NO ACTION', 'NONE'), (0, 1, 'sensors', 'sensor_id', 'sensor_id', 'NO ACTION', 'NO ACTION', 'NONE'), (1, 0, 'telemetry_messages', 'message_id', 'message_id', 'NO ACTION', 'NO ACTION', 'NONE')]
+harmful index present? False
+FK child index present? True
+rejected 4-col index in DDL? False
+OK   docs/reports/REVIEW_T05-001_o1.md
+OK   docs/reports/M0_GATE_REVIEW.md
+OK   docs/decisions/ADR/ADR-0003-o1-review-adjudication-v12.md
+OK   docs/decisions/IMPACT_ANALYSIS_ADR-0003.md
+OK   docs/decisions/IMPACT_ANALYSIS_TEMPLATE.md
+OK   docs/decisions/ADR/README.md
+OK   docs/decisions/ADR/ADR-TEMPLATE.md
+OK   tests/reports/SIMULATED/RPT-T05-001_tv_vectors_simulated.md
+broken markdown links: none
+docs/protocol/UART_PROTOCOL.md: 1.2.0
+docs/protocol/MQTT_PROTOCOL.md: 1.2.0
+docs/protocol/DATA_SCHEMA.md: 1.2.0
+docs/database/DATABASE_SCHEMA.md: 1.2.0
+docs/agents/INTERFACE_CONTRACTS.md: 1.2.0
+docs/development/TEST_PLAN.md: 1.2.0
+docs/architecture/SYSTEM_ARCHITECTURE.md: 1.0.1
+README.md: V1.2.0
+UART sections: 1 2 2.1 2.2 2.3 3 4 4.1 4.2 4.3 4.4 4.5 4.6 5 6 6.1 6.2 7 8 9 10 11 12
+MQTT sections: 1 2 3 3.1 3.2 3.3 4 5 6 6.1 6.2 7 7.1 7.2 7.3 7.4 8 9 10 11 12
+DATA_SCHEMA sections: 1 2 3 4 5 6 7

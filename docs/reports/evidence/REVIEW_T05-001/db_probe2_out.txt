@@ -1,0 +1,19 @@
+E1 on v1.2: sensors rows = [('stm32_001', 'sensor_001'), ('stm32_002', 'sensor_001')]
+E1 on v1.2: values by device = [('stm32_001', 25.0), ('stm32_002', 30.0)]
+E1 on v1.2: composite FK enforced -> FOREIGN KEY constraint failed
+
+E2 on v1.2: 2 devices x 60000 messages x 3 values
+[PAGE last 1000] rows=1000 2.0 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[SERIES 1h (join on device)] rows=721 3.6 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_query (device_id=? AND sensor_id=? AND metric_key=? AND message_id=?)
+[SERIES 1h (no device join cond)] rows=721 2.0 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)
+[SERIES 30d (join on device)] rows=60000 204.8 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_query (device_id=? AND sensor_id=? AND metric_key=? AND message_id=?)
+fk check: []
+integrity: ('ok',)

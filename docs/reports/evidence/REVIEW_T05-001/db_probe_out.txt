@@ -1,0 +1,26 @@
+=== E1: sensors global PK (v1.1) with two devices both owning sensor_001 ===
+sensors rows: [('sensor_001', 'stm32_001')]
+value 30.0 (belongs to stm32_002) joined to sensor owner: [('stm32_001', 30.0)]
+history query for stm32_001 joined via sensors: [(25.0,)]
+
+=== E2: query plans / timing with 60k messages x 3 values (~3.5 days at 5 s) ===
+[v1.1 indexes (as frozen)] PAGE(1000): rows=1000 7284.4 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SCAN v
+[v1.1 indexes (as frozen)] SERIES(1h): rows=721 23052.5 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_sensor_metric (sensor_id=? AND metric_key=?)
+[+ telemetry_values(message_id)] PAGE(1000): rows=1000 1.6 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_tv_message (message_id=?)
+[+ telemetry_values(message_id)] SERIES(1h): rows=721 23147.9 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_telemetry_values_sensor_metric (sensor_id=? AND metric_key=?)
+[+ (sensor_id, metric_key, message_id)] PAGE(1000): rows=1000 1.6 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_tv_message (message_id=?)
+[+ (sensor_id, metric_key, message_id)] SERIES(1h): rows=721 1.8 ms
+      SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)
+      SEARCH v USING INDEX idx_tv_sensor_metric_message (sensor_id=? AND metric_key=? AND message_id=?)
+
+FK child-key check (PRAGMA foreign_key_check): []

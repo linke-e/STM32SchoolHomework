@@ -1,0 +1,9 @@
+# Agent 05 测试工具依赖
+# 安装：python -m pip install -r tools/simulators/requirements.txt
+#
+# 注意：本机 pip 代理不可用时安装会失败（2026-11-27 实测，代理 127.0.0.1:7897 拒绝连接）。
+# 全部向量执行与 UART 模拟器**不依赖任何第三方包**（纯标准库 + 可选 pyserial），
+# paho-mqtt 仅 MQTT gateway/attack 模式需要（validate 模式无需）。
+
+pyserial>=3.5 ; # 串口模式（已装 3.5）
+paho-mqtt>=1.6 ; # MQTT gateway/attack 传输层（未装；装好后 mqtt_simulator 自动选用）

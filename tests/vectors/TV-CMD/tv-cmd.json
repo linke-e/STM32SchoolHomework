@@ -1,0 +1,367 @@
+{
+  "domain": "TV-CMD",
+  "vector_set_version": "1.0.0",
+  "created": "2026-11-27",
+  "owner": "Agent 05",
+  "doc_basis": {
+    "MQTT_PROTOCOL.md": "1.1.0",
+    "UART_PROTOCOL.md": "1.1.0",
+    "DATA_SCHEMA.md": "1.1.0",
+    "INTERFACE_CONTRACTS.md": "1.1.0",
+    "TEST_PLAN.md": "1.1.0"
+  },
+  "conventions": {
+    "input.decision": "ESP 侧命令校验：command envelope + self_device_id → 裁决 {accepted, result, error_code, forward_to_uart}",
+    "input.lifecycle": "命令生命周期：pending → 终态；Qt 默认超时 5000 ms；迟到 response 入库不改终态",
+    "matrix": "result×error_code 冻结矩阵：unknown_command=1001 / invalid_parameters=1002 / parameter_out_of_range=1003 / device_id_mismatch=1004 / execution_failed=1005 / command_timeout=1006（ESP 生成，仅 MQTT 层）",
+    "precedence": "多错并发时判定顺序为解释性约定：1004（安全闸门最先）→1001→1002→1003（见 Q4，待 Agent 00 确认）"
+  },
+  "vectors": [
+    {
+      "id": "TV-CMD-001",
+      "title": "set_sampling_interval 默认值 5000 → 接受转发",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8；UART_PROTOCOL.md v1.1 §7",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "happy-path"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm1", "command_id": "cmd-001",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 5000}
+        }
+      },
+      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "notes": "正常路径：UART COMMAND payload 携带相同 command_id（INTERFACE_CONTRACTS 冻结）。"
+    },
+    {
+      "id": "TV-CMD-002",
+      "title": "区间下边界 2000 → 接受（含端点）",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（2000–3600000 含端点）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "boundary"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm2", "command_id": "cmd-002",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 2000}
+        }
+      },
+      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "notes": "2000 = DHT22 器件最小读取间隔约束（AGENTS.md/UART §7）。"
+    },
+    {
+      "id": "TV-CMD-003",
+      "title": "区间上边界 3600000 → 接受（含端点）",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "boundary"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm3", "command_id": "cmd-003",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 3600000}
+        }
+      },
+      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "notes": ""
+    },
+    {
+      "id": "TV-CMD-004",
+      "title": "越界 1999 → rejected/1003，不执行不截断",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8；UART_PROTOCOL.md v1.1 §4.5（V1.0 一律拒绝不得截断）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "boundary", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm4", "command_id": "cmd-004",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 1999}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1003, "forward_to_uart": false},
+      "notes": "不得转发 UART；applied 不得出现截断值（截断语义 V1.0 废弃）。"
+    },
+    {
+      "id": "TV-CMD-005",
+      "title": "越界 3600001 → rejected/1003",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "boundary", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm5", "command_id": "cmd-005",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 3600001}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1003, "forward_to_uart": false},
+      "notes": ""
+    },
+    {
+      "id": "TV-CMD-006",
+      "title": "参数类型错误（\"5000\" 字符串）→ rejected/1002",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（类型错误）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm6", "command_id": "cmd-006",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": "5000"}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
+      "notes": "字符串 \"5000\" 不得静默转换（严格类型）。"
+    },
+    {
+      "id": "TV-CMD-007",
+      "title": "参数缺失（空 parameters）→ rejected/1002",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm7", "command_id": "cmd-007",
+          "device_id": "stm32_001", "type": "command",
+          "command": "set_sampling_interval", "parameters": {}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
+      "notes": "缺 interval_ms 键（与\"无参命令的 parameters:{}\"区分）。"
+    },
+    {
+      "id": "TV-CMD-008",
+      "title": "未知命令 reboot → rejected/1001",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（白名单冻结）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm8", "command_id": "cmd-008",
+          "device_id": "stm32_001", "type": "command",
+          "command": "reboot", "parameters": {}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1001, "forward_to_uart": false},
+      "notes": "白名单：set_sampling_interval / get_device_info / get_sensor_status（扩展必须 ADR）。"
+    },
+    {
+      "id": "TV-CMD-009",
+      "title": "device_id 不匹配 → rejected/1004 且不转发",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（不得转发到 UART）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "negative"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm9", "command_id": "cmd-009",
+          "device_id": "stm32_002", "type": "command",
+          "command": "set_sampling_interval", "parameters": {"interval_ms": 5000}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1004, "forward_to_uart": false},
+      "notes": "多设备扩展的安全边界：发给别的设备的命令不得误执行本网关。"
+    },
+    {
+      "id": "TV-CMD-010",
+      "title": "并发违例（device 不匹配 + 未知命令）→ 1004 优先",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（1004 安全闸门语义）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "precedence"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm10", "command_id": "cmd-010",
+          "device_id": "stm32_002", "type": "command",
+          "command": "reboot", "parameters": {}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1004, "forward_to_uart": false},
+      "notes": "解释性约定：device 不匹配最先判定（1004），不再判命令内容（Q4 待确认）。任何实现若返回 1001，必须升级为接口议题而非缺陷。"
+    },
+    {
+      "id": "TV-CMD-011",
+      "title": "get_device_info（无参 {}）→ 接受",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8/§7.3",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "query"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm11", "command_id": "cmd-011",
+          "device_id": "stm32_001", "type": "command",
+          "command": "get_device_info", "parameters": {}
+        }
+      },
+      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "notes": "响应 data 结构见 TV-MQTT-025。"
+    },
+    {
+      "id": "TV-CMD-012",
+      "title": "get_sensor_status（无参 {}）→ 接受",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8/§7.3",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "query"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm12", "command_id": "cmd-012",
+          "device_id": "stm32_001", "type": "command",
+          "command": "get_sensor_status", "parameters": {}
+        }
+      },
+      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "notes": ""
+    },
+    {
+      "id": "TV-CMD-013",
+      "title": "无参命令携带参数 → rejected/1002（严格白名单）",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8（参数列\"无\"）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "interpretation"],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0", "message_id": "cm13", "command_id": "cmd-013",
+          "device_id": "stm32_001", "type": "command",
+          "command": "get_device_info", "parameters": {"verbose": 1}
+        }
+      },
+      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
+      "notes": "解释性约定：白名单\"无\"参数的命令携带任意参数按 1002 拒绝（Q5 待确认；宽松解读是忽略多余参数——裁决后回填）。"
+    },
+    {
+      "id": "TV-CMD-014",
+      "title": "重发策略：同一 command_id 最多 3 次尝试，间隔 ≥500 ms",
+      "basis": "UART_PROTOCOL.md v1.1 §7（ESP→STM32 重发策略）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "retry"],
+      "input": {
+        "attempts": [1, 2, 3],
+        "attempt_spacing_ms": 500
+      },
+      "expected": {
+        "continue_retry": [true, true, false],
+        "after_exhausted": {"publish": true, "result": "timeout", "error_code": 1006, "generated_by": "esp8266"}
+      },
+      "notes": "耗尽后 ESP 生成 timeout response（message_id 新生成、command_id 保持）。禁止无限重试（AGENTS.md）。"
+    },
+    {
+      "id": "TV-CMD-015",
+      "title": "命令生命周期：正常成功路径",
+      "basis": "INTERFACE_CONTRACTS.md v1.1（命令状态机）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "lifecycle"],
+      "input": {
+        "timeout_ms": 5000,
+        "timeline": [
+          {"at_ms": 0, "event": "publish", "state_after": "pending"},
+          {"at_ms": 3000, "event": "response", "result": "success"}
+        ]
+      },
+      "expected": {"final_state": "success", "late_response_recorded": 0},
+      "notes": "pending → success（completed_at_utc_ms 写入，见 TV-DB-013）。"
+    },
+    {
+      "id": "TV-CMD-016",
+      "title": "迟到响应：超时后 response 到达，终态保持 timeout",
+      "basis": "INTERFACE_CONTRACTS.md v1.1（迟到 response 仍入库但不再改变 UI 终态）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "lifecycle", "late-response"],
+      "input": {
+        "timeout_ms": 5000,
+        "timeline": [
+          {"at_ms": 0, "event": "publish"},
+          {"at_ms": 5000, "event": "timeout"},
+          {"at_ms": 6200, "event": "response", "result": "success"}
+        ]
+      },
+      "expected": {"final_state": "timeout", "late_response_recorded": 1, "ui_state_unchanged": true},
+      "notes": "迟到成功响应不得把 UI 从 timeout 翻回 success（否则用户看到\"成功\"但实际早已超时重试）；记录侧保留完整响应（可提示'迟到响应'）。"
+    },
+    {
+      "id": "TV-CMD-017",
+      "title": "result→UI 状态映射与错误码保留",
+      "basis": "INTERFACE_CONTRACTS.md v1.1（UI 四态 + error 可归并失败但保留 error_code）",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "lifecycle", "ui"],
+      "input": {
+        "results": ["success", "rejected", "error", "timeout", null]
+      },
+      "expected": {
+        "ui_states": ["success", "rejected", "error", "timeout", "pending"],
+        "error_code_must_survive_merge": ["error"]
+      },
+      "notes": "error 归并为\"失败\"展示时，1005 等细节必须保留（tooltip/详情）——不得只显示 bool。"
+    },
+    {
+      "id": "TV-CMD-018",
+      "title": "response command_id 无法关联 → 不改状态仅记录",
+      "basis": "INTERFACE_CONTRACTS.md v1.1；UART_PROTOCOL.md v1.1 §4.5",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "lifecycle", "interpretation"],
+      "input": {
+        "timeout_ms": 5000,
+        "timeline": [
+          {"at_ms": 0, "event": "publish", "command_id": "cmd-A"},
+          {"at_ms": 1000, "event": "response", "result": "success", "command_id": "cmd-B"}
+        ]
+      },
+      "expected": {"final_state": "pending", "orphan_response_recorded": true},
+      "notes": "解释性约定（Q6 待确认）：无法关联 command_id 的 response 记录但不驱动任何 pending 命令状态迁移；UART 层对应行为按 rejected 处理并计数。"
+    },
+    {
+      "id": "TV-CMD-019",
+      "title": "STM32 执行失败 → error/1005 直传",
+      "basis": "MQTT_PROTOCOL.md v1.1 §8；DATA_SCHEMA.md v1.1 §5",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix"],
+      "input": {
+        "uart_response_payload": {
+          "command_id": "cmd-019", "result": "error", "error_code": 1005,
+          "message": "sampling interval update failed"
+        },
+        "expected_mqtt_response": {
+          "result": "error", "error_code": 1005
+        }
+      },
+      "expected": {"passthrough": true, "result_enum_mqtt_valid": true},
+      "notes": "ESP 对 RESPONSE 的 result/error_code 直传（§9 映射责任），不得改写语义。"
+    },
+    {
+      "id": "TV-CMD-020",
+      "title": "命令矩阵完备性：result × error_code 合法组合全集",
+      "basis": "MQTT_PROTOCOL.md v1.1 §7.2/§8；DATA_SCHEMA.md v1.1 §5",
+      "mode": "SIMULATED",
+      "tags": ["cmd", "matrix", "completeness"],
+      "input": {
+        "valid_combinations": [
+          {"result": "success", "error_code": 0},
+          {"result": "rejected", "error_code": 1001},
+          {"result": "rejected", "error_code": 1002},
+          {"result": "rejected", "error_code": 1003},
+          {"result": "rejected", "error_code": 1004},
+          {"result": "error", "error_code": 1005},
+          {"result": "timeout", "error_code": 1006}
+        ],
+        "invalid_combinations": [
+          {"result": "success", "error_code": 1001},
+          {"result": "rejected", "error_code": 0},
+          {"result": "error", "error_code": 0},
+          {"result": "timeout", "error_code": 0},
+          {"result": "accepted", "error_code": 0}
+        ]
+      },
+      "expected": {"all_valid_pass": true, "all_invalid_fail": true},
+      "notes": "任务书要求的核心矩阵（result×error_code 1001–1006）完备性断言；校验器对 MQTT 层 result 枚举 success|rejected|error|timeout。"
+    }
+  ]
+}
