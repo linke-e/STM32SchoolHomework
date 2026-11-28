@@ -1,0 +1,6 @@
+MDK-ARM/stm32_iot_node/
+MDK-ARM/*.bak
+MXTmpFiles/
+*.log
+*.obj
+*.exe

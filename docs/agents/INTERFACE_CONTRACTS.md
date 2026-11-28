@@ -1,6 +1,6 @@
 # 跨模块接口契约
 
-**版本：** 1.2.0 | **修订日期：** 2026-11-27
+**版本：** 1.2.1 | **修订日期：** 2026-11-28
 
 ## 契约优先级
 已批准协议文档（DATA_SCHEMA.md 注册表为最高权威）> 本契约 > 公共头文件/API > 模块实现 > 示例代码/历史讨论。发生冲突立即报告 Agent 00。
@@ -8,7 +8,7 @@
 ## 冻结状态标记
 - **[FROZEN]**：结构、签名、枚举已冻结，变更必须经 ADR。
 - **[PENDING]**：最终定义由指定 Owner 提交并经 Agent 00 批准后转为 FROZEN。
-- 当前状态：§STM32↔ESP8266、§ESP8266↔EMQX、§EMQX↔Qt、§领域模型、§MqttService 信号集、§命令生命周期、§错误语义 为 FROZEN；§Repository 细节与 Result/Page/AppError 头文件为 PENDING（Owner：Agent 03）。
+- 当前状态：§STM32↔ESP8266、§ESP8266↔EMQX、§EMQX↔Qt、§领域模型、§MqttService 信号集、§命令生命周期、§错误语义 为 FROZEN；**1.2.1 起 §Repository 方法集与查询语义、Result/Page/AppError/DomainModels 头文件亦 FROZEN**（Agent 03 提交稿经 ADR-0005 J4 批准；实文件：`desktop/qt-app/src/common/*.h`、`src/domain/DomainModels.h`，查询语义见 `infrastructure/docs/API_USAGE.md` §2/§6）。
 
 ## STM32 ↔ ESP8266 [FROZEN]
 - UART 115200 8N1，3.3V。
@@ -97,7 +97,7 @@ struct CommandResponse {
     QVariantMap data;                 // 仅查询类命令 success
 };
 ```
-- Infrastructure 在解析阶段完成归一化：`status=ok` 但越界/未注册的 metric 不进入 `metrics`，计入 `rejectedMetricCount`，并生成 `sensor_error` 事件。UI 拿到的 `metrics` 恒为可直接展示/入库的有效样本。
+- Infrastructure 在解析阶段完成归一化：`status=ok` 但越界/未注册的 metric 不进入 `metrics`，计入 `rejectedMetricCount`；**`sensor_error` 事件仅在越界时生成（未注册键仅记日志）**——口径与 DATA_SCHEMA §2 / DATABASE_SCHEMA §4.3 一致（ADR-0005 J7）。UI 拿到的 `metrics` 恒为可直接展示/入库的有效样本。
 - `timestamp_utc_ms=null` 必须表示为无效 QDateTime，不得转换为 epoch 0。
 
 ## Qt Infrastructure → Business API [FROZEN 信号与方法集 / PENDING 实现细节]
@@ -147,6 +147,7 @@ UI 通过业务层接入；不创建 QMqttClient，不执行 SQL。命令 UI 显
 ## 变更记录
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.2.1 | 2026-11-28 | Result/Page/AppError/DomainModels 头文件与 Repository 方法集转 FROZEN（ADR-0005 J4，提交稿批准）；sensor_error 事件口径措辞对齐（J7）；维护者指派：qt-app 根 CMakeLists=Agent 03、main.cpp=Agent 04（J5） |
 | 1.2.0 | 2026-11-27 | 引用基线升 v1.2；DeviceStatus 以 std::optional 表示未知 RSSI（替换 0 哨兵）；SensorData 新增 rejectedMetricCount 与解析期归一化规则；CommandResponse 明确 applied/data 条件；幂等范围明确排除 status；命令超时与 ESP 预算的数值关系、无法关联 response 的处理（Q6）、UI 并发/离线约束；TelemetryQuery 须含 device_id 与连接条件 | ADR-0003 |
 | 1.1.0 | 2026-11-27 | M0 冻结规范化 | ADR-0002 |
 | 1.0.0 | 2026-11-27 | 初始契约 | — |

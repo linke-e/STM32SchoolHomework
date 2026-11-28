@@ -1,449 +1,920 @@
 {
   "domain": "TV-PAYLOAD",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": {
-    "UART_PROTOCOL.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "UART_PROTOCOL.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "conventions": {
     "input": "message_type（0x01/02/03/10/11/12）+ payload_json（字面字符串，非法字面量按原文保留）或 payload_bytes_hex（字节层向量）",
     "expected.valid": "校验器整体判定；false 时 error_must_include 列出的子串必须全部出现在错误集合中",
     "expected.warning_must_include": "可选；warning 子串断言（越界值/未知类型/未注册错误码等非拒绝性告警）",
-    "enforcement_points": "指标有效范围的强制点在传感器驱动（STM32 标 error/2002）与 Qt 入库（TV-DB）；UART/ESP 透传层不拒绝、仅告警——本组向量按透传层语义断言"
+    "enforcement_points": "指标有效范围的强制点在传感器驱动（STM32 标 error/2002）与 Qt 入库（逐 metric 拒收 + sensor_error 事件，DB §4.2；J2 裁决）；UART/ESP 透传层不拒绝、仅告警"
   },
   "vectors": [
     {
       "id": "TV-PAYLOAD-001",
       "title": "TELEMETRY 合法全量（双传感器）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1；DATA_SCHEMA.md v1.1 §2",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1；DATA_SCHEMA.md v1.2 §2",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "happy-path"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "happy-path"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}},{\"sensor_id\":\"sensor_002\",\"sensor_type\":\"BH1750\",\"status\":\"ok\",\"values\":{\"illuminance_lux\":350.5}}]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "一传感器多指标（DHT22 两指标）——Qt 模型不得假定单传感器单值（DATA_SCHEMA §2）。"
     },
     {
       "id": "TV-PAYLOAD-002",
       "title": "TELEMETRY 空 sensors 数组合法",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1（数组可为空但必须存在）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（数组可为空但必须存在）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "boundary"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "boundary"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "sensors 键缺失 → FAIL（TV-PAYLOAD-006）；空数组 → 合法。"
     },
     {
       "id": "TV-PAYLOAD-003",
       "title": "TELEMETRY 缺 device_id",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1（必填字段）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（必填字段）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"sequence\":1,\"uptime_ms\":10,\"sensors\":[]}"
       },
-      "expected": { "valid": false, "error_must_include": ["device_id"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "device_id"
+        ]
+      },
       "notes": "必填键缺失 → 整帧处理失败，不发布对应 MQTT 消息（§5）。"
     },
     {
       "id": "TV-PAYLOAD-004",
       "title": "TELEMETRY 缺 sequence（业务计数器）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1/§2.1",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1/§2.1",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":10,\"sensors\":[]}"
       },
-      "expected": { "valid": false, "error_must_include": ["sequence"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "sequence"
+        ]
+      },
       "notes": "payload 内 sequence 是业务采样计数器（与帧头 seq 独立），必填。"
     },
     {
       "id": "TV-PAYLOAD-005",
       "title": "TELEMETRY sequence 类型错误（字符串）",
-      "basis": "UART_PROTOCOL.md v1.1 §5（类型不符按整帧处理失败）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（类型不符按整帧处理失败）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":\"1001\",\"uptime_ms\":10,\"sensors\":[]}"
       },
-      "expected": { "valid": false, "error_must_include": ["sequence"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "sequence"
+        ]
+      },
       "notes": "类型校验必须严格：布尔值也不得充当整数（JSON true/false 不是 number）。"
     },
     {
       "id": "TV-PAYLOAD-006",
       "title": "TELEMETRY 缺 sensors 键",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10}"
       },
-      "expected": { "valid": false, "error_must_include": ["sensors"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "sensors"
+        ]
+      },
       "notes": "与 TV-PAYLOAD-002 对偶：键必须存在。"
     },
     {
       "id": "TV-PAYLOAD-007",
       "title": "TELEMETRY sensor 缺 values",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1（元素必填 sensor_id/sensor_type/status/values）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（元素必填 sensor_id/sensor_type/status/values）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\"}]}"
       },
-      "expected": { "valid": false, "error_must_include": ["values"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "values"
+        ]
+      },
       "notes": "ok 状态的 sensor 也必须带 values（可为空对象 {}——本向量为键整体缺失）。"
     },
     {
       "id": "TV-PAYLOAD-008",
       "title": "TELEMETRY status=error 未携带 error_code",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1（status != ok 必须提供 error_code）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（status != ok 必须提供 error_code）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"error\",\"values\":{\"temperature_c\":25.0}}]}"
       },
-      "expected": { "valid": false, "error_must_include": ["error_code"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "error_code"
+        ]
+      },
       "notes": "错误传感器必须可诊断；error_code 取值须来自 DATA_SCHEMA §5 注册表（如 2001/2002）。"
     },
     {
       "id": "TV-PAYLOAD-009",
       "title": "TELEMETRY status=error + error_code=2001 + values={} 合法",
-      "basis": "UART_PROTOCOL.md v1.1 §4.1（失败传感器 values 允许空对象）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（失败传感器 values 允许空对象）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "error-sensor"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "error-sensor"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"error\",\"error_code\":2001,\"values\":{}}]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "读取失败不得伪造数值（AGENTS.md 强制）；透传合法，Qt 不得为其写入 telemetry_values（TV-DB-007 断言入库侧）。"
     },
     {
       "id": "TV-PAYLOAD-010",
       "title": "TELEMETRY 顶层未知键忽略",
-      "basis": "UART_PROTOCOL.md v1.1 §5（遇未知键忽略）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（遇未知键忽略）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "forward-compat"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "forward-compat"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[],\"future_field\":{\"x\":1}}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "未知可选键不得报错——前向兼容的冻结规则。"
     },
     {
       "id": "TV-PAYLOAD-011",
       "title": "TELEMETRY NaN 字面量拒绝",
-      "basis": "UART_PROTOCOL.md v1.1 §5（禁止 NaN/Infinity）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（禁止 NaN/Infinity）",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "negative"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":NaN}}]}"
       },
-      "expected": { "valid": false, "error_must_include": ["JSON"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "JSON"
+        ]
+      },
       "notes": "NaN 不是合法 JSON。部分序列化库（如 C JSON 库自定义输出）会产出 NaN 字面量——解析端必须拒绝。Infinity/-Infinity 同理。"
     },
     {
       "id": "TV-PAYLOAD-012",
       "title": "TELEMETRY 指标越界（透传层告警不拒绝）",
-      "basis": "DATA_SCHEMA.md v1.1 §2（范围判定规则）+ §3",
+      "basis": "DATA_SCHEMA.md v1.2 §2（范围判定规则）+ §3",
       "mode": "SIMULATED",
-      "tags": ["payload", "telemetry", "range"],
+      "tags": [
+        "payload",
+        "telemetry",
+        "range"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":200.0}}]}"
       },
-      "expected": { "valid": true, "warning_must_include": ["超出有效范围"] },
-      "notes": "范围强制点：驱动侧应标 error/2002 而非发 200.0（HARDWARE 测试项）；Qt 侧不得入库（TV-DB-008）。UART/ESP 透传层校验只告警——该职责切分是解释性约定（Q2，待 Agent 00 确认）。"
+      "expected": {
+        "valid": true,
+        "warning_must_include": [
+          "超出有效范围"
+        ]
+      },
+      "notes": "范围强制点：驱动侧应标 error/2002 而非发 200.0（HARDWARE 测试项）；Qt 侧不得入库（TV-DB-008）。UART/ESP 透传层校验只告警——该职责切分是解释性约定（Q2，待 Agent 00 确认）。",
+      "interpretation": "已裁决（ADR-0003 J2，DATA_SCHEMA v1.2 §2/DB §4.2）：传输层不拒绝只告警；驱动侧强制标 error/2002；Qt 入库侧逐 metric 拒收并生成 sensor_error 事件（60 s 限频）——断言见 TV-DB-018"
     },
     {
       "id": "TV-PAYLOAD-013",
       "title": "TELEMETRY device_id 格式违规",
-      "basis": "DATA_SCHEMA.md v1.1 §1（ID 正则）",
+      "basis": "DATA_SCHEMA.md v1.2 §1（ID 正则）",
       "mode": "SIMULATED",
-      "tags": ["payload", "id-format", "negative"],
+      "tags": [
+        "payload",
+        "id-format",
+        "negative"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"STM32-001!\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[]}"
       },
-      "expected": { "valid": false, "error_must_include": ["ID"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "ID"
+        ]
+      },
       "notes": "大写与 '!' 均违规（^[a-z0-9_][a-z0-9_-]{0,31}$）。ID 格式在入口处拒绝保证 Topic/SQL 安全。"
     },
     {
       "id": "TV-PAYLOAD-014",
       "title": "DEVICE_INFO 合法全量",
-      "basis": "UART_PROTOCOL.md v1.1 §4.2",
+      "basis": "UART_PROTOCOL.md v1.2 §4.2",
       "mode": "SIMULATED",
-      "tags": ["payload", "device-info", "happy-path"],
+      "tags": [
+        "payload",
+        "device-info",
+        "happy-path"
+      ],
       "input": {
         "message_type": "0x02",
         "payload_json": "{\"device_id\":\"stm32_001\",\"device_model\":\"STM32F103C8T6\",\"firmware_version\":\"1.0.0\",\"protocol_version\":\"1.0\",\"capabilities\":{\"sampling_interval_min_ms\":2000,\"sampling_interval_max_ms\":3600000,\"sampling_interval_default_ms\":5000},\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\"},{\"sensor_id\":\"sensor_002\",\"sensor_type\":\"BH1750\"}]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "全部字段必填；capabilities 三值与命令白名单范围一致（MQTT §8）。"
     },
     {
       "id": "TV-PAYLOAD-015",
       "title": "DEVICE_INFO 缺 capabilities",
-      "basis": "UART_PROTOCOL.md v1.1 §4.2（所有字段必填）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.2（所有字段必填）",
       "mode": "SIMULATED",
-      "tags": ["payload", "device-info", "negative"],
+      "tags": [
+        "payload",
+        "device-info",
+        "negative"
+      ],
       "input": {
         "message_type": "0x02",
         "payload_json": "{\"device_id\":\"stm32_001\",\"device_model\":\"STM32F103C8T6\",\"firmware_version\":\"1.0.0\",\"protocol_version\":\"1.0\",\"sensors\":[]}"
       },
-      "expected": { "valid": false, "error_must_include": ["capabilities"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "capabilities"
+        ]
+      },
       "notes": "capabilities 缺失会导致 Qt 无法校准 set_sampling_interval 的合法区间（M4 结构依赖）。"
     },
     {
       "id": "TV-PAYLOAD-016",
       "title": "HEARTBEAT 合法 + 完整 stats 五计数器",
-      "basis": "UART_PROTOCOL.md v1.1 §4.3",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3",
       "mode": "SIMULATED",
-      "tags": ["payload", "heartbeat", "counters"],
+      "tags": [
+        "payload",
+        "heartbeat",
+        "counters"
+      ],
       "input": {
         "message_type": "0x03",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":1234567,\"stats\":{\"crc_errors\":0,\"length_errors\":0,\"unknown_type\":0,\"dropped_frames\":0,\"buffer_overflow\":0}}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "五计数器为冻结枚举（U7），uint32、非负。"
     },
     {
       "id": "TV-PAYLOAD-017",
       "title": "HEARTBEAT stats 缺一个计数器键",
-      "basis": "UART_PROTOCOL.md v1.1 §4.3（五个字段均必填）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3（五个字段均必填）",
       "mode": "SIMULATED",
-      "tags": ["payload", "heartbeat", "negative"],
+      "tags": [
+        "payload",
+        "heartbeat",
+        "negative"
+      ],
       "input": {
         "message_type": "0x03",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":1234567,\"stats\":{\"crc_errors\":0,\"length_errors\":0,\"unknown_type\":0,\"dropped_frames\":0}}"
       },
-      "expected": { "valid": false, "error_must_include": ["buffer_overflow"] },
-      "notes": "stats 为可选对象，但一旦出现必须含全部五个冻结键——TV-FRAME 向量组据此断言诊断上报完整性。"
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "buffer_overflow"
+        ]
+      },
+      "notes": "stats 为可选对象，但一旦出现必须含全部五个冻结键——TV-FRAME 向量组据此断言诊断上报完整性。",
+      "interpretation": "已裁决（ADR-0003 J7，UART v1.2 §4.3）：stats 全有或全无——一旦出现五个冻结键必须齐全"
     },
     {
       "id": "TV-PAYLOAD-018",
       "title": "COMMAND 合法（含 parameters 对象）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.4",
+      "basis": "UART_PROTOCOL.md v1.2 §4.4",
       "mode": "SIMULATED",
-      "tags": ["payload", "command", "happy-path"],
+      "tags": [
+        "payload",
+        "command",
+        "happy-path"
+      ],
       "input": {
         "message_type": "0x10",
         "payload_json": "{\"command_id\":\"cmd-001\",\"command\":\"set_sampling_interval\",\"parameters\":{\"interval_ms\":5000}}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "parameters 必填（无参为 {}）；command_id 与 MQTT command/response 保持一致（INTERFACE_CONTRACTS）。"
     },
     {
       "id": "TV-PAYLOAD-019",
       "title": "COMMAND 缺 parameters",
-      "basis": "UART_PROTOCOL.md v1.1 §4.4",
+      "basis": "UART_PROTOCOL.md v1.2 §4.4",
       "mode": "SIMULATED",
-      "tags": ["payload", "command", "negative"],
+      "tags": [
+        "payload",
+        "command",
+        "negative"
+      ],
       "input": {
         "message_type": "0x10",
         "payload_json": "{\"command_id\":\"cmd-001\",\"command\":\"get_device_info\"}"
       },
-      "expected": { "valid": false, "error_must_include": ["parameters"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "parameters"
+        ]
+      },
       "notes": "无参命令也必须显式携带 parameters:{}（冻结 schema，不允许可省略）。"
     },
     {
       "id": "TV-PAYLOAD-020",
       "title": "RESPONSE success（error_code=0，带 applied）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "happy-path"],
+      "tags": [
+        "payload",
+        "response",
+        "happy-path"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"success\",\"error_code\":0,\"message\":\"sampling interval updated\",\"applied\":{\"interval_ms\":5000}}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "error_code=0 当且仅当 success（冻结不变式）；applied 建议携带实际生效值。"
     },
     {
       "id": "TV-PAYLOAD-021",
       "title": "RESPONSE result=accepted（废弃枚举）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5（U5：accepted 已废弃）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（U5：accepted 已废弃）",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "negative"],
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"accepted\",\"error_code\":0}"
       },
-      "expected": { "valid": false, "error_must_include": ["result"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "result"
+        ]
+      },
       "notes": "M0 裁决 U5：success|rejected|error 三值枚举，accepted 一律判失败——防止旧示例代码回归。"
     },
     {
       "id": "TV-PAYLOAD-022",
       "title": "RESPONSE success 但 error_code≠0",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5（不变式违反）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（不变式违反）",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "negative"],
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"success\",\"error_code\":1001}"
       },
-      "expected": { "valid": false, "error_must_include": ["error_code"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "error_code"
+        ]
+      },
       "notes": "不变式：error_code=0 ⟺ result=success（DATA_SCHEMA §5 规则）。"
     },
     {
       "id": "TV-PAYLOAD-023",
       "title": "RESPONSE rejected + 0 + error_code=0",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "negative"],
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"rejected\",\"error_code\":0}"
       },
-      "expected": { "valid": false, "error_must_include": ["error_code"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "error_code"
+        ]
+      },
       "notes": "rejected 必须携带 1xxx 注册码。"
     },
     {
       "id": "TV-PAYLOAD-024",
       "title": "RESPONSE UART 层出现 result=timeout",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5 + MQTT_PROTOCOL.md v1.1 §7.2",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5 + MQTT_PROTOCOL.md v1.2 §7.2",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "layer-violation"],
+      "tags": [
+        "payload",
+        "response",
+        "layer-violation"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"timeout\",\"error_code\":1006}"
       },
-      "expected": { "valid": false, "error_must_include": ["result"] },
-      "notes": "timeout/1006 是 ESP 在 MQTT 层生成的合成响应（§7.2），不可能出现在 UART RESPONSE——若出现说明实现层混乱。对偶向量 TV-MQTT-026 断言 MQTT 层合法。"
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "result"
+        ]
+      },
+      "notes": "timeout/1006 是 ESP 在 MQTT 层生成的合成响应（§7.2），不可能出现在 UART RESPONSE——若出现说明实现层混乱。对偶向量 TV-MQTT-023 断言 MQTT 层合法。"
     },
     {
       "id": "TV-PAYLOAD-025",
       "title": "SENSOR_STATUS 合法（ok/error 混合）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.6",
+      "basis": "UART_PROTOCOL.md v1.2 §4.6",
       "mode": "SIMULATED",
-      "tags": ["payload", "sensor-status", "happy-path"],
+      "tags": [
+        "payload",
+        "sensor-status",
+        "happy-path"
+      ],
       "input": {
         "message_type": "0x12",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"error_code\":0},{\"sensor_id\":\"sensor_002\",\"sensor_type\":\"BH1750\",\"status\":\"error\",\"error_code\":2001,\"error_message\":\"i2c nack\"}]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "元素必填 sensor_id/sensor_type/status/error_code；error_message 可选。"
     },
     {
       "id": "TV-PAYLOAD-026",
       "title": "SENSOR_STATUS unavailable + 2003",
-      "basis": "UART_PROTOCOL.md v1.1 §4.6；DATA_SCHEMA.md v1.1 §3",
+      "basis": "UART_PROTOCOL.md v1.2 §4.6；DATA_SCHEMA.md v1.2 §3",
       "mode": "SIMULATED",
-      "tags": ["payload", "sensor-status"],
+      "tags": [
+        "payload",
+        "sensor-status"
+      ],
       "input": {
         "message_type": "0x12",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":5,\"sensors\":[{\"sensor_id\":\"sensor_003\",\"sensor_type\":\"DHT22\",\"status\":\"unavailable\",\"error_code\":2003}]}"
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "unavailable 语义 = 未配置/未接入（2003）。"
     },
     {
       "id": "TV-PAYLOAD-027",
       "title": "SENSOR_STATUS status 大小写违规（\"Ok\"）",
-      "basis": "UART_PROTOCOL.md v1.1 §5（键名与枚举区分大小写）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（键名与枚举区分大小写）",
       "mode": "SIMULATED",
-      "tags": ["payload", "sensor-status", "negative"],
+      "tags": [
+        "payload",
+        "sensor-status",
+        "negative"
+      ],
       "input": {
         "message_type": "0x12",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":5,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"Ok\",\"error_code\":0}]}"
       },
-      "expected": { "valid": false, "error_must_include": ["status"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "status"
+        ]
+      },
       "notes": "枚举精确匹配 ok|error|unavailable。"
     },
     {
       "id": "TV-PAYLOAD-028",
       "title": "SENSOR_STATUS ok 但 error_code=5",
-      "basis": "DATA_SCHEMA.md v1.1 §5（error_code=0 ⟺ status=ok）",
+      "basis": "DATA_SCHEMA.md v1.2 §5（error_code=0 ⟺ status=ok）",
       "mode": "SIMULATED",
-      "tags": ["payload", "sensor-status", "negative"],
+      "tags": [
+        "payload",
+        "sensor-status",
+        "negative"
+      ],
       "input": {
         "message_type": "0x12",
         "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":5,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"error_code\":5}]}"
       },
-      "expected": { "valid": false, "error_must_include": ["error_code"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "error_code"
+        ]
+      },
       "notes": "不变式违反。"
     },
     {
       "id": "TV-PAYLOAD-029",
       "title": "未知 sensor_type 透传（UI 按未知类型展示）",
-      "basis": "DATA_SCHEMA.md v1.1 §1（sensor_type 注册表精确匹配）",
+      "basis": "DATA_SCHEMA.md v1.2 §1（sensor_type 注册表精确匹配）",
       "mode": "SIMULATED",
-      "tags": ["payload", "sensor-status", "forward-compat"],
+      "tags": [
+        "payload",
+        "sensor-status",
+        "forward-compat"
+      ],
       "input": {
         "message_type": "0x01",
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":5,\"sensors\":[{\"sensor_id\":\"sensor_009\",\"sensor_type\":\"SCD30\",\"status\":\"ok\",\"values\":{\"co2_ppm\":800.0}}]}"
       },
-      "expected": { "valid": true, "warning_must_include": ["sensor_type"] },
+      "expected": {
+        "valid": true,
+        "warning_must_include": [
+          "sensor_type"
+        ]
+      },
       "notes": "未知类型数据仍可透传入库（注册表外指标键 co2_ppm 告警），UI 按'未知类型'展示——多设备/传感器扩展接口保留。"
     },
     {
       "id": "TV-PAYLOAD-030",
       "title": "payload 含 NUL 字节拒绝（字节层）",
-      "basis": "UART_PROTOCOL.md v1.1 §5（不含 NUL）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（不含 NUL）",
       "mode": "SIMULATED",
-      "tags": ["payload", "bytes-level", "negative"],
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
       "input": {
         "message_type": "0x03",
         "payload_bytes_hex": "7B 22 64 65 76 69 63 65 5F 69 64 22 3A 00 7D"
       },
-      "expected": { "valid": false, "error_must_include": ["NUL"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "NUL"
+        ]
+      },
       "notes": "{\"device_id\\\":NUL}——NUL 截断是 C 字符串处理的经典风险，解析端必须显式拒绝。"
     },
     {
       "id": "TV-PAYLOAD-031",
       "title": "payload 含 UTF-8 BOM 拒绝",
-      "basis": "UART_PROTOCOL.md v1.1 §5（无 BOM）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（无 BOM）",
       "mode": "SIMULATED",
-      "tags": ["payload", "bytes-level", "negative"],
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
       "input": {
         "message_type": "0x03",
         "payload_bytes_hex": "EF BB BF 7B 7D"
       },
-      "expected": { "valid": false, "error_must_include": ["BOM"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "BOM"
+        ]
+      },
       "notes": "EF BB BF + {}。"
     },
     {
       "id": "TV-PAYLOAD-032",
       "title": "payload 非 UTF-8 字节拒绝",
-      "basis": "UART_PROTOCOL.md v1.1 §5（UTF-8）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（UTF-8）",
       "mode": "SIMULATED",
-      "tags": ["payload", "bytes-level", "negative"],
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
       "input": {
         "message_type": "0x03",
         "payload_bytes_hex": "7B FF 7D"
       },
-      "expected": { "valid": false, "error_must_include": ["UTF-8"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "UTF-8"
+        ]
+      },
       "notes": "孤立字节 FF 不是合法 UTF-8。"
     },
     {
       "id": "TV-PAYLOAD-033",
-      "title": "RESPONSE.message 缺失（可选性解释性约定）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.5（message 必填性未冻结标注）",
+      "title": "RESPONSE.message 缺失（v1.2 起必填，J3 裁决）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（message R，1..128 可打印 ASCII；ADR-0003 J3）",
       "mode": "SIMULATED",
-      "tags": ["payload", "response", "interpretation"],
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
       "input": {
         "message_type": "0x11",
         "payload_json": "{\"command_id\":\"cmd-001\",\"result\":\"success\",\"error_code\":0,\"applied\":{\"interval_ms\":5000}}"
       },
-      "expected": { "valid": true },
-      "notes": "v1.1 §4.5 未给 message 标注必填/可选，本判据按可选处理（Q3 待 Agent 00 确认）；若确认为必填，本向量翻转为 FAIL 并升版向量集。",
-      "interpretation": "RESPONSE.message 按可选处理（Q3，待确认）"
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "message"
+        ]
+      },
+      "notes": "Q3 已裁决（ADR-0003 J3）：RESPONSE.message 必填（1..128 可打印 ASCII）——v1.1 的'按可选处理'约定废除，本向量由'合法'翻转为'拒绝'。"
+    },
+    {
+      "id": "TV-PAYLOAD-034",
+      "title": "telemetry status=error 且 error_code=0（两路径一致拒绝，OD-2 修复）",
+      "basis": "DATA_SCHEMA.md v1.2 §3/§5（error_code=0 当且仅当 status=ok）；REVIEW_T05-001 CR-05-02",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative",
+        "CR-05-02"
+      ],
+      "input": {
+        "message_type": "0x01",
+        "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"error\",\"error_code\":0,\"values\":{}}]}"
+      },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "不得为 0"
+        ]
+      },
+      "notes": "v1.1 判据缺陷 OD-2：telemetry 路径曾放行 error/0。v1.2 两路径（telemetry/sensor_status）语义对齐：status≠ok 必须携带非 0 error_code。"
+    },
+    {
+      "id": "TV-PAYLOAD-035",
+      "title": "telemetry status=unavailable 且 error_code≠2003（unavailable ⇔ 2003）",
+      "basis": "DATA_SCHEMA.md v1.2 §3（unavailable 必须为 2003）；UART_PROTOCOL.md v1.2 §4.1",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative",
+        "CR-05-02"
+      ],
+      "input": {
+        "message_type": "0x01",
+        "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"unavailable\",\"error_code\":9999,\"values\":{}}]}"
+      },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "2003"
+        ]
+      },
+      "notes": "unavailable ⇔ 2003（J18 冻结）；9999 同时为未注册码。"
+    },
+    {
+      "id": "TV-PAYLOAD-036",
+      "title": "ID 尾随换行（精确整串匹配，OD-1 修复）",
+      "basis": "DATA_SCHEMA.md v1.2 §1（实现须使用整串匹配语义，不得使用允许尾随换行的行尾锚点）",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "id-format",
+        "negative",
+        "CR-05-01"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "device_id 尾随换行",
+            "message_type": "0x01",
+            "payload_json": "{\"device_id\":\"stm32_001\\n\",\"sequence\":1,\"uptime_ms\":10,\"sensors\":[]}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "ID"
+              ]
+            }
+          },
+          {
+            "name": "command_id 尾随换行",
+            "message_type": "0x10",
+            "payload_json": "{\"command_id\":\"cmd-1\\n\",\"command\":\"get_device_info\",\"parameters\":{}}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "command_id"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "行尾锚点 $ 会放行尾随换行（REVIEW_T05-001 P1 实证）；v1.2 冻结精确整串匹配。"
+    },
+    {
+      "id": "TV-PAYLOAD-037",
+      "title": "整数位宽与整数字面量（uint32 上限 / 1.0 浮点）",
+      "basis": "DATA_SCHEMA.md v1.2 §4（整数型字段必须为 JSON 整数字面量；uint32 范围）",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "telemetry",
+        "uint32",
+        "CR-05-13"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "sequence=2^32 超出 uint32",
+            "message_type": "0x01",
+            "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":4294967296,\"uptime_ms\":1,\"sensors\":[]}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "uint32"
+              ]
+            }
+          },
+          {
+            "name": "uptime_ms=1.0 浮点字面量",
+            "message_type": "0x01",
+            "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1,\"uptime_ms\":1.0,\"sensors\":[]}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "整数字面量"
+              ]
+            }
+          },
+          {
+            "name": "sequence=4294967295 上边界接受",
+            "message_type": "0x01",
+            "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":4294967295,\"uptime_ms\":0,\"sensors\":[]}",
+            "expected": {
+              "valid": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "J14 冻结：sequence/uptime_ms 为 uint32（0..4294967295，回绕）；整数型字段不接受小数点/指数/布尔/字符串字面量。metric 数值不受此限（TV-PAYLOAD-001 的 25.6 为 number）。"
+    },
+    {
+      "id": "TV-PAYLOAD-038",
+      "title": "sensors 数组 9 个元素（上限 8）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（sensors 元素数 0..8）；MQTT_PROTOCOL.md v1.2 §4（data 无 512 B 上限）",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "telemetry",
+        "array-limit",
+        "CR-05-13"
+      ],
+      "input": {
+        "layer": "mqtt_data",
+        "data_json": "{\"sequence\":1,\"mcu_uptime_ms\":10,\"sensors\":[{\"sensor_id\": \"s1\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s2\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s3\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s4\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s5\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s6\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s7\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s8\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}},{\"sensor_id\": \"s9\", \"sensor_type\": \"DHT22\", \"status\": \"ok\", \"values\": {}}]}"
+      },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "上限"
+        ]
+      },
+      "notes": "J18 冻结数组上限：telemetry/sensor_status 0..8；device_info 1..8。注意：9 元素 payload 约 620 B，超过 UART 512 B 上限（帧层长度校验先触发）——故在 MQTT data 层断言（无 512 B 上限，元素校验规则两路径共用），这也说明该上限在 UART 层的实际约束由 payload 长度自然承担。"
+    },
+    {
+      "id": "TV-PAYLOAD-039",
+      "title": "COMMAND 缺 command_id / 缺 command（STM32 丢弃计数不响应）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（command_id 缺失或不符合 ID 格式、或 command 缺失/非字符串 → 丢弃并计 dropped_frames，不发送 RESPONSE；J6 裁决）",
+      "mode": "SIMULATED",
+      "tags": [
+        "payload",
+        "command",
+        "negative",
+        "CR-05-13"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "缺 command_id",
+            "message_type": "0x10",
+            "payload_json": "{\"command\":\"set_sampling_interval\",\"parameters\":{\"interval_ms\":5000}}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "command_id"
+              ]
+            }
+          },
+          {
+            "name": "缺 command",
+            "message_type": "0x10",
+            "payload_json": "{\"command_id\":\"cmd-1\",\"parameters\":{}}",
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "command"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "v1.1 自相矛盾规定（'无法关联按 rejected 处理'）已由 J6 裁决修正：帧层归因 payload_bad → dropped_frames，不响应。对偶断言见 TV-CMD-022。"
     }
-  ]
+  ],
+  "updated": "2026-11-28"
 }

@@ -1,25 +1,35 @@
 # -*- coding: utf-8 -*-
 """MQTT envelope 校验与规则判据（测试判据 / test oracle）。
 
-依据：MQTT_PROTOCOL.md v1.1 §1–§10、DATA_SCHEMA.md v1.1 §1/§6
-  - envelope 七字段约束；type 五值枚举；type↔Topic 一致性；
-    device_id 与 Topic 内 ID 一致性
-  - schema_version 三步判定（DATA_SCHEMA §6）：缺失→拒绝；
-    主版本相同→接受；主版本不同→拒绝（schema_mismatch, error）
-  - message_id：ASCII、长度 1–64、device 内唯一
-  - Topic：iot/v1/devices/{device_id}/(telemetry|status|event|command|response)
-  - QoS/retain 矩阵（冻结）；LWT = status Topic retained offline envelope
-  - event 限频：同一 event_type 未恢复状态下 60 s 最多 1 条；
-    成对 *_recovered 不受限频约束
-  - QoS 1 幂等：Qt 按 message_id 去重，telemetry 可辅助 device_id+data.sequence
+依据：MQTT_PROTOCOL.md v1.2 §1–§11、DATA_SCHEMA.md v1.2 §1/§5/§6
+  - Topic：iot/v1/devices/{device_id}/(telemetry|status|event|command|response)，
+    精确整串匹配（尾随换行非法，OD-1）
+  - schema_version：^[0-9]+\.[0-9]+$ 格式 + 三步判定（缺失/格式非法 → 拒绝+
+    schema_mismatch；主版本**字符串**相同 → 接受；不同 → 拒绝）
+  - message_id：^[A-Za-z0-9_-]{1,64}$（精确整串匹配）
+  - §3.2 按类型必填矩阵：五类均必填 schema_version/message_id/device_id/type；
+    timestamp_utc_ms 五类均必填（command 必须为非 null int；其余 int|null）；
+    gateway_uptime_ms 必填于网关四类（command 不得携带→出现则忽略）；
+    data 必填于 telemetry/status/event（response 条件必填；command 不得携带）
+  - §3.3 接收校验八步顺序
+  - §5 status：firmware_version/wifi_rssi_dbm 键必填（值可 null，RSSI −128..0）
+  - §6 event 注册表 11 项（含 uart_error_rate_recovered）；severity 必须等于
+    注册表值；限频适用集 {heartbeat_lost, uart_error_rate_high, publish_failed}，
+    <60000 ms 抑制、≥60000 允许；recovered 不受限频并复位对应 lost
+  - §7.2 response：result↔错误码类别对应；applied/data 条件必填（情形矩阵）
+  - §7.3 查询响应 data 按 §7.3 结构校验（OD-3 修复）
+  - §10 幂等范围：telemetry/event/response 按 message_id；**status 不去重**（J9）
+  - §11 ESP：串行处理、command_id 幂等缓存（LRU 16）、时序预算 4200 < 5000
 """
 
 import re
-from dataclasses import dataclass, field
+from collections import OrderedDict
 from typing import Dict, List, Optional, Tuple
 
-from .payloads import (ID_RE, validate_payload_obj, ERROR_CODE_REGISTRY,
-                       RESULT_ENUM_MQTT)
+from .payloads import (ID_RE, MESSAGE_ID_RE, SCHEMA_VERSION_RE,
+                       validate_payload_obj, validate_query_data,
+                       ERROR_CODE_REGISTRY, RESULT_CATEGORY,
+                       UINT32_MAX, RSSI_MIN, RSSI_MAX)
 
 SCHEMA_VERSION_CURRENT = "1.0"
 TOPIC_ROOT = "iot/v1/devices"
@@ -38,9 +48,18 @@ KEEPALIVE_DEFAULT_S = 30
 KEEPALIVE_MIN_S = 15
 KEEPALIVE_MAX_S = 120
 
+# §1/§10 连接策略（冻结）
+CLEAN_SESSION = True                 # J10：两端 CleanSession=true
+STATUS_REFRESH_MS = 60_000           # J11：在线期间 retained status 刷新
+STATUS_REFRESH_MIN_MS = 10_000
+STATUS_REFRESH_MAX_MS = 3_600_000
+RECONNECT_BACKOFF_INITIAL_MS = 1000
+RECONNECT_BACKOFF_MULTIPLIER = 2
+RECONNECT_BACKOFF_CAP_MS = 60_000
+
 SEVERITY_ENUM = ("info", "warning", "error")
 
-# §6.1 event_type 注册表（V1.0 初始集，冻结）
+# §6.1 event_type 注册表（V1.0 冻结，11 项；新增必须经 ADR）
 EVENT_REGISTRY = {
     "gateway_started": "info",
     "wifi_connected": "info",
@@ -50,20 +69,27 @@ EVENT_REGISTRY = {
     "stm32_heartbeat_lost": "error",
     "stm32_heartbeat_recovered": "info",
     "uart_error_rate_high": "warning",
+    "uart_error_rate_recovered": "info",
     "publish_failed": "warning",
     "schema_mismatch": "error",
 }
 
-# 成对恢复事件：lost -> recovered（recovered 不受限频约束并复位限频状态）
+# §6.2 限频适用集（冻结）与成对恢复事件
+RATE_LIMITED_EVENTS = {"stm32_heartbeat_lost", "uart_error_rate_high",
+                       "publish_failed"}
 EVENT_RECOVERY_PAIRS = {
     "stm32_heartbeat_lost": "stm32_heartbeat_recovered",
+    "uart_error_rate_high": "uart_error_rate_recovered",
 }
-
-RATE_LIMIT_MS = 60_000  # 同一 event_type 未恢复状态下最多每 60 s 1 条
+RATE_LIMIT_MS = 60_000  # <60000 抑制；≥60000 允许
 
 TOPIC_RE = re.compile(
-    r"^iot/v1/devices/([a-z0-9_][a-z0-9_-]{0,31})/"
-    r"(telemetry|status|event|command|response)$")
+    r"iot/v1/devices/([a-z0-9_][a-z0-9_-]{0,31})/"
+    r"(telemetry|status|event|command|response)")
+
+# §3.2 类型专属必填字段
+RESPONSE_REQUIRED = ("command_id", "result", "error_code", "message")
+COMMAND_REQUIRED = ("command_id", "command", "parameters")
 
 
 class ValidationOutcome(dict):
@@ -78,8 +104,10 @@ def _outcome(errors: List[str], warnings: List[str]) -> ValidationOutcome:
 
 
 def parse_topic(topic: str) -> Optional[Tuple[str, str]]:
-    """解析 Topic → (device_id, leaf)；非法返回 None。"""
-    m = TOPIC_RE.match(topic)
+    """解析 Topic → (device_id, leaf)；非法（含尾随换行）返回 None。
+
+    使用 fullmatch 整串匹配（OD-1：行尾锚点 $ 会放行尾随换行）。"""
+    m = TOPIC_RE.fullmatch(topic) if isinstance(topic, str) else None
     if not m:
         return None
     return m.group(1), m.group(2)
@@ -88,14 +116,17 @@ def parse_topic(topic: str) -> Optional[Tuple[str, str]]:
 def schema_version_ok(schema_version: object) -> Tuple[bool, str, bool]:
     """DATA_SCHEMA §6 三步判定 → (接受?, 理由, 是否 schema_mismatch 事件)。
 
-    返回 (True, reason, False) 表示接受；
-    (False, reason, True) 表示拒绝且需记录 schema_mismatch。
+    1. 缺失或格式非法（^[0-9]+\.[0-9]+$ 整串匹配）→ 拒绝 + schema_mismatch；
+    2. 主版本号（点号前部分，字符串精确比较——'01.0' 的主版本 '01' ≠ '1'）
+       相同 → 接受；
+    3. 主版本不同 → 拒绝 + schema_mismatch。
     """
-    if schema_version is None or \
-            (isinstance(schema_version, str) and schema_version == ""):
+    if schema_version is None:
         return False, "缺失 schema_version", True
-    if not isinstance(schema_version, str):
-        return False, f"schema_version 类型非法: {type(schema_version).__name__}", True
+    if not isinstance(schema_version, str) \
+            or SCHEMA_VERSION_RE.fullmatch(schema_version) is None:
+        return False, (f"schema_version 格式非法: {schema_version!r}"
+                       f"（须匹配 ^[0-9]+\\.[0-9]+$）"), True
     cur_major = SCHEMA_VERSION_CURRENT.split(".", 1)[0]
     got_major = schema_version.split(".", 1)[0]
     if got_major == cur_major:
@@ -106,41 +137,37 @@ def schema_version_ok(schema_version: object) -> Tuple[bool, str, bool]:
 
 def _check_envelope_common(msg: object, topic: str, errors: List[str],
                            warnings: List[str]) -> Optional[Tuple[str, str]]:
-    """envelope 字段 + Topic 一致性校验。返回 (device_id, leaf) 或 None。
+    """§3.3 八步校验的第 1–7 步（envelope 层 + 按类型必填矩阵）。
 
-    envelope 有两种冻结形态（§3.1 vs §7.1/§7.2）：
-      - telemetry/status/event：七字段全量（含 timestamp_utc_ms/gateway_uptime_ms/data）；
-      - command/response：轻量形态（无 timestamp_utc_ms/gateway_uptime_ms/data，
-        command 携带 command/parameters，response 携带 result/error_code/message/applied）。
+    返回 (device_id, leaf) 或 None（Topic/JSON/type 级失败，无法继续）。
     """
     if not isinstance(msg, dict):
         errors.append("消息必须是 JSON object")
         return None
     parsed = parse_topic(topic)
     if parsed is None:
-        errors.append(f"Topic 非法: '{topic}'（应为 {TOPIC_ROOT}/{{device_id}}/"
-                      f"{{telemetry|status|event|command|response}}）")
+        errors.append(f"Topic 非法: {topic!r}（应为 {TOPIC_ROOT}/{{device_id}}/"
+                      f"{{telemetry|status|event|command|response}}，"
+                      f"精确整串）")
         return None
     device_id_topic, leaf = parsed
 
-    # schema_version 三步判定
+    # 第 3 步：schema_version（缺失/格式非法/主版本不同 → 拒绝 + mismatch）
     ok, reason, mismatch = schema_version_ok(msg.get("schema_version"))
     if not ok:
         errors.append(f"schema_version 判定拒绝: {reason}"
                       + ("（记 schema_mismatch, error）" if mismatch else ""))
-        # 不中断：继续收集其他错误以便一次性诊断
 
-    # message_id：ASCII、1–64
+    # 第 4 步：message_id 格式（精确整串）
     mid = msg.get("message_id")
-    if not isinstance(mid, str) or not (1 <= len(mid) <= 64):
-        errors.append(f"message_id 必填且长度必须为 1–64，got {mid!r}")
-    elif not mid.isascii():
-        errors.append("message_id 必须为 ASCII")
+    if not isinstance(mid, str) or MESSAGE_ID_RE.fullmatch(mid) is None:
+        errors.append(f"message_id={mid!r} 不符合格式 "
+                      f"^[A-Za-z0-9_-]{{1,64}}$（精确整串匹配）")
 
-    # device_id：格式 + 与 Topic 一致
+    # 第 5 步：device_id 格式 + 与 Topic 一致
     dev = msg.get("device_id")
-    if not isinstance(dev, str) or not ID_RE.match(dev):
-        errors.append(f"device_id='{dev}' 缺失或不符合 ID 格式")
+    if not isinstance(dev, str) or ID_RE.fullmatch(dev) is None:
+        errors.append(f"device_id={dev!r} 缺失或不符合 ID 格式")
     elif dev != device_id_topic:
         errors.append(f"device_id('{dev}') 与 Topic 内('{device_id_topic}')"
                       f"不一致，必须丢弃并记录")
@@ -150,20 +177,41 @@ def _check_envelope_common(msg: object, topic: str, errors: List[str],
         errors.append(f"type='{mtype}' 不在冻结枚举 {'|'.join(ENVELOPE_TYPES)}")
         return None
 
-    # type↔Topic 一致性（§3.1）
+    # 第 6 步：type ↔ Topic 一致性
     if mtype != leaf:
         errors.append(f"type('{mtype}') 与 Topic('{leaf}') 不一致，"
                       f"必须丢弃并记录")
 
-    if leaf in ("telemetry", "status", "event"):
-        ts = msg.get("timestamp_utc_ms")
-        if ts is not None and not isinstance(ts, int) or isinstance(ts, bool):
-            errors.append("timestamp_utc_ms 必须为 int 或 null（未同步必须为 null）")
+    # 第 7 步：按类型的时间字段与 data 必填矩阵（§3.2 冻结）
+    ts = msg.get("timestamp_utc_ms")
+    if mtype == "command":
+        if not isinstance(ts, int) or isinstance(ts, bool) or ts < 0:
+            errors.append("command.timestamp_utc_ms 必填且必须为非负 int"
+                          "（Qt 生成命令时刻，不得为 null，§3.2）")
+    else:
+        if ts is not None and (not isinstance(ts, int) or isinstance(ts, bool)):
+            errors.append("timestamp_utc_ms 必须为 int 或 null"
+                          "（未同步必须为 null）")
+        elif isinstance(ts, int) and ts < 0:
+            errors.append("timestamp_utc_ms 必须为 ≥0 的 UTC Unix 毫秒")
 
+    if mtype == "command":
+        # gateway_uptime_ms/data 不得携带；出现则忽略（§3.2）
+        pass
+    elif mtype == "response":
         up = msg.get("gateway_uptime_ms")
-        if not isinstance(up, int) or isinstance(up, bool) or up < 0:
-            errors.append("gateway_uptime_ms 必填且必须为非负 int（单调毫秒）")
-
+        if not isinstance(up, int) or isinstance(up, bool) \
+                or not (0 <= up <= UINT32_MAX):
+            errors.append("gateway_uptime_ms 必填且必须为 uint32"
+                          "（网关四类消息共用 envelope 构造路径，§3.2）")
+        # data 条件必填：仅查询类 success 响应必填；其余不得携带
+        # （§3.2/§7.2 情形矩阵——在 _validate_response_message 中判定）
+    else:  # telemetry/status/event
+        up = msg.get("gateway_uptime_ms")
+        if not isinstance(up, int) or isinstance(up, bool) \
+                or not (0 <= up <= UINT32_MAX):
+            errors.append("gateway_uptime_ms 必填且必须为 uint32"
+                          "（网关四类消息共用 envelope 构造路径，§3.2）")
         data = msg.get("data")
         if not isinstance(data, dict):
             errors.append("data 必填且必须为 object（结构由 type 决定）")
@@ -172,12 +220,13 @@ def _check_envelope_common(msg: object, topic: str, errors: List[str],
 
 
 def validate_mqtt_message(msg: object, topic: str, *,
-                          mqtt_layer_response: bool = True) \
+                          query_command: Optional[str] = None) \
         -> ValidationOutcome:
-    """整条 MQTT 消息校验（envelope + data）。
+    """整条 MQTT 消息校验（§3.3 八步 + data）。
 
-    §10：每条消息必须先完成字段校验与 device_id/Topic 一致性校验再进业务。
-    envelope 失败时仍尽力校验 data 并汇总全部错误。
+    query_command：response 的关联命令名（get_device_info/get_sensor_status/
+    set_sampling_interval），用于 §7.2 情形矩阵与 §7.3 data 结构校验；
+    None 时按无 context 规则校验（data 出现则须匹配任一查询结构）。
     """
     errors: List[str] = []
     warnings: List[str] = []
@@ -185,22 +234,32 @@ def validate_mqtt_message(msg: object, topic: str, *,
     if parsed is not None:
         _, leaf = parsed
         if leaf == "telemetry":
-            out = validate_payload_obj("telemetry_data_mqtt", msg.get("data"))
+            out = validate_payload_obj("telemetry_data_mqtt", msg["data"])
             errors.extend(out["errors"])
             warnings.extend(out["warnings"])
         elif leaf == "status":
-            data = msg["data"]  # 全量形态：common 校验已保证 data 为 object
+            data = msg["data"]
             state = data.get("state")
             if state not in ("online", "offline"):
                 errors.append(f"status.data.state='{state}' 不在冻结枚举 "
                               f"online|offline")
-            fw = data.get("firmware_version")
-            if fw is not None and not isinstance(fw, str):
-                errors.append("firmware_version 必须为 string 或 null"
-                              "（LWT offline 允许 null）")
-            rssi = data.get("wifi_rssi_dbm")
-            if rssi is not None and not isinstance(rssi, int):
-                errors.append("wifi_rssi_dbm 必须为 int 或 null")
+            # §5：键必填（遗嘱中值为 null；键缺失即校验失败，OD-7 修复）
+            if "firmware_version" not in data:
+                errors.append("status.data.firmware_version 键必填"
+                              "（遗嘱中为 null）")
+            elif data["firmware_version"] is not None \
+                    and not isinstance(data["firmware_version"], str):
+                errors.append("firmware_version 必须为 string 或 null")
+            if "wifi_rssi_dbm" not in data:
+                errors.append("status.data.wifi_rssi_dbm 键必填（未知为 null）")
+            else:
+                rssi = data["wifi_rssi_dbm"]
+                if rssi is not None:
+                    if not isinstance(rssi, int) or isinstance(rssi, bool):
+                        errors.append("wifi_rssi_dbm 必须为 int 或 null")
+                    elif not (RSSI_MIN <= rssi <= RSSI_MAX):
+                        errors.append(f"wifi_rssi_dbm={rssi} 超出有效范围 "
+                                      f"[{RSSI_MIN}, {RSSI_MAX}]")
             bc = data.get("broker_connected")
             if not isinstance(bc, bool):
                 errors.append("broker_connected 必填且必须为 bool")
@@ -219,14 +278,14 @@ def validate_mqtt_message(msg: object, topic: str, *,
                               f"info|warning|error")
             elif isinstance(etype, str) and etype in EVENT_REGISTRY \
                     and severity != EVENT_REGISTRY[etype]:
-                warnings.append(f"severity='{severity}' 与注册表默认 "
-                                f"'{EVENT_REGISTRY[etype]}' 不一致"
-                                f"（允许偏差，需说明）")
-            if not isinstance(message, str) or not message:
-                errors.append("event.data.message 必填（非空 string）")
+                # OD-8 修复：severity 必须等于注册表值（拒绝，不再仅告警）
+                errors.append(f"severity='{severity}' ≠ 注册表值 "
+                              f"'{EVENT_REGISTRY[etype]}'（§6：必须等于）")
+            if not isinstance(message, str) or not (1 <= len(message) <= 256):
+                errors.append("event.data.message 必填且长度为 1..256 字符")
         elif leaf == "command":
-            # §7.1：command/parameters/command_id 在消息层（轻量 envelope，无 data）
-            for key in ("command_id", "command", "parameters"):
+            # §7.1：command/parameters/command_id 在消息层（data 不得携带）
+            for key in COMMAND_REQUIRED:
                 if key not in msg:
                     errors.append(f"command 消息缺少必填字段 {key}")
             out = validate_payload_obj(
@@ -236,25 +295,71 @@ def validate_mqtt_message(msg: object, topic: str, *,
             errors.extend(out["errors"])
             warnings.extend(out["warnings"])
         elif leaf == "response":
-            # §7.2：result/error_code/message/applied 与 command_id 位于消息层
-            resp_obj = {k: msg[k] for k in
-                        ("command_id", "result", "error_code", "message",
-                         "applied") if k in msg}
-            out = validate_payload_obj("response", resp_obj,
-                                       mqtt_layer=mqtt_layer_response)
-            errors.extend(out["errors"])
-            warnings.extend(out["warnings"])
+            _validate_response_message(msg, query_command, errors, warnings)
     return _outcome(errors, warnings)
+
+
+def _validate_response_message(msg: dict, query_command: Optional[str],
+                               errors: List[str], warnings: List[str]) -> None:
+    """§7.2 response 校验：必填字段 + result↔类别 + applied/data 条件矩阵。"""
+    for key in RESPONSE_REQUIRED:
+        if key not in msg:
+            errors.append(f"response 消息缺少必填字段 {key}")
+    resp_obj = {k: msg[k] for k in
+                ("command_id", "result", "error_code", "message", "applied")
+                if k in msg}
+    out = validate_payload_obj("response", resp_obj, mqtt_layer=True)
+    errors.extend(out["errors"])
+    warnings.extend(out["warnings"])
+    result = msg.get("result")
+    has_data = "data" in msg
+    has_applied = "applied" in msg
+    if result == "success":
+        if query_command in ("get_device_info", "get_sensor_status"):
+            # 情形矩阵：查询 success → data 必填（§7.3 结构）、applied 不得出现
+            if not has_data:
+                errors.append(f"{query_command} 的 success 响应必填 data"
+                              f"（§7.2 情形矩阵）")
+            else:
+                q = validate_query_data(query_command, msg["data"])
+                errors.extend(q["errors"])
+                warnings.extend(q["warnings"])
+            if has_applied:
+                errors.append("查询类 success 响应不得携带 applied"
+                              "（§7.2 情形矩阵）")
+        elif query_command == "set_sampling_interval":
+            if has_data:
+                errors.append("set_sampling_interval 的 success 响应不得携带"
+                              " data（§7.2 情形矩阵）")
+            if not has_applied:
+                errors.append("set_sampling_interval 的 success 响应必填 "
+                              "applied（含 interval_ms，§7.2）")
+        else:
+            # 无 context：data 出现须匹配任一查询结构（OD-3）
+            if has_data:
+                q = validate_query_data(None, msg["data"])
+                errors.extend(q["errors"])
+                warnings.extend(q["warnings"])
+    else:
+        # 非 success 响应不得携带 data/applied（§7.2：其余不得携带）
+        if has_data:
+            errors.append(f"result={result} 时不得携带 data"
+                          f"（仅查询类 success 响应允许，§7.2）")
+        if has_applied:
+            errors.append(f"result={result} 时不得携带 applied"
+                          f"（仅 set_sampling_interval success 响应允许）")
 
 
 # ---- LWT ----
 
 def build_lwt_offline(device_id: str, gateway_uptime_ms: int,
-                      message_id: str = "lwt-offline") -> Tuple[str, dict]:
-    """构造 ESP LWT 消息 → (topic, payload_obj)。§1/§5。"""
+                      message_id: Optional[str] = None) -> Tuple[str, dict]:
+    """构造 ESP LWT 消息 → (topic, payload_obj)。§1/§5。
+
+    message_id 每次连接必须新生成（J9：一次会话内固定，跨连接新生成）。"""
     payload = {
         "schema_version": SCHEMA_VERSION_CURRENT,
-        "message_id": message_id,
+        "message_id": message_id or ("lwt-" + str(gateway_uptime_ms)),
         "device_id": device_id,
         "timestamp_utc_ms": None,      # LWT 时无法保证时间源
         "gateway_uptime_ms": gateway_uptime_ms,
@@ -272,51 +377,48 @@ def build_lwt_offline(device_id: str, gateway_uptime_ms: int,
 # ---- event 限频判据 ----
 
 class EventRateLimiter:
-    """同一 event_type 未恢复状态下 60 s 最多 1 条（§6）。
-
-    - 成对 *_recovered 不受限频约束；
-    - recovered 到达即复位对应 lost 类型的限频状态（视为"已恢复"）；
-    - uart_error_rate_high / publish_failed 在 V1.0 注册表无 recovered 对，
-      按持续"未恢复"处理（持续 60 s 限频）。
-    """
+    """§6.2 限频：适用集 {stm32_heartbeat_lost, uart_error_rate_high,
+    publish_failed}；同一类型距上次发布不足 60000 ms 的新触发被抑制
+    （≥60000 可再发布）。成对 recovered 不受限频并复位对应 lost 状态。
+    注册表内其他类型（gateway_started/mqtt_connected 等）不受限频。"""
 
     def __init__(self, window_ms: int = RATE_LIMIT_MS):
         self.window_ms = window_ms
         self.last_ms: Dict[str, int] = {}
-        self.in_flight: Dict[str, bool] = {}  # 该类型是否处于"未恢复"
 
     def allow(self, event_type: str, now_ms: int) -> Tuple[bool, str]:
         """→ (是否允许发布, 理由)。"""
         if event_type not in EVENT_REGISTRY:
             return False, f"event_type '{event_type}' 不在冻结注册表"
-        recovered_for = None
         for lost, rec in EVENT_RECOVERY_PAIRS.items():
             if rec == event_type:
-                recovered_for = lost
-        if recovered_for is not None:
-            # recovered 不受限频，且复位 lost 状态
-            self.in_flight[recovered_for] = False
-            self.last_ms.pop(recovered_for, None)
-            return True, "成对 recovered 事件不受限频约束"
+                self.last_ms.pop(lost, None)  # 复位对应 lost 限频状态
+                return True, "成对 recovered 事件不受限频约束"
+        if event_type not in RATE_LIMITED_EVENTS:
+            return True, "不在限频适用集（§6.2），允许发布"
         last = self.last_ms.get(event_type)
         if last is not None and (now_ms - last) < self.window_ms:
             return False, (f"'{event_type}' 距上次发布 {now_ms - last} ms "
-                           f"< {self.window_ms} ms（未恢复状态限频）")
+                           f"< {self.window_ms} ms（限频抑制）")
         self.last_ms[event_type] = now_ms
-        self.in_flight[event_type] = True
         return True, "允许发布"
 
 
 # ---- QoS 1 幂等判据 ----
 
 class MessageIdDedup:
-    """Qt 按 message_id 幂等（§10）：device 内重复 → 跳过。"""
+    """§10 幂等范围（J9 冻结）：telemetry/event/response 按 message_id 去重
+    （device 内唯一）；**status 不去重**（遗嘱 message_id 一次会话内固定，
+    去重会吞掉第二次掉线）——status 消息恒返回 True（处理，最后到达者为准）。"""
 
     def __init__(self):
         self._seen: Dict[str, set] = {}
         self.duplicates = 0
 
-    def first_time(self, device_id: str, message_id: str) -> bool:
+    def first_time(self, device_id: str, message_id: str,
+                   mtype: Optional[str] = None) -> bool:
+        if mtype == "status":
+            return True  # §5：status 不做 message_id 去重
         seen = self._seen.setdefault(device_id, set())
         if message_id in seen:
             self.duplicates += 1
@@ -324,4 +426,34 @@ class MessageIdDedup:
         seen.add(message_id)
         return True
 
-# 重发策略（UART §7）的判据位于 commands.retry_policy（命令域归属）
+
+# ---- 心跳超时看门狗（§9；CR-05-17 新增判据模型）----
+
+class HeartbeatWatchdog:
+    """ESP 心跳看门狗：距最近一次合法 HEARTBEAT 的时间**严格大于**
+    heartbeat_timeout_ms（默认 30000）→ lost；再次收到合法 HEARTBEAT
+    → recovered。恰为 30000 ms 不触发（§9：严格大于）。"""
+
+    def __init__(self, timeout_ms: int = 30000):
+        self.timeout_ms = timeout_ms
+        self.last_heartbeat_ms: Optional[int] = None
+        self.lost = False
+
+    def on_heartbeat(self, now_ms: int) -> List[str]:
+        """收到合法 HEARTBEAT。返回应发布的事件（恢复时含
+        stm32_heartbeat_recovered）。"""
+        events: List[str] = []
+        if self.lost:
+            events.append("stm32_heartbeat_recovered")
+            self.lost = False
+        self.last_heartbeat_ms = now_ms
+        return events
+
+    def poll(self, now_ms: int) -> List[str]:
+        """周期评估。返回应发布的事件。"""
+        if self.last_heartbeat_ms is None or self.lost:
+            return []
+        if (now_ms - self.last_heartbeat_ms) > self.timeout_ms:
+            self.lost = True
+            return ["stm32_heartbeat_lost"]
+        return []

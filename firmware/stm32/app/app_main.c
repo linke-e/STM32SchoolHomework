@@ -1,0 +1,127 @@
+/**
+ * app_main.c — application orchestration (see app_tx / sensor_manager /
+ * uart_link headers for the underlying contracts).
+ *
+ * Startup sequence (UART_PROTOCOL v1.2 §7, frozen order):
+ *   self-test -> transport init -> sensor boot probes ->
+ *   DEVICE_INFO -> SENSOR_STATUS -> periodic sampling.
+ */
+#include "app_main.h"
+#include "app_config.h"
+#include "app_tx.h"
+#include "protocol/frame_decoder.h"
+#include "protocol/messages.h"
+#include "bsp/uart_link.h"
+#include "bsp/uart_txq.h"
+#include "bsp/bsp_uart.h"
+#include "bsp/bsp_dbg.h"
+#include "sensors/sensor_manager.h"
+#include "commands/command_handler.h"
+#include "selftest.h"
+#include "stm32f1xx_hal.h"
+
+static diag_counters_t diag;
+static uint32_t last_hb_ms = 0;
+static uint8_t  last_sent_status[2];    /* (status<<1)|... encoded below */
+static int32_t  last_sent_code[2];
+static uint8_t  booted = 0;
+
+/* ---- RX dispatcher: called by uart_link for every FRAME event ---- */
+static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
+{
+    if (f->msg_type == MSG_TYPE_COMMAND) {
+        return cmd_handle_command(f->payload_buf, f->payload_len, at_ms,
+                                  &diag);
+    }
+    /* Registered type in the wrong direction: not processable by this
+     * device -> payload-validation failure (delivery report, D-1).
+     * Unreachable in a correct system; counted for observability. */
+    bsp_dbg_line("RX: wrong-direction frame");
+    return 0;
+}
+
+static void on_cycle_done(uint32_t seq, uint32_t at_ms)
+{
+    (void)app_tx_telemetry(seq, at_ms, smgr_sample(0), smgr_count());
+}
+
+static void on_status_changed(uint32_t at_ms)
+{
+    uint8_t i;
+    uint8_t changed = 0;
+
+    for (i = 0; i < smgr_count(); i++) {
+        const sensor_sample_t *s = smgr_sample(i);
+        uint8_t code = (uint8_t)s->status;
+        if (code != last_sent_status[i] ||
+            s->error_code != last_sent_code[i]) {
+            changed = 1;
+            last_sent_status[i] = code;
+            last_sent_code[i] = s->error_code;
+        }
+    }
+    if (changed != 0u && booted != 0u) {
+        (void)app_tx_sensor_status(at_ms, smgr_sample(0), smgr_count());
+    }
+}
+
+void APP_Init(void)
+{
+    uint32_t now = bsp_dbg_now();
+
+    /* boot CRC self-test (TV-CRC-001 is a mandatory gate) */
+    if (app_selftest_run() != 0u) {
+        bsp_dbg_line("SELFTEST FAIL - halted");
+        for (;;) {
+            /* frozen requirement: an implementation must pass TV-CRC-001
+             * before operation; a failure means a broken build */
+        }
+    }
+    bsp_dbg_line("selftest ok");
+
+    bsp_dbg_init();
+    bsp_uart_init();
+    utx_init();
+    uart_link_init(&diag, dispatch);
+
+    smgr_boot();
+    smgr_on_cycle_done(on_cycle_done);
+    smgr_on_status_changed(on_status_changed);
+
+    /* record the initial status snapshot so the startup frame is not
+     * re-sent as a "change" */
+    {
+        uint8_t i;
+        for (i = 0; i < 2u; i++) {
+            const sensor_sample_t *s = smgr_sample((uint8_t)i);
+            if (s != 0) {
+                last_sent_status[i] = (uint8_t)s->status;
+                last_sent_code[i] = s->error_code;
+            }
+        }
+    }
+
+    /* §7 fixed startup order: DEVICE_INFO -> SENSOR_STATUS -> sampling */
+    (void)app_tx_device_info();
+    (void)app_tx_sensor_status(now, smgr_sample(0), smgr_count());
+    smgr_start(APP_SAMPLING_DEFAULT_MS, now);
+    utx_kick();
+
+    last_hb_ms = now;
+    booted = 1;
+    bsp_dbg_line("app booted");
+}
+
+void APP_Run(void)
+{
+    uint32_t now = bsp_dbg_now();
+
+    uart_link_service(now, 0, 0u, 0);
+    smgr_service(now);
+    utx_kick();
+
+    if ((uint32_t)(now - last_hb_ms) >= (uint32_t)APP_HEARTBEAT_PERIOD_MS) {
+        last_hb_ms = now;
+        (void)app_tx_heartbeat(now, &diag);
+    }
+}

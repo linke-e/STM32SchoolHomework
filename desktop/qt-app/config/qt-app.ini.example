@@ -1,0 +1,33 @@
+; qt-app.ini.example — 配置样例（复制为 qt-app.ini 后填写；真实文件不提交 Git）
+; 默认搜索位置：用户配置目录（%APPDATA%/stm32-iot/qt-app.ini），
+; 或以 --config <path> 显式指定。
+; broker 凭据也可经环境变量 SIO_BROKER_USERNAME / SIO_BROKER_PASSWORD 注入。
+
+[broker]
+; EMQX 所在主机：局域网内 PC 的 IP（Qt 与 ESP 同机时 Qt 可用 127.0.0.1）
+host=192.168.1.100
+port=1883
+username=qt-viewer
+; 仅占位——请勿提交真实密码到任何仓库文件
+password=
+clientIdPrefix=desktop
+keepAliveSec=30
+
+[reconnect]
+initialMs=1000
+multiplier=2
+maxMs=60000
+
+[database]
+path=data/telemetry.db
+
+[command]
+; 必须 > 4200 ms（ESP 最坏时序预算）；默认 5000
+timeoutMs=5000
+
+[logging]
+level=info
+; 相对路径基于进程工作目录；logs/ 已被 .gitignore 覆盖
+file=logs/qt-app.log
+maxSizeMb=5
+backups=5

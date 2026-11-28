@@ -1,6 +1,6 @@
 # 统一数据模型与 Schema
 
-**版本：** 1.2.0 | **修订日期：** 2026-11-27
+**版本：** 1.2.1 | **修订日期：** 2026-11-28
 
 > 本文档是 ID 格式、message_id 格式、sensor_type、指标键、状态枚举、错误码、整数与 schema_version 规则的**唯一权威来源**。UART_PROTOCOL.md、MQTT_PROTOCOL.md、DATABASE_SCHEMA.md 及所有实现引用本注册表；本文档与其他文档冲突时以本文档为准，并向 Agent 00 报告。
 > 变更记录见文末。v1.1 → v1.2 依据 ADR-0003。
@@ -91,6 +91,9 @@ V1.0 初始码表（冻结）：
 | 4002 | mqtt_disconnected | Broker 连接断开 | event |
 | 5001 | db_open_failed | 数据库打开失败 | Qt 错误通道 |
 | 5002 | db_write_failed | 数据库写入失败 | Qt 错误通道 |
+| 5003 | config_invalid | 本地配置非法/缺失必填项（ADR-0005 J3） | Qt 错误通道 |
+| 5004 | mqtt_publish_failed | 本地发布拒绝/未入队（非 Broker 断链）（ADR-0005 J3） | Qt 错误通道 |
+| 5005 | migration_failed | 迁移失败（对外事件仍记 5002）（ADR-0005 J3） | Qt 错误通道 |
 
 规则：
 - `error_code = 0` 当且仅当对应 `result = "success"` 或 `sensor.status = "ok"`。
@@ -108,6 +111,7 @@ V1.0 初始码表（冻结）：
 ## 7. 变更记录
 | 版本 | 日期 | 变更 | 依据 |
 |---|---|---|---|
+| 1.2.1 | 2026-11-28 | 错误码注册表增补 5003/5004/5005（ADR-0005 J3 登记；此前为未注册码） |
 | 1.2.0 | 2026-11-27 | ID/message_id 精确整串匹配（禁止行尾锚点放行尾随换行）与 message_id 正则；整数型字段字面量规则与各字段位宽（sequence/uptime 为 uint32）；范围判定规则细化为驱动/传输/入库三层职责（采纳并细化 Q2）；`unavailable ⇔ 2003`；1002/1004/1005 语义细化；冻结 result 与错误码类别对应；schema_version 格式 | ADR-0003 |
 | 1.1.0 | 2026-11-27 | M0 冻结前规范化（D1–D4） | ADR-0002 |
 | 1.0.0 | 2026-11-27 | 初始基线 | ADR-0001 |

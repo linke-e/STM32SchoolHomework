@@ -1,80 +1,118 @@
 {
   "domain": "TV-CRC",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": {
-    "UART_PROTOCOL.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "UART_PROTOCOL.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "vectors": [
     {
       "id": "TV-CRC-001",
       "title": "标准验签值 \"123456789\" → 0x4B37（三方实现必测）",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2；TEST_PLAN.md v1.1 TV-CRC 行",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2；TEST_PLAN.md v1.2 TV-CRC 行",
       "mode": "SIMULATED",
-      "tags": ["crc", "check-value", "gate-O1"],
+      "tags": [
+        "crc",
+        "check-value",
+        "gate-O1"
+      ],
       "input": {
         "algorithm": "CRC-16/MODBUS",
         "params": {
-          "width": 16, "poly": "0x8005", "init": "0xFFFF",
-          "refin": true, "refout": true, "xorout": "0x0000"
+          "width": 16,
+          "poly": "0x8005",
+          "init": "0xFFFF",
+          "refin": true,
+          "refout": true,
+          "xorout": "0x0000"
         },
         "data_ascii": "123456789"
       },
-      "expected": { "crc": "0x4B37" },
+      "expected": {
+        "crc": "0x4B37"
+      },
       "notes": "任何实现（Agent 01/02/05 相关代码路径，Agent 03 如自实现 CRC 同样适用）必须先通过该验签值自测。参考实现采用逐位法与查表法双实现交叉验证。"
     },
     {
       "id": "TV-CRC-002",
       "title": "空输入保持初值 0xFFFF",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2（init=0xFFFF，无输入字节时状态不变）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（init=0xFFFF，无输入字节时状态不变）",
       "mode": "SIMULATED",
-      "tags": ["crc", "boundary"],
-      "input": { "data_hex": "" },
-      "expected": { "crc": "0xFFFF" },
+      "tags": [
+        "crc",
+        "boundary"
+      ],
+      "input": {
+        "data_hex": ""
+      },
+      "expected": {
+        "crc": "0xFFFF"
+      },
       "notes": "payload_length=0 时 CRC 覆盖范围仅含帧头 7 字节（version..payload_length），此向量锚定空数据分支。"
     },
     {
       "id": "TV-CRC-003",
       "title": "单字节 0x00 → 0x40BF",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2",
       "mode": "SIMULATED",
-      "tags": ["crc"],
-      "input": { "data_hex": "00" },
-      "expected": { "crc": "0x40BF" },
+      "tags": [
+        "crc"
+      ],
+      "input": {
+        "data_hex": "00"
+      },
+      "expected": {
+        "crc": "0x40BF"
+      },
       "notes": "单字节向量，用于实现互审（非 0x4B37 长度路径的回归锚点）。字面值由验签锚定的参考实现（逐位法+查表法一致）计算。"
     },
     {
       "id": "TV-CRC-004",
       "title": "单字节 0x01 → 0x807E",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2",
       "mode": "SIMULATED",
-      "tags": ["crc"],
-      "input": { "data_hex": "01" },
-      "expected": { "crc": "0x807E" },
+      "tags": [
+        "crc"
+      ],
+      "input": {
+        "data_hex": "01"
+      },
+      "expected": {
+        "crc": "0x807E"
+      },
       "notes": "同 TV-CRC-003，覆盖置位输入。"
     },
     {
       "id": "TV-CRC-005",
       "title": "计算范围：version 起至 payload 末字节，不含 SOF 与 CRC 字段",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2（计算范围）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（计算范围）",
       "mode": "SIMULATED",
-      "tags": ["crc", "frame-scope"],
+      "tags": [
+        "crc",
+        "frame-scope"
+      ],
       "input": {
         "frame_hex": "AA 55 01 01 00 E9 03 19 00 7B 22 64 65 76 69 63 65 5F 69 64 22 3A 22 73 74 6D 33 32 5F 30 30 31 22 7D 8B 20",
         "frame_anatomy": {
           "sof": "AA 55",
-          "version": "01", "message_type": "01", "flags": "00",
-          "sequence": "E9 03", "payload_length": "19 00",
+          "version": "01",
+          "message_type": "01",
+          "flags": "00",
+          "sequence": "E9 03",
+          "payload_length": "19 00",
           "payload_ascii": "{\"device_id\":\"stm32_001\"}",
           "crc_field": "8B 20"
         }
       },
       "expected": {
         "crc_over_version_to_payload": "0x208B",
-        "crc_bytes_on_wire_lsb_first": ["0x8B", "0x20"],
+        "crc_bytes_on_wire_lsb_first": [
+          "0x8B",
+          "0x20"
+        ],
         "crc_if_sof_wrongly_included": "0x45AF",
         "crc_if_crc_field_wrongly_included": "0x0000",
         "both_wrong_scope_values_differ_from_crc_field": true
@@ -84,9 +122,12 @@
     {
       "id": "TV-CRC-006",
       "title": "CRC 字节序：低字节（LSB）在前",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2（发送顺序）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（发送顺序）",
       "mode": "SIMULATED",
-      "tags": ["crc", "byte-order"],
+      "tags": [
+        "crc",
+        "byte-order"
+      ],
       "input": {
         "crc_value": "0x208B",
         "context": "TV-CRC-005 的同一帧"
@@ -100,9 +141,12 @@
     {
       "id": "TV-CRC-007",
       "title": "双实现等价性（逐位法 ≡ 查表法，512 字节确定性序列）",
-      "basis": "UART_PROTOCOL.md v1.1 §2.2；TEST_PLAN.md v1.1（实现互审）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2；TEST_PLAN.md v1.2（实现互审）",
       "mode": "SIMULATED",
-      "tags": ["crc", "cross-implementation"],
+      "tags": [
+        "crc",
+        "cross-implementation"
+      ],
       "input": {
         "generator": "LCG(seed=1, mod 251, c=7, m=13)，输出取模 256，共 512 字节",
         "lcg_definition": "x_{n+1} = (13*x_n + 7) mod 251；byte_n = x_n mod 256；x_0 = 1"
@@ -116,16 +160,23 @@
     {
       "id": "TV-CRC-008",
       "title": "最大帧端到端：512 字节 payload 帧编码→解码 CRC 通过",
-      "basis": "UART_PROTOCOL.md v1.1 §2（payload ≤512、最大帧 523）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（payload ≤512、最大帧 523）",
       "mode": "SIMULATED",
-      "tags": ["crc", "boundary", "frame"],
+      "tags": [
+        "crc",
+        "boundary",
+        "frame"
+      ],
       "input": {
         "message_type": "0x01",
         "sequence": 0,
         "payload_length": 512,
         "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}],\"pad\":\"xxx...x\"}",
         "payload_json_note": "pad 为 316 个 'x'，使 payload 恰为 512 字节（完整字面值见 tests/vectors/TV-CRC/payload_512.json）",
-        "crc_bytes_lsb_first": ["0xC6", "0x4B"]
+        "crc_bytes_lsb_first": [
+          "0xC6",
+          "0x4B"
+        ]
       },
       "expected": {
         "total_frame_length": 523,

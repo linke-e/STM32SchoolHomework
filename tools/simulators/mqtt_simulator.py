@@ -63,11 +63,17 @@ def make_envelope(device_id: str, mtype: str, data: dict, *,
         env["type"] = mtype
         env["data"] = data
     elif mtype == "command":
+        # v1.2 §3.2：command 必填 timestamp_utc_ms（Qt 生成命令时刻，
+        # 非 null）；gateway_uptime_ms/data 不得携带
+        env["timestamp_utc_ms"] = int(time.time() * 1000)
         env["command_id"] = command_id or str(uuid.uuid4())
         env["type"] = "command"
         env["command"] = command
         env["parameters"] = parameters or {}
     elif mtype == "response":
+        # v1.2 §3.2：response 必填两个时间字段（网关四类共用构造路径）
+        env["timestamp_utc_ms"] = int(time.time() * 1000) if synced else None
+        env["gateway_uptime_ms"] = int(time.monotonic() * 1000)
         env["command_id"] = command_id or str(uuid.uuid4())
         env["type"] = "response"
         if result is not None:
@@ -164,6 +170,10 @@ class PahoLink:
     def loop_stop(self):
         self.cli.loop_stop()
         self.cli.disconnect()
+        try:
+            self.cli.loop_stop()  # 幂等；确保网络线程已收尾
+        except Exception:
+            pass
 
 
 class MqttxCliLink:
@@ -189,7 +199,8 @@ class MqttxCliLink:
         # 被杀后其孤儿子进程仍握住管道，导致 communicate 永久阻塞。
         # 改用临时文件重定向。
         import tempfile
-        out_path = tempfile.mktemp(prefix="mqttx_pub_")
+        fd, out_path = tempfile.mkstemp(prefix="mqttx_pub_")
+        os.close(fd)
         with open(out_path, "w", encoding="utf-8") as outf:
             try:
                 r = subprocess.run(cmd, stdout=outf, stderr=outf,
@@ -238,6 +249,10 @@ class MqttxCliLink:
     def loop_stop(self):
         if getattr(self, "_proc", None):
             self._proc.terminate()
+            try:
+                self._proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self._proc.kill()
 
 
 # ---------------------------------------------------------------- 模式

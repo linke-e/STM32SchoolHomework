@@ -1,49 +1,68 @@
 {
   "domain": "TV-DB",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": {
-    "DATABASE_SCHEMA.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "MQTT_PROTOCOL.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "DATABASE_SCHEMA.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "MQTT_PROTOCOL.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "conventions": {
-    "impl_fixture": "当前对 tests/db_fixture/migration_001_reference.sql（Agent 05 维护的测试 fixture，镜像 DATABASE_SCHEMA v1.1 §2–§3）+ fixture 写入规则（§4）执行，全部 SIMULATED；Agent 03 交付正式迁移与 Repository 后用同组向量切换 --impl product 复跑",
+    "impl_fixture": "当前对 tests/db_fixture/migration_001_reference.sql（v1.2 §8 规范性 DDL 的原样复制，Agent 05 维护的测试 fixture）+ fixture 写入规则（§4，含传感器复合主键注册、telemetry_values.device_id、越界 metric 逐项拒收 + sensor_error 事件、status 不去重）执行，全部 SIMULATED；Agent 03 交付正式迁移与 Repository 后用同组向量切换 --impl product 复跑",
     "expected.row_counts": "关键表行数终值全等断言",
-    "sqlite": "Python sqlite3（SQLITE_VERSION 固定随 Python 3.11）；PRAGMA 按 DATABASE_SCHEMA §5"
+    "sqlite": "Python sqlite3；PRAGMA 按 DATABASE_SCHEMA §5；计时仅记录（±5% 波动）"
   },
   "vectors": [
     {
       "id": "TV-DB-001",
-      "title": "空库初始化：迁移 001 → user_version=1，六表四索引齐全",
-      "basis": "DATABASE_SCHEMA.md v1.1 §2/§3/§6",
+      "title": "空库初始化：迁移 001 → user_version=1，v1.2 结构（复合主键/新索引集）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2/§3/§8（sensors 复合主键；idx_telemetry_values_message 取代有害的 sensor_metric 索引）",
       "mode": "SIMULATED",
-      "tags": ["db", "migration"],
+      "tags": [
+        "db",
+        "migration"
+      ],
       "input": {
         "action": "init_from_empty",
         "migration": "001"
       },
       "expected": {
         "user_version": 1,
-        "tables": ["devices", "sensors", "telemetry_messages", "telemetry_values", "device_events", "command_history"],
+        "tables": [
+          "devices",
+          "sensors",
+          "telemetry_messages",
+          "telemetry_values",
+          "device_events",
+          "command_history"
+        ],
         "indexes": [
           "idx_telemetry_messages_dev_recv",
-          "idx_telemetry_values_sensor_metric",
+          "idx_telemetry_values_message",
           "idx_device_events_dev_occurred",
           "idx_command_history_dev_created"
+        ],
+        "sensors_pk_columns": [
+          "device_id",
+          "sensor_id"
         ]
       },
-      "notes": "表名/主键为冻结接口（AGENTS.md：未经批准不得修改数据库主键）。"
+      "notes": "表名/主键为冻结接口。v1.2（J15）：sensors 主键 = (device_id, sensor_id)——sensor_id 仅设备内唯一，单列主键会使多设备同名传感器相互覆盖（ADR-0003 E1 实证）；telemetry_values 新增 device_id 与复合外键。v1.2（J16）：新增外键子键索引 idx_telemetry_values_message（分页 7.3 s → 1.6 ms），废止 v1.1 的 idx_telemetry_values_sensor_metric（E2 实证有害）。执行器断言废止索引不存在。"
     },
     {
       "id": "TV-DB-002",
       "title": "连接 PRAGMA 决策：WAL + NORMAL + FK + busy_timeout",
-      "basis": "DATABASE_SCHEMA.md v1.1 §5（冻结决策 DB4）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §5（冻结决策 DB4）",
       "mode": "SIMULATED",
-      "tags": ["db", "pragma"],
-      "input": {"action": "apply_pragmas"},
+      "tags": [
+        "db",
+        "pragma"
+      ],
+      "input": {
+        "action": "apply_pragmas"
+      },
       "expected": {
         "journal_mode": "wal",
         "synchronous": 1,
@@ -54,20 +73,35 @@
     },
     {
       "id": "TV-DB-003",
-      "title": "迁移 001 幂等（重复执行不升版不破坏）",
-      "basis": "DATABASE_SCHEMA.md v1.1 §6（user_version 管理版本）",
+      "title": "迁移 001 重放：闸门跳过（user_version≥1），对象数不变",
+      "basis": "DATABASE_SCHEMA.md v1.2 §6（user_version 管理版本；迁移器闸门）",
       "mode": "SIMULATED",
-      "tags": ["db", "migration", "idempotency"],
-      "input": {"action": "run_migration_again"},
-      "expected": {"user_version_stays": 1, "no_duplicate_objects": true},
-      "notes": "迁移器必须以 user_version 为闸门；直接重放 001 SQL 应被跳过。"
+      "tags": [
+        "db",
+        "migration",
+        "idempotency"
+      ],
+      "input": {
+        "action": "run_migration_again"
+      },
+      "expected": {
+        "gate_skipped": true,
+        "forced_replay_rejected": true,
+        "objects_unchanged": true,
+        "user_version_stays": 1
+      },
+      "notes": "OD-10 修复：v1.1 版本仅读取 user_version（近乎空断言）。现在真实重放：①闸门语义（user_version≥1 → 跳过）；②反证——绕过闸门直接重放 DDL 必因对象已存在而失败；③对象数与 user_version 不变。"
     },
     {
       "id": "TV-DB-004",
       "title": "迁移回滚：002 失败 → user_version 保持 1、无残留对象",
-      "basis": "DATABASE_SCHEMA.md v1.1 §6（迁移事务内执行，失败回滚）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §6（迁移事务内执行，失败回滚）",
       "mode": "SIMULATED",
-      "tags": ["db", "migration", "rollback"],
+      "tags": [
+        "db",
+        "migration",
+        "rollback"
+      ],
       "input": {
         "action": "apply_failing_migration_002",
         "migration_002_sql": "CREATE TABLE broken_should_not_exist (id INTEGER PRIMARY KEY); INSERT INTO devices_not_exist VALUES (1);",
@@ -83,9 +117,12 @@
     {
       "id": "TV-DB-005",
       "title": "message_id 幂等跳过：QoS 1 重复投递整条跳过",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.2（主键冲突视为重复：整条跳过不更新任何行）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2（主键冲突视为重复：整条跳过不更新任何行）",
       "mode": "SIMULATED",
-      "tags": ["db", "idempotency"],
+      "tags": [
+        "db",
+        "idempotency"
+      ],
       "input": {
         "action": "insert_telemetry_twice",
         "telemetry": {
@@ -95,8 +132,15 @@
           "device_timestamp_utc_ms": null,
           "received_at_utc_ms": 1795750000000,
           "sensors": [
-            {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-             "values": {"temperature_c": 25.6, "humidity_rh": 62.3}}
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 25.6,
+                "humidity_rh": 62.3
+              }
+            }
           ]
         }
       },
@@ -111,9 +155,13 @@
     {
       "id": "TV-DB-006",
       "title": "UPSERT 自动注册：未知 device/sensor 与首条遥测同事务",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.1（DB2 裁决）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.1（按 (device_id, sensor_id) 自动注册；J15）",
       "mode": "SIMULATED",
-      "tags": ["db", "upsert", "transaction"],
+      "tags": [
+        "db",
+        "upsert",
+        "transaction"
+      ],
       "input": {
         "action": "insert_telemetry_from_unknown_device",
         "telemetry": {
@@ -123,8 +171,14 @@
           "device_timestamp_utc_ms": 1795750000000,
           "received_at_utc_ms": 1795750000500,
           "sensors": [
-            {"sensor_id": "sensor_099", "sensor_type": "BH1750", "status": "ok",
-             "values": {"illuminance_lux": 420.0}}
+            {
+              "sensor_id": "sensor_099",
+              "sensor_type": "BH1750",
+              "status": "ok",
+              "values": {
+                "illuminance_lux": 420.0
+              }
+            }
           ]
         },
         "second_message": {
@@ -134,8 +188,14 @@
           "device_timestamp_utc_ms": 1795750005000,
           "received_at_utc_ms": 1795750005500,
           "sensors": [
-            {"sensor_id": "sensor_099", "sensor_type": "BH1750", "status": "ok",
-             "values": {"illuminance_lux": 415.5}}
+            {
+              "sensor_id": "sensor_099",
+              "sensor_type": "BH1750",
+              "status": "ok",
+              "values": {
+                "illuminance_lux": 415.5
+              }
+            }
           ]
         }
       },
@@ -146,16 +206,23 @@
         "devices_rows_after_second": 1,
         "sensors_rows_after_second": 1,
         "last_seen_updated_after_second": 1795750005500,
-        "display_name_defaults_to_id": true
+        "display_name_defaults_to_id": true,
+        "composite_key": [
+          "stm32_042",
+          "sensor_099"
+        ]
       },
-      "notes": "自动注册与首条遥测同一事务（外键一致性）；第二条消息只更新不新增（UPSERT）。初始 status=unknown（新注册设备，非 status 消息）。"
+      "notes": "自动注册与首条遥测同一事务（外键一致性）；第二条消息只更新不新增（UPSERT）。初始 status=unknown（新注册设备，非 status 消息）。 v1.2：传感器注册键为复合主键 (device_id, sensor_id)——执行器断言注册键精确匹配。"
     },
     {
       "id": "TV-DB-007",
       "title": "仅 ok 入库：error sensor 不产生 values 行、信息留 raw_json",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.2（DB3 裁决）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3（status≠ok sensor 不产生 values 行；生成 sensor_error 事件，同 device+sensor 60 s 限频）",
       "mode": "SIMULATED",
-      "tags": ["db", "only-ok"],
+      "tags": [
+        "db",
+        "only-ok"
+      ],
       "input": {
         "action": "insert_telemetry_mixed_status",
         "telemetry": {
@@ -165,28 +232,47 @@
           "device_timestamp_utc_ms": 1795750010000,
           "received_at_utc_ms": 1795750010300,
           "sensors": [
-            {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-             "values": {"temperature_c": 25.6, "humidity_rh": 62.3}},
-            {"sensor_id": "sensor_002", "sensor_type": "BH1750", "status": "error",
-             "error_code": 2001, "values": {}}
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 25.6,
+                "humidity_rh": 62.3
+              }
+            },
+            {
+              "sensor_id": "sensor_002",
+              "sensor_type": "BH1750",
+              "status": "error",
+              "error_code": 2001,
+              "values": {}
+            }
           ]
         }
       },
       "expected": {
         "telemetry_messages_rows": 1,
         "telemetry_values_rows": 2,
-        "values_sensor_ids": ["sensor_001"],
+        "values_sensor_ids": [
+          "sensor_001"
+        ],
         "values_status_column_all_ok": true,
-        "raw_json_contains_error_sensor": true
+        "raw_json_contains_error_sensor": true,
+        "sensor_error_events": 1
       },
-      "notes": "telemetry_values.status 冻结恒为 ok；错误传感器信息经 raw_json 与 sensor_error 事件（60 s 限频）保留。"
+      "notes": "telemetry_values.status 冻结恒为 ok；错误传感器信息经 raw_json 与 sensor_error 事件（60 s 限频）保留。 v1.2：status≠ok 的 sensor 额外生成 sensor_error 事件（warning，60 s 限频）——执行器断言 device_events 中恰 1 条。"
     },
     {
       "id": "TV-DB-008",
       "title": "越界值不入库：status=ok 但读数超范围",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.2 + DATA_SCHEMA.md v1.1 §2（范围判定规则）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2 + DATA_SCHEMA.md v1.2 §2（范围判定规则）",
       "mode": "SIMULATED",
-      "tags": ["db", "only-ok", "range"],
+      "tags": [
+        "db",
+        "only-ok",
+        "range"
+      ],
       "input": {
         "action": "insert_telemetry_out_of_range",
         "telemetry": {
@@ -196,15 +282,24 @@
           "device_timestamp_utc_ms": 1795750020000,
           "received_at_utc_ms": 1795750020300,
           "sensors": [
-            {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-             "values": {"temperature_c": 85.0, "humidity_rh": 62.3}}
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 85.0,
+                "humidity_rh": 62.3
+              }
+            }
           ]
         }
       },
       "expected": {
         "telemetry_messages_rows": 1,
         "telemetry_values_rows": 1,
-        "inserted_metric_keys": ["humidity_rh"],
+        "inserted_metric_keys": [
+          "humidity_rh"
+        ],
         "temperature_row_absent": true
       },
       "notes": "85.0 > 80.0 上限：该 metric 拒入；同消息中合法指标照常入库。与 TV-PAYLOAD-012 构成两端断言（透传告警 / 入库拒绝）。"
@@ -212,9 +307,12 @@
     {
       "id": "TV-DB-009",
       "title": "timestamp_utc_ms=null 入库为 NULL（非 epoch 0）",
-      "basis": "DATABASE_SCHEMA.md v1.1 §2；DATA_SCHEMA.md v1.1 §4",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2；DATA_SCHEMA.md v1.2 §4",
       "mode": "SIMULATED",
-      "tags": ["db", "time"],
+      "tags": [
+        "db",
+        "time"
+      ],
       "input": {
         "action": "insert_telemetry_null_timestamp",
         "telemetry": {
@@ -224,8 +322,14 @@
           "device_timestamp_utc_ms": null,
           "received_at_utc_ms": 1795750030000,
           "sensors": [
-            {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-             "values": {"temperature_c": 25.0}}
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 25.0
+              }
+            }
           ]
         }
       },
@@ -238,9 +342,13 @@
     {
       "id": "TV-DB-010",
       "title": "事务原子性：values 写入中途失败 → 整条遥测回滚",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.2（同一事务）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2（同一事务）",
       "mode": "SIMULATED",
-      "tags": ["db", "transaction", "atomicity"],
+      "tags": [
+        "db",
+        "transaction",
+        "atomicity"
+      ],
       "input": {
         "action": "insert_telemetry_with_forced_failure",
         "telemetry": {
@@ -250,8 +358,15 @@
           "device_timestamp_utc_ms": 1795750040000,
           "received_at_utc_ms": 1795750040300,
           "sensors": [
-            {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-             "values": {"temperature_c": 25.6, "humidity_rh": 62.3}}
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 25.6,
+                "humidity_rh": 62.3
+              }
+            }
           ]
         },
         "failure_injection": "第二个 values 行写入时强制失败（fixture 注入 UNIQUE 冲突）"
@@ -266,23 +381,36 @@
     {
       "id": "TV-DB-011",
       "title": "大范围查询强制 LIMIT（默认 1000 行/页）",
-      "basis": "DATABASE_SCHEMA.md v1.1 §7（禁止无界查询进入 UI 线程）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §7（禁止无界查询进入 UI 线程）",
       "mode": "SIMULATED",
-      "tags": ["db", "query", "limit"],
+      "tags": [
+        "db",
+        "query",
+        "limit"
+      ],
       "input": {
         "action": "insert_then_query",
         "insert_rows": 1200,
-        "query": {"time_range_days": 30, "explicit_limit": null}
+        "query": {
+          "time_range_days": 30,
+          "explicit_limit": null
+        }
       },
-      "expected": {"returned_rows_max": 1000, "has_more_flag": true},
+      "expected": {
+        "returned_rows_max": 1000,
+        "has_more_flag": true
+      },
       "notes": "调用方不传 LIMIT 时仓储层必须注入默认值——无界查询是 UI 卡死与 OOM 的直接来源。"
     },
     {
       "id": "TV-DB-012",
       "title": "磁盘满模拟：写入失败、无半写、恢复后可用",
-      "basis": "TEST_PLAN.md v1.1 SQLite 场景；DATABASE_SCHEMA.md v1.1 §4.3（db_write_failed）",
+      "basis": "TEST_PLAN.md v1.2 SQLite 场景；DATABASE_SCHEMA.md v1.2 §4.3（db_write_failed）",
       "mode": "SIMULATED",
-      "tags": ["db", "disk-full"],
+      "tags": [
+        "db",
+        "disk-full"
+      ],
       "input": {
         "action": "fill_then_write",
         "simulate": "PRAGMA max_page_count 压缩可用页"
@@ -298,21 +426,45 @@
     {
       "id": "TV-DB-013",
       "title": "command_history 五态生命周期与 completed_at",
-      "basis": "DATABASE_SCHEMA.md v1.1 §2（status 枚举 DB1）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（status 枚举 DB1）",
       "mode": "SIMULATED",
-      "tags": ["db", "command-history"],
+      "tags": [
+        "db",
+        "command-history"
+      ],
       "input": {
         "action": "insert_commands_and_transition",
         "commands": [
-          {"command_id": "c-ok", "terminal": "success"},
-          {"command_id": "c-rej", "terminal": "rejected"},
-          {"command_id": "c-err", "terminal": "error"},
-          {"command_id": "c-to", "terminal": "timeout"},
-          {"command_id": "c-pend", "terminal": null}
+          {
+            "command_id": "c-ok",
+            "terminal": "success"
+          },
+          {
+            "command_id": "c-rej",
+            "terminal": "rejected"
+          },
+          {
+            "command_id": "c-err",
+            "terminal": "error"
+          },
+          {
+            "command_id": "c-to",
+            "terminal": "timeout"
+          },
+          {
+            "command_id": "c-pend",
+            "terminal": null
+          }
         ]
       },
       "expected": {
-        "final_states": {"c-ok": "success", "c-rej": "rejected", "c-err": "error", "c-to": "timeout", "c-pend": "pending"},
+        "final_states": {
+          "c-ok": "success",
+          "c-rej": "rejected",
+          "c-err": "error",
+          "c-to": "timeout",
+          "c-pend": "pending"
+        },
         "completed_at_null_only_for_pending": true,
         "status_enum_closed": true
       },
@@ -321,18 +473,41 @@
     {
       "id": "TV-DB-014",
       "title": "device_events 写入与 severity 闭枚举",
-      "basis": "DATABASE_SCHEMA.md v1.1 §4.3（event_type 注册表）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.3（event_type 注册表）",
       "mode": "SIMULATED",
-      "tags": ["db", "events"],
+      "tags": [
+        "db",
+        "events"
+      ],
       "input": {
         "action": "insert_events",
         "events": [
-          {"event_type": "schema_mismatch", "severity": "error", "source": "qt_rx_validation"},
-          {"event_type": "sensor_error", "severity": "warning", "source": "qt_telemetry", "note": "同 sensor 60 s 限频由调用侧保证"},
-          {"event_type": "device_status_changed", "severity": "info", "source": "qt_status"},
-          {"event_type": "db_write_failed", "severity": "error", "source": "qt_storage"}
+          {
+            "event_type": "schema_mismatch",
+            "severity": "error",
+            "source": "qt_rx_validation"
+          },
+          {
+            "event_type": "sensor_error",
+            "severity": "warning",
+            "source": "qt_telemetry",
+            "note": "同 sensor 60 s 限频由调用侧保证"
+          },
+          {
+            "event_type": "device_status_changed",
+            "severity": "info",
+            "source": "qt_status"
+          },
+          {
+            "event_type": "db_write_failed",
+            "severity": "error",
+            "source": "qt_storage"
+          }
         ],
-        "invalid_event": {"event_type": "made_up_event", "severity": "critical"}
+        "invalid_event": {
+          "event_type": "made_up_event",
+          "severity": "critical"
+        }
       },
       "expected": {
         "valid_events_inserted": 4,
@@ -340,6 +515,204 @@
         "severity_enum_closed": true
       },
       "notes": "severity=critical 不在 info|warning|error 枚举 → 拒绝。"
+    },
+    {
+      "id": "TV-DB-015",
+      "title": "两设备同名 sensor_001：sensors 两行、读数各归其主（J15 实证回归）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（sensors 复合主键）/§4.1；ADR-0003 附录 A.1（E1/E3）",
+      "mode": "SIMULATED",
+      "tags": [
+        "db",
+        "composite-pk",
+        "CR-05-14"
+      ],
+      "input": {
+        "action": "two_devices_same_sensor_name",
+        "telemetry_messages": [
+          {
+            "message_id": "tel-d1",
+            "device_id": "stm32_001",
+            "sequence": 1,
+            "device_timestamp_utc_ms": 1795750000000,
+            "received_at_utc_ms": 1795750000000,
+            "sensors": [
+              {
+                "sensor_id": "sensor_001",
+                "sensor_type": "DHT22",
+                "status": "ok",
+                "values": {
+                  "temperature_c": 25.0
+                }
+              }
+            ]
+          },
+          {
+            "message_id": "tel-d2",
+            "device_id": "stm32_002",
+            "sequence": 1,
+            "device_timestamp_utc_ms": 1795750000000,
+            "received_at_utc_ms": 1795750000100,
+            "sensors": [
+              {
+                "sensor_id": "sensor_001",
+                "sensor_type": "DHT22",
+                "status": "ok",
+                "values": {
+                  "temperature_c": 30.0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "values_by_device": [
+          [
+            "stm32_001",
+            25.0
+          ],
+          [
+            "stm32_002",
+            30.0
+          ]
+        ],
+        "sensors_rows": 2
+      },
+      "notes": "v1.1 单列主键下 E1 实证：两设备同名传感器相互覆盖、读数归属错乱（stm32_001 读到 30.0）。v1.2 复合主键下两行并存、按 (device_id, sensor_id) 归属。"
+    },
+    {
+      "id": "TV-DB-016",
+      "title": "查询计划：分页与单指标曲线 EXPLAIN QUERY PLAN 无 SCAN（J16）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §3（v1.2 索引集；E2/E4 实证）；TEST_PLAN v1.2",
+      "mode": "SIMULATED",
+      "tags": [
+        "db",
+        "query-plan",
+        "CR-05-18"
+      ],
+      "input": {
+        "action": "query_plan",
+        "insert_rows": 60000,
+        "values_per_message": 3
+      },
+      "expected": {
+        "plan_must_not_contain_scan": "SCAN"
+      },
+      "notes": "数据量对齐 E2（单设备 60000 条消息 × 3 值）。断言分页与曲线查询计划不含全表扫描（v1.1 下分页约 7.3 s/曲线约 22.8 s 均为 SCAN 或全历史索引扫描）；计时写入 detail 不作硬断言（±5% 波动，以归档输出为准）。Agent 03 交付后 --impl product 复跑。"
+    },
+    {
+      "id": "TV-DB-017",
+      "title": "status 不做 message_id 去重：同一 message_id 二次到达仍更新（J9 实证回归）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.4 / MQTT_PROTOCOL.md v1.2 §5（最后到达者为准）",
+      "mode": "SIMULATED",
+      "tags": [
+        "db",
+        "status",
+        "CR-05-15"
+      ],
+      "input": {
+        "action": "status_not_idempotent",
+        "status_message": {
+          "device_id": "stm32_001",
+          "received_at_utc_ms": 1795750000000,
+          "data": {
+            "state": "offline",
+            "firmware_version": null,
+            "wifi_rssi_dbm": null,
+            "broker_connected": false
+          }
+        }
+      },
+      "expected": {
+        "state_after_first": "offline",
+        "state_after_second": "offline",
+        "last_seen_after_second": 1795750000000
+      },
+      "notes": "遗嘱 message_id 一次会话内固定——v1.1 全量去重使第二次掉线被当作重复丢弃、设备永久显示在线（P7 实证）。v1.2：status 不去重，两次处理均生效（last_seen 随之更新）。"
+    },
+    {
+      "id": "TV-DB-018",
+      "title": "越界 metric 逐项拒收并生成 sensor_error 事件（60 s 限频）（J2）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3；DATA_SCHEMA.md v1.2 §2（入库侧强制）",
+      "mode": "SIMULATED",
+      "tags": [
+        "db",
+        "only-ok",
+        "sensor-error",
+        "CR-05-18"
+      ],
+      "input": {
+        "action": "out_of_range_generates_sensor_error",
+        "telemetry": {
+          "message_id": "tel-range-1",
+          "device_id": "stm32_001",
+          "sequence": 201,
+          "device_timestamp_utc_ms": 1795750020000,
+          "received_at_utc_ms": 1795750020000,
+          "sensors": [
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 85.0,
+                "humidity_rh": 62.3
+              }
+            }
+          ]
+        },
+        "rejected_metric": "temperature_c",
+        "second_message_id": "tel-range-2",
+        "second_gap_ms": 30000
+      },
+      "expected": {
+        "sensor_error_events_after_first": 1,
+        "sensor_error_events_after_second": 1
+      },
+      "notes": "status=ok 但 temperature_c=85.0（>80 上限）：该 metric 拒收不入库，同消息合法 metric（humidity_rh）照常入库；生成 sensor_error 事件（warning）。同 device+sensor 60 s 内第二次越界 → 限频，事件数不变。与 TV-PAYLOAD-012（传输层告警）/TV-DB-008（越界不入库）构成三层职责断言。"
+    },
+    {
+      "id": "TV-DB-019",
+      "title": "telemetry_values.device_id 复合外键：归属不一致被拒（J15）",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（FOREIGN KEY (device_id, sensor_id) REFERENCES sensors）",
+      "mode": "SIMULATED",
+      "tags": [
+        "db",
+        "foreign-key",
+        "CR-05-14"
+      ],
+      "input": {
+        "action": "composite_fk_violation",
+        "telemetry": {
+          "message_id": "tel-fk-1",
+          "device_id": "stm32_001",
+          "sequence": 1,
+          "device_timestamp_utc_ms": 1795750000000,
+          "received_at_utc_ms": 1795750000000,
+          "sensors": [
+            {
+              "sensor_id": "sensor_001",
+              "sensor_type": "DHT22",
+              "status": "ok",
+              "values": {
+                "temperature_c": 25.0,
+                "humidity_rh": 62.3
+              }
+            }
+          ]
+        },
+        "violation": {
+          "message_id": "tel-fk-1",
+          "device_id": "stm32_003",
+          "sensor_id": "sensor_001"
+        }
+      },
+      "expected": {
+        "violation_rejected": true,
+        "telemetry_values_rows": 2
+      },
+      "notes": "device_id 与 (device_id, sensor_id) 复合外键不一致 → FOREIGN KEY constraint failed——防止跨设备归属错乱（E1 同类问题的写入侧防线）。"
     }
-  ]
+  ],
+  "updated": "2026-11-28"
 }

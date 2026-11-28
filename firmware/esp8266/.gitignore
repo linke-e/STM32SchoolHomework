@@ -1,0 +1,12 @@
+# 构建产物
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# 密钥（AGENTS.md：凭据不提交 Git）
+include/gw_secrets.h
+
+# 宿主测试构建产物
+tests/host/build/
+*.obj
+*.exe

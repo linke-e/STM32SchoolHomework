@@ -1,0 +1,98 @@
+// MqttWorker.h — MQTT 工作对象（驻留独立 QThread；MqttService 的实现细节）。
+//
+// 线程模型（SOFTWARE_ARCHITECTURE §5）：
+//   - 本对象的所有槽在工作线程内执行；QMqttClient、命令簿、限频/去重状态、
+//     以及四个 Repository（线程专属连接 purpose="mqtt"）都在该线程使用；
+//   - 对外一律以值语义信号（auto/queued connection）跨线程传递；
+//   - 不跨线程共享 QSqlDatabase。
+#ifndef SIO_INFRA_MQTT_MQTTWORKER_H
+#define SIO_INFRA_MQTT_MQTTWORKER_H
+
+#include "common/AppError.h"
+#include "domain/DomainModels.h"
+#include "infrastructure/database/CommandRepository.h"
+#include "infrastructure/database/DeviceRepository.h"
+#include "infrastructure/database/EventRepository.h"
+#include "infrastructure/database/TelemetryRepository.h"
+#include "infrastructure/mqtt/MqttConfig.h"
+#include "infrastructure/mqtt/CommandBook.h"
+#include "infrastructure/protocol/Hygiene.h"
+#include "infrastructure/protocol/MessageValidator.h"
+
+#include <QByteArray>
+#include <QObject>
+#include <QTimer>
+#include <QtMqtt/qmqttclient.h>
+
+#include <memory>
+
+namespace sio {
+
+class DatabaseManager;
+
+class MqttWorker : public QObject {
+    Q_OBJECT
+public:
+    explicit MqttWorker(DatabaseManager& db, QObject* parent = nullptr);
+    ~MqttWorker() override;
+
+public slots:
+    // 连接（校验配置 → 构建 QMqttClient → connectToHost）。
+    void startConnect(const MqttConfig& config);
+    // 主动断开并停止重连。
+    void stop();
+    // 发布命令（八步校验镜像 + 白名单 + 键集；先落 pending 再发布）。
+    void handlePublishCommand(const CommandRequest& request);
+    // 超时扫描（内部定时器周期调用）。
+    void tick();
+
+signals:
+    void telemetryReceived(const sio::TelemetryData& data);
+    void deviceStatusChanged(const sio::DeviceStatus& status);
+    void eventReceived(const sio::DeviceEvent& event);
+    void commandResponseReceived(const sio::CommandResponse& response);
+    void connectionStateChanged(bool connected);
+    void errorOccurred(const sio::AppError& error);
+
+private slots:
+    void onConnected();
+    void onDisconnected();
+    void onError(QMqttClient::ClientError error);
+    void onMessage(const QByteArray& message, const QMqttTopicName& topic);
+
+private:
+    void subscribeAll();
+    void scheduleReconnect();
+    void emitError(int code, const QString& message, bool retryable,
+                   const QString& detail = QString());
+    void handleTelemetry(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
+    void handleStatus(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
+    void handleEvent(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
+    void handleResponse(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
+    void logReject(const QString& topic, const ValidationFailure& f) const;
+
+    MqttConfig m_config;
+    QMqttClient* m_client = nullptr;
+    QTimer* m_reconnectTimer = nullptr;
+    QTimer* m_tickTimer = nullptr;
+    int m_backoffMs = 0;
+    bool m_stopping = false;
+    bool m_connected = false;
+
+    MessageValidator m_validator;
+    MessageIdDedup m_dedup{ 8192 };
+    RateLimiter m_sensorErrorLimiter{ 60000 };
+    SequenceTracker m_seqTracker;
+    CommandBook m_book;
+
+    DeviceRepository m_devices;
+    EventRepository m_events;
+    TelemetryRepository m_telemetry;
+    CommandRepository m_commands;
+
+    QList<QMqttSubscription*> m_subscriptions;
+};
+
+} // namespace sio
+
+#endif // SIO_INFRA_MQTT_MQTTWORKER_H

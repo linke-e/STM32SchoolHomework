@@ -1,367 +1,1508 @@
 {
   "domain": "TV-CMD",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": {
-    "MQTT_PROTOCOL.md": "1.1.0",
-    "UART_PROTOCOL.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "INTERFACE_CONTRACTS.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "MQTT_PROTOCOL.md": "1.2.0",
+    "UART_PROTOCOL.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "INTERFACE_CONTRACTS.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "conventions": {
-    "input.decision": "ESP 侧命令校验：command envelope + self_device_id → 裁决 {accepted, result, error_code, forward_to_uart}",
+    "input.decision": "ESP 侧命令校验：command envelope + self_device_id → 裁决 {accepted, result, error_code, forward_to_uart, respond, response_device_id}；cases.kind=esp_order 为 §7.4 全顺序（含不响应分支）；kind=worker 为 §11 串行+幂等缓存模型",
     "input.lifecycle": "命令生命周期：pending → 终态；Qt 默认超时 5000 ms；迟到 response 入库不改终态",
-    "matrix": "result×error_code 冻结矩阵：unknown_command=1001 / invalid_parameters=1002 / parameter_out_of_range=1003 / device_id_mismatch=1004 / execution_failed=1005 / command_timeout=1006（ESP 生成，仅 MQTT 层）",
-    "precedence": "多错并发时判定顺序为解释性约定：1004（安全闸门最先）→1001→1002→1003（见 Q4，待 Agent 00 确认）"
+    "matrix": "result×error_code 冻结矩阵：unknown_command=1001 / invalid_parameters=1002 / parameter_out_of_range=1003 / device_id_mismatch=1004 / execution_failed=1005 / command_timeout=1006（ESP 生成，仅 MQTT 层）；类别对应：success↔0 / rejected↔1001-1004 / error↔1005 / timeout↔1006",
+    "precedence": "判定顺序已冻结（§7.4，J4 裁决）：1004 最先 → 1001 → 1002 → 1003；多项违例并发时只报告首个命中项；1004 响应发布在网关自身 response Topic",
+    "key_sets": "parameters 键集必须与 §8 定义完全一致（多、少均为 1002，J5 裁决推广到全部命令）",
+    "timing": "§11/UART §7 时序预算冻结：STM32 执行时限 1000 ms；ESP 单次 1200 ms/间隔 300 ms/最多 3 次；最坏 4200 ms < Qt 5000 ms"
   },
   "vectors": [
     {
       "id": "TV-CMD-001",
       "title": "set_sampling_interval 默认值 5000 → 接受转发",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8；UART_PROTOCOL.md v1.1 §7",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；UART_PROTOCOL.md v1.2 §7",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "happy-path"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "happy-path"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm1", "command_id": "cmd-001",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 5000}
+          "schema_version": "1.0",
+          "message_id": "cm1",
+          "command_id": "cmd-001",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 5000
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "expected": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "forward_to_uart": true
+      },
       "notes": "正常路径：UART COMMAND payload 携带相同 command_id（INTERFACE_CONTRACTS 冻结）。"
     },
     {
       "id": "TV-CMD-002",
       "title": "区间下边界 2000 → 接受（含端点）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（2000–3600000 含端点）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（2000–3600000 含端点）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "boundary"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm2", "command_id": "cmd-002",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 2000}
+          "schema_version": "1.0",
+          "message_id": "cm2",
+          "command_id": "cmd-002",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 2000
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "expected": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "forward_to_uart": true
+      },
       "notes": "2000 = DHT22 器件最小读取间隔约束（AGENTS.md/UART §7）。"
     },
     {
       "id": "TV-CMD-003",
       "title": "区间上边界 3600000 → 接受（含端点）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "boundary"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm3", "command_id": "cmd-003",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 3600000}
+          "schema_version": "1.0",
+          "message_id": "cm3",
+          "command_id": "cmd-003",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 3600000
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "expected": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "forward_to_uart": true
+      },
       "notes": ""
     },
     {
       "id": "TV-CMD-004",
       "title": "越界 1999 → rejected/1003，不执行不截断",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8；UART_PROTOCOL.md v1.1 §4.5（V1.0 一律拒绝不得截断）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；UART_PROTOCOL.md v1.2 §4.5（V1.0 一律拒绝不得截断）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "boundary", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm4", "command_id": "cmd-004",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 1999}
+          "schema_version": "1.0",
+          "message_id": "cm4",
+          "command_id": "cmd-004",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 1999
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1003, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1003,
+        "forward_to_uart": false
+      },
       "notes": "不得转发 UART；applied 不得出现截断值（截断语义 V1.0 废弃）。"
     },
     {
       "id": "TV-CMD-005",
       "title": "越界 3600001 → rejected/1003",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "boundary", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm5", "command_id": "cmd-005",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 3600001}
+          "schema_version": "1.0",
+          "message_id": "cm5",
+          "command_id": "cmd-005",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 3600001
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1003, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1003,
+        "forward_to_uart": false
+      },
       "notes": ""
     },
     {
       "id": "TV-CMD-006",
       "title": "参数类型错误（\"5000\" 字符串）→ rejected/1002",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（类型错误）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（类型错误）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm6", "command_id": "cmd-006",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": "5000"}
+          "schema_version": "1.0",
+          "message_id": "cm6",
+          "command_id": "cmd-006",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": "5000"
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "forward_to_uart": false
+      },
       "notes": "字符串 \"5000\" 不得静默转换（严格类型）。"
     },
     {
       "id": "TV-CMD-007",
       "title": "参数缺失（空 parameters）→ rejected/1002",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm7", "command_id": "cmd-007",
-          "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {}
+          "schema_version": "1.0",
+          "message_id": "cm7",
+          "command_id": "cmd-007",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {},
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "forward_to_uart": false
+      },
       "notes": "缺 interval_ms 键（与\"无参命令的 parameters:{}\"区分）。"
     },
     {
       "id": "TV-CMD-008",
       "title": "未知命令 reboot → rejected/1001",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（白名单冻结）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（白名单冻结）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm8", "command_id": "cmd-008",
-          "device_id": "stm32_001", "type": "command",
-          "command": "reboot", "parameters": {}
+          "schema_version": "1.0",
+          "message_id": "cm8",
+          "command_id": "cmd-008",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "reboot",
+          "parameters": {},
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1001, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1001,
+        "forward_to_uart": false
+      },
       "notes": "白名单：set_sampling_interval / get_device_info / get_sensor_status（扩展必须 ADR）。"
     },
     {
       "id": "TV-CMD-009",
       "title": "device_id 不匹配 → rejected/1004 且不转发",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（不得转发到 UART）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（不得转发到 UART）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "negative"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm9", "command_id": "cmd-009",
-          "device_id": "stm32_002", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 5000}
+          "schema_version": "1.0",
+          "message_id": "cm9",
+          "command_id": "cmd-009",
+          "device_id": "stm32_002",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 5000
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1004, "forward_to_uart": false},
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1004,
+        "forward_to_uart": false
+      },
       "notes": "多设备扩展的安全边界：发给别的设备的命令不得误执行本网关。"
     },
     {
       "id": "TV-CMD-010",
       "title": "并发违例（device 不匹配 + 未知命令）→ 1004 优先",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（1004 安全闸门语义）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（1004 安全闸门语义）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "precedence"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "precedence"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm10", "command_id": "cmd-010",
-          "device_id": "stm32_002", "type": "command",
-          "command": "reboot", "parameters": {}
+          "schema_version": "1.0",
+          "message_id": "cm10",
+          "command_id": "cmd-010",
+          "device_id": "stm32_002",
+          "type": "command",
+          "command": "reboot",
+          "parameters": {},
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1004, "forward_to_uart": false},
-      "notes": "解释性约定：device 不匹配最先判定（1004），不再判命令内容（Q4 待确认）。任何实现若返回 1001，必须升级为接口议题而非缺陷。"
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1004,
+        "forward_to_uart": false
+      },
+      "notes": "解释性约定：device 不匹配最先判定（1004），不再判命令内容（Q4 待确认）。任何实现若返回 1001，必须升级为接口议题而非缺陷。",
+      "interpretation": "已裁决（ADR-0003 J4，MQTT v1.2 §7.4）：device 不匹配最先判定（1004），不再判命令内容；1004 响应发布在网关自身 response Topic（device_id=网关自身，command_id 回显），不得发布到他人 Topic——见 TV-CMD-022"
     },
     {
       "id": "TV-CMD-011",
       "title": "get_device_info（无参 {}）→ 接受",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8/§7.3",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8/§7.3",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "query"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "query"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm11", "command_id": "cmd-011",
-          "device_id": "stm32_001", "type": "command",
-          "command": "get_device_info", "parameters": {}
+          "schema_version": "1.0",
+          "message_id": "cm11",
+          "command_id": "cmd-011",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "get_device_info",
+          "parameters": {},
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "expected": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "forward_to_uart": true
+      },
       "notes": "响应 data 结构见 TV-MQTT-025。"
     },
     {
       "id": "TV-CMD-012",
       "title": "get_sensor_status（无参 {}）→ 接受",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8/§7.3",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8/§7.3",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "query"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "query"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm12", "command_id": "cmd-012",
-          "device_id": "stm32_001", "type": "command",
-          "command": "get_sensor_status", "parameters": {}
+          "schema_version": "1.0",
+          "message_id": "cm12",
+          "command_id": "cmd-012",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "get_sensor_status",
+          "parameters": {},
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": true, "result": "success", "error_code": 0, "forward_to_uart": true},
+      "expected": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "forward_to_uart": true
+      },
       "notes": ""
     },
     {
       "id": "TV-CMD-013",
       "title": "无参命令携带参数 → rejected/1002（严格白名单）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8（参数列\"无\"）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（参数列\"无\"）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "interpretation"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "interpretation"
+      ],
       "input": {
         "self_device_id": "stm32_001",
         "command_envelope": {
-          "schema_version": "1.0", "message_id": "cm13", "command_id": "cmd-013",
-          "device_id": "stm32_001", "type": "command",
-          "command": "get_device_info", "parameters": {"verbose": 1}
+          "schema_version": "1.0",
+          "message_id": "cm13",
+          "command_id": "cmd-013",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "get_device_info",
+          "parameters": {
+            "verbose": 1
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": {"accepted": false, "result": "rejected", "error_code": 1002, "forward_to_uart": false},
-      "notes": "解释性约定：白名单\"无\"参数的命令携带任意参数按 1002 拒绝（Q5 待确认；宽松解读是忽略多余参数——裁决后回填）。"
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "forward_to_uart": false
+      },
+      "notes": "解释性约定：白名单\"无\"参数的命令携带任意参数按 1002 拒绝（Q5 待确认；宽松解读是忽略多余参数——裁决后回填）。",
+      "interpretation": "已裁决（ADR-0003 J5，MQTT v1.2 §8）：严格口径并推广到全部命令——parameters 键集必须与定义完全一致，多、少均为 1002"
     },
     {
       "id": "TV-CMD-014",
       "title": "重发策略：同一 command_id 最多 3 次尝试，间隔 ≥500 ms",
-      "basis": "UART_PROTOCOL.md v1.1 §7（ESP→STM32 重发策略）",
+      "basis": "UART_PROTOCOL.md v1.2 §7（ESP 单次尝试等待 1200 ms/重发间隔 300 ms/最多 3 次；J17 裁决）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "retry"],
+      "tags": [
+        "cmd",
+        "retry"
+      ],
       "input": {
-        "attempts": [1, 2, 3],
-        "attempt_spacing_ms": 500
+        "attempts": [
+          1,
+          2,
+          3
+        ],
+        "attempt_spacing_ms": 300,
+        "per_attempt_wait_ms": 1200
       },
       "expected": {
-        "continue_retry": [true, true, false],
-        "after_exhausted": {"publish": true, "result": "timeout", "error_code": 1006, "generated_by": "esp8266"}
+        "continue_retry": [
+          true,
+          true,
+          false
+        ],
+        "after_exhausted": {
+          "publish": true,
+          "result": "timeout",
+          "error_code": 1006,
+          "generated_by": "esp8266"
+        }
       },
-      "notes": "耗尽后 ESP 生成 timeout response（message_id 新生成、command_id 保持）。禁止无限重试（AGENTS.md）。"
+      "notes": "耗尽后 ESP 生成 timeout response（message_id 新生成、command_id 保持）。禁止无限重试。最坏预算 3×1200+2×300=4200 ms < Qt 5000 ms——见 TV-CMD-024。"
     },
     {
       "id": "TV-CMD-015",
       "title": "命令生命周期：正常成功路径",
-      "basis": "INTERFACE_CONTRACTS.md v1.1（命令状态机）",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（命令状态机）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "lifecycle"],
+      "tags": [
+        "cmd",
+        "lifecycle"
+      ],
       "input": {
         "timeout_ms": 5000,
         "timeline": [
-          {"at_ms": 0, "event": "publish", "state_after": "pending"},
-          {"at_ms": 3000, "event": "response", "result": "success"}
+          {
+            "at_ms": 0,
+            "event": "publish",
+            "state_after": "pending"
+          },
+          {
+            "at_ms": 3000,
+            "event": "response",
+            "result": "success"
+          }
         ]
       },
-      "expected": {"final_state": "success", "late_response_recorded": 0},
+      "expected": {
+        "final_state": "success",
+        "late_response_recorded": 0
+      },
       "notes": "pending → success（completed_at_utc_ms 写入，见 TV-DB-013）。"
     },
     {
       "id": "TV-CMD-016",
       "title": "迟到响应：超时后 response 到达，终态保持 timeout",
-      "basis": "INTERFACE_CONTRACTS.md v1.1（迟到 response 仍入库但不再改变 UI 终态）",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（迟到 response 仍入库但不再改变 UI 终态）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "lifecycle", "late-response"],
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "late-response"
+      ],
       "input": {
         "timeout_ms": 5000,
         "timeline": [
-          {"at_ms": 0, "event": "publish"},
-          {"at_ms": 5000, "event": "timeout"},
-          {"at_ms": 6200, "event": "response", "result": "success"}
+          {
+            "at_ms": 0,
+            "event": "publish"
+          },
+          {
+            "at_ms": 5000,
+            "event": "timeout"
+          },
+          {
+            "at_ms": 6200,
+            "event": "response",
+            "result": "success"
+          }
         ]
       },
-      "expected": {"final_state": "timeout", "late_response_recorded": 1, "ui_state_unchanged": true},
+      "expected": {
+        "final_state": "timeout",
+        "late_response_recorded": 1,
+        "ui_state_unchanged": true
+      },
       "notes": "迟到成功响应不得把 UI 从 timeout 翻回 success（否则用户看到\"成功\"但实际早已超时重试）；记录侧保留完整响应（可提示'迟到响应'）。"
     },
     {
       "id": "TV-CMD-017",
       "title": "result→UI 状态映射与错误码保留",
-      "basis": "INTERFACE_CONTRACTS.md v1.1（UI 四态 + error 可归并失败但保留 error_code）",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（UI 四态 + error 可归并失败但保留 error_code）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "lifecycle", "ui"],
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "ui"
+      ],
       "input": {
-        "results": ["success", "rejected", "error", "timeout", null]
+        "results": [
+          "success",
+          "rejected",
+          "error",
+          "timeout",
+          null
+        ]
       },
       "expected": {
-        "ui_states": ["success", "rejected", "error", "timeout", "pending"],
-        "error_code_must_survive_merge": ["error"]
+        "ui_states": [
+          "success",
+          "rejected",
+          "error",
+          "timeout",
+          "pending"
+        ],
+        "error_code_must_survive_merge": [
+          "error"
+        ]
       },
       "notes": "error 归并为\"失败\"展示时，1005 等细节必须保留（tooltip/详情）——不得只显示 bool。"
     },
     {
       "id": "TV-CMD-018",
       "title": "response command_id 无法关联 → 不改状态仅记录",
-      "basis": "INTERFACE_CONTRACTS.md v1.1；UART_PROTOCOL.md v1.1 §4.5",
+      "basis": "INTERFACE_CONTRACTS.md v1.2；UART_PROTOCOL.md v1.2 §4.5",
       "mode": "SIMULATED",
-      "tags": ["cmd", "lifecycle", "interpretation"],
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "interpretation"
+      ],
       "input": {
         "timeout_ms": 5000,
         "timeline": [
-          {"at_ms": 0, "event": "publish", "command_id": "cmd-A"},
-          {"at_ms": 1000, "event": "response", "result": "success", "command_id": "cmd-B"}
+          {
+            "at_ms": 0,
+            "event": "publish",
+            "command_id": "cmd-A"
+          },
+          {
+            "at_ms": 1000,
+            "event": "response",
+            "result": "success",
+            "command_id": "cmd-B"
+          }
         ]
       },
-      "expected": {"final_state": "pending", "orphan_response_recorded": true},
-      "notes": "解释性约定（Q6 待确认）：无法关联 command_id 的 response 记录但不驱动任何 pending 命令状态迁移；UART 层对应行为按 rejected 处理并计数。"
+      "expected": {
+        "final_state": "pending",
+        "orphan_response_recorded": true
+      },
+      "notes": "解释性约定（Q6 待确认）：无法关联 command_id 的 response 记录但不驱动任何 pending 命令状态迁移；UART 层对应行为按 rejected 处理并计数。",
+      "interpretation": "已裁决（ADR-0003 J6，IC 命令生命周期/UART v1.2 §4.5）：Qt 侧仅记录、不驱动状态迁移；UART 层修正为 STM32 对缺失/非法 command_id 的 COMMAND 丢弃并计数、不响应——断言见 TV-PAYLOAD-039/TV-CMD-022"
     },
     {
       "id": "TV-CMD-019",
       "title": "STM32 执行失败 → error/1005 直传",
-      "basis": "MQTT_PROTOCOL.md v1.1 §8；DATA_SCHEMA.md v1.1 §5",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；DATA_SCHEMA.md v1.2 §5",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix"],
+      "tags": [
+        "cmd",
+        "matrix"
+      ],
       "input": {
         "uart_response_payload": {
-          "command_id": "cmd-019", "result": "error", "error_code": 1005,
+          "command_id": "cmd-019",
+          "result": "error",
+          "error_code": 1005,
           "message": "sampling interval update failed"
         },
         "expected_mqtt_response": {
-          "result": "error", "error_code": 1005
+          "result": "error",
+          "error_code": 1005
         }
       },
-      "expected": {"passthrough": true, "result_enum_mqtt_valid": true},
+      "expected": {
+        "passthrough": true,
+        "result_enum_mqtt_valid": true
+      },
       "notes": "ESP 对 RESPONSE 的 result/error_code 直传（§9 映射责任），不得改写语义。"
     },
     {
       "id": "TV-CMD-020",
       "title": "命令矩阵完备性：result × error_code 合法组合全集",
-      "basis": "MQTT_PROTOCOL.md v1.1 §7.2/§8；DATA_SCHEMA.md v1.1 §5",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.2/§8；DATA_SCHEMA.md v1.2 §5（result↔错误码类别对应冻结）",
       "mode": "SIMULATED",
-      "tags": ["cmd", "matrix", "completeness"],
+      "tags": [
+        "cmd",
+        "matrix",
+        "completeness"
+      ],
       "input": {
         "valid_combinations": [
-          {"result": "success", "error_code": 0},
-          {"result": "rejected", "error_code": 1001},
-          {"result": "rejected", "error_code": 1002},
-          {"result": "rejected", "error_code": 1003},
-          {"result": "rejected", "error_code": 1004},
-          {"result": "error", "error_code": 1005},
-          {"result": "timeout", "error_code": 1006}
+          {
+            "result": "success",
+            "error_code": 0,
+            "message": "ok"
+          },
+          {
+            "result": "rejected",
+            "error_code": 1001,
+            "message": "unknown command"
+          },
+          {
+            "result": "rejected",
+            "error_code": 1002,
+            "message": "bad parameters"
+          },
+          {
+            "result": "rejected",
+            "error_code": 1003,
+            "message": "out of range"
+          },
+          {
+            "result": "rejected",
+            "error_code": 1004,
+            "message": "device mismatch"
+          },
+          {
+            "result": "error",
+            "error_code": 1005,
+            "message": "execution failed"
+          },
+          {
+            "result": "timeout",
+            "error_code": 1006,
+            "message": "no response"
+          }
         ],
         "invalid_combinations": [
-          {"result": "success", "error_code": 1001},
-          {"result": "rejected", "error_code": 0},
-          {"result": "error", "error_code": 0},
-          {"result": "timeout", "error_code": 0},
-          {"result": "accepted", "error_code": 0}
+          {
+            "result": "success",
+            "error_code": 1001
+          },
+          {
+            "result": "rejected",
+            "error_code": 0
+          },
+          {
+            "result": "error",
+            "error_code": 0
+          },
+          {
+            "result": "timeout",
+            "error_code": 0
+          },
+          {
+            "result": "accepted",
+            "error_code": 0
+          },
+          {
+            "result": "success",
+            "error_code": 1001
+          },
+          {
+            "result": "rejected",
+            "error_code": 1005
+          },
+          {
+            "result": "timeout",
+            "error_code": 1005
+          },
+          {
+            "result": "error",
+            "error_code": 1002
+          }
         ]
       },
-      "expected": {"all_valid_pass": true, "all_invalid_fail": true},
-      "notes": "任务书要求的核心矩阵（result×error_code 1001–1006）完备性断言；校验器对 MQTT 层 result 枚举 success|rejected|error|timeout。"
+      "expected": {
+        "all_valid_pass": true,
+        "all_invalid_fail": true
+      },
+      "notes": "任务书要求的核心矩阵（result×error_code 1001–1006）完备性断言；J18：类别对应冻结——success↔0、rejected↔1001-1004、error↔1005、timeout↔1006，不满足即校验失败。合法组合均含 message（J3）。"
+    },
+    {
+      "id": "TV-CMD-021",
+      "title": "set_sampling_interval 携带多余键 → rejected/1002（键集精确匹配）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（键集必须完全一致，多、少均为 1002；J5）",
+      "mode": "SIMULATED",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative",
+        "CR-05-06"
+      ],
+      "input": {
+        "self_device_id": "stm32_001",
+        "command_envelope": {
+          "schema_version": "1.0",
+          "message_id": "cm21",
+          "command_id": "cmd-021",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": 1795750000000,
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 5000,
+            "force": true
+          }
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "forward_to_uart": false,
+        "response_device_id": "stm32_001"
+      },
+      "notes": "OD-6 修复：多余键曾被接受。J5 裁决推广：所有命令键集精确匹配（与无参命令口径一致）。"
+    },
+    {
+      "id": "TV-CMD-022",
+      "title": "ESP 处理顺序（§7.4）：envelope 失败 / command_id 非法 → 不响应；device 不匹配 → 1004 且响应 Topic=网关自身",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.4（处理顺序冻结；J4/J6 裁决）",
+      "mode": "SIMULATED",
+      "tags": [
+        "cmd",
+        "esp-order",
+        "CR-05-16"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "envelope 失败（缺 message_id）→ 不响应",
+            "kind": "esp_order",
+            "self_device_id": "stm32_001",
+            "topic": "iot/v1/devices/stm32_001/command",
+            "message": {
+              "schema_version": "1.0",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "command_id": "cmd-022a",
+              "type": "command",
+              "command": "get_device_info",
+              "parameters": {}
+            },
+            "expected": {
+              "respond": false,
+              "forward_to_uart": false
+            }
+          },
+          {
+            "name": "command_id 非法 ID 格式 → 不响应",
+            "kind": "esp_order",
+            "self_device_id": "stm32_001",
+            "topic": "iot/v1/devices/stm32_001/command",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m022b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "command_id": "cmd 1!",
+              "type": "command",
+              "command": "get_device_info",
+              "parameters": {}
+            },
+            "expected": {
+              "respond": false,
+              "forward_to_uart": false
+            }
+          },
+          {
+            "name": "device 不匹配 → 1004，响应发布在网关自身 Topic",
+            "kind": "esp_order",
+            "self_device_id": "stm32_001",
+            "topic": "iot/v1/devices/stm32_002/command",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m022c",
+              "device_id": "stm32_002",
+              "timestamp_utc_ms": 1795750000000,
+              "command_id": "cmd-022c",
+              "type": "command",
+              "command": "set_sampling_interval",
+              "parameters": {
+                "interval_ms": 5000
+              }
+            },
+            "expected": {
+              "error_code": 1004,
+              "forward_to_uart": false,
+              "respond": true,
+              "response_topic": "iot/v1/devices/stm32_001/response"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "§7.4 冻结顺序：步 0 envelope（§3.3 第 1–7 步）→ 步 1 command_id 格式 → 步 2 device 闸门 → 步 3 白名单 → 步 4/5 参数。步 0/1 失败丢弃不响应（无法关联响应）；步 2 的 device 不匹配响应发布在网关自身 response Topic（command_id 回显）——本用例消息 device_id 与 Topic 一致（envelope 通过），由步 2 判定不匹配本网关。"
+    },
+    {
+      "id": "TV-CMD-023",
+      "title": "command_id 幂等缓存：重复命令重发缓存响应（同 message_id），不再转发 UART；LRU 16",
+      "basis": "MQTT_PROTOCOL.md v1.2 §11（最近 16 条；J20 裁决）",
+      "mode": "SIMULATED",
+      "tags": [
+        "cmd",
+        "idempotency",
+        "worker",
+        "CR-05-16"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "命中缓存重发同一响应",
+            "kind": "worker",
+            "self_device_id": "stm32_001",
+            "steps": [
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "cm23a",
+                  "command_id": "cmd-023",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-m23",
+                  "command_id": "cmd-023",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "cm23a",
+                  "command_id": "cmd-023",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              }
+            ],
+            "expected": {
+              "actions_0_action": "forward_uart",
+              "detail_contains": [
+                "resp-m23"
+              ],
+              "actions_1_action": "resend_cached",
+              "cmd-023_forwarded_count": 1
+            }
+          },
+          {
+            "name": "LRU 16：最旧条目淘汰后重提交重新转发",
+            "kind": "worker",
+            "self_device_id": "stm32_001",
+            "steps": [
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "first",
+                  "command_id": "cmd-first",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-first",
+                  "command_id": "cmd-first",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-0",
+                  "command_id": "cmd-fill-0",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-0",
+                  "command_id": "cmd-fill-0",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-1",
+                  "command_id": "cmd-fill-1",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-1",
+                  "command_id": "cmd-fill-1",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-2",
+                  "command_id": "cmd-fill-2",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-2",
+                  "command_id": "cmd-fill-2",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-3",
+                  "command_id": "cmd-fill-3",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-3",
+                  "command_id": "cmd-fill-3",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-4",
+                  "command_id": "cmd-fill-4",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-4",
+                  "command_id": "cmd-fill-4",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-5",
+                  "command_id": "cmd-fill-5",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-5",
+                  "command_id": "cmd-fill-5",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-6",
+                  "command_id": "cmd-fill-6",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-6",
+                  "command_id": "cmd-fill-6",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-7",
+                  "command_id": "cmd-fill-7",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-7",
+                  "command_id": "cmd-fill-7",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-8",
+                  "command_id": "cmd-fill-8",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-8",
+                  "command_id": "cmd-fill-8",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-9",
+                  "command_id": "cmd-fill-9",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-9",
+                  "command_id": "cmd-fill-9",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-10",
+                  "command_id": "cmd-fill-10",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-10",
+                  "command_id": "cmd-fill-10",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-11",
+                  "command_id": "cmd-fill-11",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-11",
+                  "command_id": "cmd-fill-11",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-12",
+                  "command_id": "cmd-fill-12",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-12",
+                  "command_id": "cmd-fill-12",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-13",
+                  "command_id": "cmd-fill-13",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-13",
+                  "command_id": "cmd-fill-13",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-14",
+                  "command_id": "cmd-fill-14",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-14",
+                  "command_id": "cmd-fill-14",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "fill-15",
+                  "command_id": "cmd-fill-15",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              },
+              {
+                "action": "complete",
+                "response": {
+                  "schema_version": "1.0",
+                  "message_id": "resp-fill-15",
+                  "command_id": "cmd-fill-15",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": null,
+                  "gateway_uptime_ms": 5,
+                  "type": "response",
+                  "result": "success",
+                  "error_code": 0,
+                  "message": "ok"
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "first",
+                  "command_id": "cmd-first",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              }
+            ],
+            "expected": {
+              "cmd-first_forwarded_count": 2,
+              "cache_size": 16
+            },
+            "notes": "16 条填充命令各自转发一次；cmd-first 在缓存淘汰后重提交被再次转发（共 2 次）——证明 LRU 淘汰。缓存终值 16 条。"
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "§11 冻结：重复 command_id 若最终响应仍在缓存 → 重发同一 response（message_id 不变，Qt 侧幂等），任何情况下不得再次转发 UART；缓存未命中（如仍在处理中）→ 丢弃并记录。缓存容量 16（LRU）。"
+    },
+    {
+      "id": "TV-CMD-024",
+      "title": "时序预算：3×1200 + 2×300 = 4200 < Qt 5000（J17）",
+      "basis": "UART_PROTOCOL.md v1.2 §7 / MQTT_PROTOCOL.md v1.2 §11（时序预算冻结）",
+      "mode": "SIMULATED",
+      "tags": [
+        "cmd",
+        "timing",
+        "CR-05-16"
+      ],
+      "input": {
+        "budget": true,
+        "per_attempt_wait_ms": 1200,
+        "retry_gap_ms": 300,
+        "stm32_exec_deadline_ms": 1000,
+        "max_attempts": 3
+      },
+      "expected": {
+        "worst_case_ms": 4200
+      },
+      "notes": "STM32 执行时限 1000 ms；ESP 单次尝试等待 1200 ms（自 COMMAND 发送完毕起算）、重发间隔 300 ms、最多 3 次；最坏 4200 ms，必须小于 Qt 命令超时 5000 ms（INTERFACE_CONTRACTS）。P10 探针实证项。"
+    },
+    {
+      "id": "TV-CMD-025",
+      "title": "串行：处理期间到达的新命令丢弃不响应（由 Qt 超时呈现）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §11（同一时刻 1 条；J20 裁决）",
+      "mode": "SIMULATED",
+      "tags": [
+        "cmd",
+        "serial",
+        "worker",
+        "CR-05-16"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "busy 期间到达 → 丢弃不响应",
+            "kind": "worker",
+            "self_device_id": "stm32_001",
+            "steps": [
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "cm25a",
+                  "command_id": "cmd-025a",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "set_sampling_interval",
+                  "parameters": {
+                    "interval_ms": 5000
+                  }
+                }
+              },
+              {
+                "action": "submit",
+                "message": {
+                  "schema_version": "1.0",
+                  "message_id": "cm25b",
+                  "command_id": "cmd-025b",
+                  "device_id": "stm32_001",
+                  "timestamp_utc_ms": 1795750000000,
+                  "type": "command",
+                  "command": "get_device_info",
+                  "parameters": {}
+                }
+              }
+            ],
+            "expected": {
+              "actions_0_action": "forward_uart",
+              "actions_1_action": "dropped_serial",
+              "dropped_while_busy": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "§11：自开始校验至 response 发布完成期间为 busy；处理期间到达的其他 command 直接丢弃并记录 WARNING 日志与计数，不响应——由 Qt 命令超时呈现（5000 ms）。"
     }
-  ]
+  ],
+  "updated": "2026-11-28"
 }

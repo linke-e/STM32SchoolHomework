@@ -1,27 +1,33 @@
 {
   "domain": "TV-FRAME",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
+  "updated": "2026-11-28",
   "owner": "Agent 05",
   "doc_basis": {
-    "UART_PROTOCOL.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "UART_PROTOCOL.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "conventions": {
-    "input.stream": "按序执行的操作列表：build=构造命名帧（executor 用帧头字段+payload 字面串+CRC 字面值构造字节，并断言 CRC 字面值与构造结果一致）；feed=按 hex/at_ms 喂入原始字节；feed_ref=喂入已构造帧的切片 [start,end)；ring=接收环缓冲操作",
+    "input.stream": "按序执行的操作列表：build=构造命名帧（executor 用帧头字段+payload 字面串+CRC 字面值构造字节，并断言 CRC 字面值与构造结果一致）；feed=按 hex/at_ms 喂入原始字节（repeat 支持重复）；feed_ref=喂入已构造帧的切片 [start,end)；feed_spliced=整帧去掉 [cut0,cut1) 区间字节后喂入（RX overrun 形态）；feed_glued=多帧连发一次喂入；ring=接收环缓冲操作",
     "expected.events": "解析器事件类别序列（frame|crc_error|length_error|unknown_type|version_error|payload_bad|timeout_drop|buffer_overflow），顺序敏感",
     "expected.frames": "可选：与 frame 事件按序对齐的摘要 {message_type, sequence}",
-    "expected.counters": "五诊断计数器终值全等断言（§4.3 冻结名称）",
-    "timeout": "字节间超时判定为严格大于 100 ms（§6\"超过 100 ms\"）"
+    "expected.counters": "五诊断计数器终值全等断言（§4.3/§6.2 冻结名称与归因）",
+    "expected.first_feed/second_feed": "多相位向量（TV-FRAME-024）：分相位断言；length_error 次数依赖实现细节（参考值见向量），如实记录不作硬断言",
+    "timeout": "字节间超时判定为严格大于 100 ms（§6；恰为 100 ms 不触发）",
+    "resync": "重同步起点冻结于 §2.3：完整性未建立（CRC 失败/长度超限）→ 从错帧 SOF 之后回扫；完整性已建立但被拒（version/未知类型/payload 失败）→ 跳整帧；超时 → 不回扫"
   },
   "vectors": [
     {
       "id": "TV-FRAME-001",
       "title": "合法 TELEMETRY 单帧一次喂入",
-      "basis": "UART_PROTOCOL.md v1.1 §2/§3/§4.1",
+      "basis": "UART_PROTOCOL.md v1.2 §2/§3/§4.1",
       "mode": "SIMULATED",
-      "tags": ["frame", "happy-path"],
+      "tags": [
+        "frame",
+        "happy-path"
+      ],
       "input": {
         "build": {
           "good_tel": {
@@ -31,47 +37,114 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}]}",
             "payload_length": 187,
-            "crc_bytes_lsb_first": ["0x3D", "0xC8"]
+            "crc_bytes_lsb_first": [
+              "0x3D",
+              "0xC8"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "基础通路。CRC 字面值 0xC83D 由经验签锚定的参考实现计算（TV-CRC-001）。"
     },
     {
       "id": "TV-FRAME-002",
       "title": "半帧分片（单帧拆 3 片喂入）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（不能假设一次 UART read 就是一整帧）",
+      "basis": "UART_PROTOCOL.md v1.2 §6（不能假设一次 UART read 就是一整帧）",
       "mode": "SIMULATED",
-      "tags": ["frame", "fragmentation"],
+      "tags": [
+        "frame",
+        "fragmentation"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, 5], "at_ms": 0},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [5, 100], "at_ms": 1},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [100, -1], "at_ms": 2}
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              5
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              5,
+              100
+            ],
+            "at_ms": 1
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              100,
+              -1
+            ],
+            "at_ms": 2
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "片间间隔 1 ms（<100 ms 超时阈值），状态机必须跨 feed 调用保持帧内状态。"
     },
     {
       "id": "TV-FRAME-003",
       "title": "粘连帧（两帧连发一次喂入）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（支持粘连帧）",
+      "basis": "UART_PROTOCOL.md v1.2 §6（支持粘连帧）",
       "mode": "SIMULATED",
-      "tags": ["frame", "coalesced"],
+      "tags": [
+        "frame",
+        "coalesced"
+      ],
       "input": {
         "build": {
           "hb_seq8": {
@@ -81,67 +154,154 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":99}",
             "payload_length": 40,
-            "crc_bytes_lsb_first": ["0x9D", "0x06"]
+            "crc_bytes_lsb_first": [
+              "0x9D",
+              "0x06"
+            ]
           }
         },
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed_glued", "frames": ["good_tel", "hb_seq8"], "at_ms": 0}
+          {
+            "op": "feed_glued",
+            "frames": [
+              "good_tel",
+              "hb_seq8"
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame", "frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}, {"message_type": 3, "sequence": 8}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          },
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "单次 feed 含两整帧：解析器完成第一帧后必须立即在同一缓冲剩余字节上继续同步。"
     },
     {
       "id": "TV-FRAME-004",
       "title": "噪声前缀（无 SOF 垃圾字节后接合法帧）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（重新寻找 SOF）",
+      "basis": "UART_PROTOCOL.md v1.2 §6/§6.2（未形成 SOF 的噪声字节不计数，J7 裁决）",
       "mode": "SIMULATED",
-      "tags": ["frame", "noise"],
+      "tags": [
+        "frame",
+        "noise"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed", "hex": "01 02 DE AD BE EF 00 FF", "at_ms": 0},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, -1], "at_ms": 1}
+          {
+            "op": "feed",
+            "hex": "01 02 DE AD BE EF 00 FF",
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 1
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "五计数器未定义\"噪声字节\"计数项：未形成 SOF 的垃圾字节只跳过不计数（解释性约定，见报告未解决问题清单）。"
+      "notes": "五计数器未定义\"噪声字节\"计数项：未形成 SOF 的垃圾字节只跳过不计数（J7 裁决采纳）。注：本向量噪声不含 AA 55；若噪声恰含 AA 55（如洪泛），按 §2.3 会产生**有界**的 crc_error/length_error 尝试后恢复——见 TV-FRAME-021～024。"
     },
     {
       "id": "TV-FRAME-005",
       "title": "坏 SOF（AA 54 假起始后接合法帧）",
-      "basis": "UART_PROTOCOL.md v1.1 §2（SOF 固定 AA 55）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（SOF 固定 AA 55）",
       "mode": "SIMULATED",
-      "tags": ["frame", "bad-sof"],
+      "tags": [
+        "frame",
+        "bad-sof"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed", "hex": "AA 54 01", "at_ms": 0},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, -1], "at_ms": 1}
+          {
+            "op": "feed",
+            "hex": "AA 54 01",
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 1
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "AA 54 不构成 SOF；其中尾随的 0x01 是普通噪声。注：任何实现都不得把 AA 54 视为帧起始。"
+      "notes": "AA 54 不构成 SOF；其中尾随的 0x01 是普通噪声。任何实现都不得把 AA 54 视为帧起始。"
     },
     {
       "id": "TV-FRAME-006",
       "title": "坏 version（0x02，CRC 对实际字节有效）",
-      "basis": "UART_PROTOCOL.md v1.1 §2/§10（version≠0x01 丢弃并计数）",
+      "basis": "UART_PROTOCOL.md v1.2 §2/§6.1（version≠0x01 丢弃并计 dropped_frames；校验顺序 长度→CRC→version→type→payload）",
       "mode": "SIMULATED",
-      "tags": ["frame", "bad-version"],
+      "tags": [
+        "frame",
+        "bad-version"
+      ],
       "input": {
         "build": {
           "bad_ver": {
@@ -151,27 +311,49 @@
             "version": 2,
             "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}]}",
             "payload_length": 187,
-            "crc_bytes_lsb_first": ["0xB6", "0xDA"]
+            "crc_bytes_lsb_first": [
+              "0xB6",
+              "0xDA"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "bad_ver", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "bad_ver",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["version_error"],
+        "events": [
+          "version_error"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 1, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "CRC 对含 version=0x02 的实际字节有效（0xDAB6），保证 CRC 与 version 判定顺序不影响归因。计数器归因 dropped_frames 为解释性约定（v1.1 未指明计数器名，见报告未解决问题清单 Q1）。不发 MQTT。",
-      "interpretation": "version 错帧计入 dropped_frames（待 Agent 00 确认）"
+      "notes": "CRC 对含 version=0x02 的实际字节有效（0xDAB6），保证校验顺序不影响归因。计数器归因 dropped_frames 已经 Q1 裁决采纳（ADR-0003 J1），并冻结于 §6.2。完整性已建立但被拒 → 跳整帧（§2.3 第 2 类）。不发 MQTT。",
+      "interpretation": "已裁决（ADR-0003 J1，UART v1.2 §6.1/§6.2）：version 错帧计 dropped_frames；校验顺序冻结为 长度→CRC→version→type→payload，一帧只归因首个失败项"
     },
     {
       "id": "TV-FRAME-007",
       "title": "坏 CRC（CRC 字段单比特翻转）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（CRC 校验失败重新同步）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3（CRC 失败 → 从错帧 SOF 之后回扫）/§6.1",
       "mode": "SIMULATED",
-      "tags": ["frame", "bad-crc"],
+      "tags": [
+        "frame",
+        "bad-crc"
+      ],
       "input": {
         "build": {
           "bad_crc": {
@@ -181,28 +363,51 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"sequence\":1001,\"uptime_ms\":1234567,\"sensors\":[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\",\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}]}",
             "payload_length": 187,
-            "crc_bytes_lsb_first": ["0x3D", "0xC9"],
-            "crc_deliberately_corrupt": true,
-            "crc_note": "good_tel 的 CRC MSB 0xC8 翻转 bit0 → 0xC9"
+            "crc_bytes_lsb_first": [
+              "0x3D",
+              "0xC9"
+            ],
+            "crc_note": "good_tel 的 CRC MSB 0xC8 翻转 bit0 → 0xC9",
+            "crc_deliberately_corrupt": true
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "bad_crc", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "bad_crc",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["crc_error"],
+        "events": [
+          "crc_error"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 1, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "坏帧整帧丢弃并重新同步；不叠加 dropped_frames（一次错帧只归因一个计数器，解释性约定）。坏 CRC 帧不得发布对应 MQTT 消息（MQTT_PROTOCOL §10 / ACCEPTANCE Agent 02）。"
+      "notes": "坏帧整帧丢弃并重新同步（本流内错帧体不含 SOF，回扫与跳整帧结果一致，A.5 场景 7）；不叠加 dropped_frames（一帧只归因首个失败项，§6.1）。坏 CRC 帧不得发布对应 MQTT 消息。"
     },
     {
       "id": "TV-FRAME-008",
       "title": "长度 0 边界（帧层视角：N=0 合法）",
-      "basis": "UART_PROTOCOL.md v1.1 §2（0 ≤ N ≤ 512）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（0 ≤ N ≤ 512）",
       "mode": "SIMULATED",
-      "tags": ["frame", "boundary", "length"],
+      "tags": [
+        "frame",
+        "boundary",
+        "length"
+      ],
       "input": {
         "build": {
           "len0": {
@@ -212,46 +417,96 @@
             "version": 1,
             "payload_json": "",
             "payload_length": 0,
-            "crc_bytes_lsb_first": ["0x0B", "0x3F"]
+            "crc_bytes_lsb_first": [
+              "0x0B",
+              "0x3F"
+            ]
           }
         },
-        "parser_config": {"validate_payload_json": false},
+        "parser_config": {
+          "validate_payload_json": false
+        },
         "stream": [
-          {"op": "feed_ref", "frame": "len0", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "len0",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 3, "sequence": 5}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 5
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "纯帧层向量（关闭 payload 校验）：payload_length=0 在帧层合法，CRC 仅覆盖 7 字节帧头（0x3F0B，另见 TV-CRC-002）。"
     },
     {
       "id": "TV-FRAME-009",
       "title": "长度 0（全栈视角：空 payload 非 JSON，处理失败）",
-      "basis": "UART_PROTOCOL.md v1.1 §5（必填键缺失按整帧处理失败计数）",
+      "basis": "UART_PROTOCOL.md v1.2 §5（必填键缺失按整帧处理失败）",
       "mode": "SIMULATED",
-      "tags": ["frame", "boundary", "payload-stage"],
+      "tags": [
+        "frame",
+        "boundary",
+        "payload-stage"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-008/len0",
         "stream": [
-          {"op": "feed_ref", "frame": "len0", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "len0",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["payload_bad"],
+        "events": [
+          "payload_bad"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 1, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "全栈解析（默认配置）：帧层接受、payload 阶段失败 → dropped_frames（解释性约定，见 Q1）。与 TV-FRAME-008 合读：帧层与 payload 层边界清晰。"
+      "notes": "全栈解析（默认配置）：帧层接受、payload 阶段失败 → dropped_frames（Q1 裁决采纳，§6.2 冻结）；完整性已建立（CRC 有效）→ 跳整帧（§2.3 第 2 类）。与 TV-FRAME-008 合读：帧层与 payload 层边界清晰。"
     },
     {
       "id": "TV-FRAME-010",
       "title": "长度 512 最大边界（合法满载帧）",
-      "basis": "UART_PROTOCOL.md v1.1 §2（N ≤ 512，最大帧 523 B）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（N ≤ 512，最大帧 523 B）",
       "mode": "SIMULATED",
-      "tags": ["frame", "boundary", "length"],
+      "tags": [
+        "frame",
+        "boundary",
+        "length"
+      ],
       "input": {
         "build": {
           "payload512": {
@@ -261,26 +516,54 @@
             "version": 1,
             "payload_json_file": "tests/vectors/TV-CRC/payload_512.json#payload",
             "payload_length": 512,
-            "crc_bytes_lsb_first": ["0xC6", "0x4B"]
+            "crc_bytes_lsb_first": [
+              "0xC6",
+              "0x4B"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "payload512", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "payload512",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 0}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 0
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "512 字节 payload（含 316 字符 pad，字面值见 payload_512.json）；完整帧 523 B ≤ 建议 1024 B 缓冲。"
     },
     {
       "id": "TV-FRAME-011",
-      "title": "长度超限（payload_length=513 → 拒绝并重新同步）",
-      "basis": "UART_PROTOCOL.md v1.1 §2（>512 必须拒绝，按错帧计数并重新同步）",
+      "title": "长度超限（payload_length=513 → 拒绝并按 §2.3 回扫）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（>512 拒绝、不缓冲 payload）/§2.3 第 1 类（完整性未建立 → SOF 后回扫）",
       "mode": "SIMULATED",
-      "tags": ["frame", "length", "attack"],
+      "tags": [
+        "frame",
+        "length",
+        "attack"
+      ],
       "input": {
         "build": {
           "overlen": {
@@ -290,26 +573,48 @@
             "version": 1,
             "payload_length": 513,
             "payload_fill_byte": "0x79",
-            "crc_bytes_lsb_first": ["0x90", "0xAD"]
+            "crc_bytes_lsb_first": [
+              "0x90",
+              "0xAD"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "overlen", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "overlen",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["length_error"],
+        "events": [
+          "length_error"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 0, "length_errors": 1, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 1,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "帧头读到 513 即拒绝（不缓冲 513 字节），计数 length_errors 并复位。重同步策略（自 SOF 后/自当前位置扫描）由实现选择；本向量流中错帧体不含 SOF，两种策略结果一致。"
+      "notes": "帧头读到 513 即拒绝（不缓冲 513 字节），计 length_errors。重同步起点已冻结（v1.2 §2.3 第 1 类）：从错帧 SOF 之后回扫——本流中错帧体（513 字节 0x79）不含 SOF，回扫后无后续帧，结果与旧期望一致。"
     },
     {
       "id": "TV-FRAME-012",
       "title": "未知 message_type 0x7F（CRC 有效）",
-      "basis": "UART_PROTOCOL.md v1.1 §3（未知类型整帧丢弃、计数 unknown_type）",
+      "basis": "UART_PROTOCOL.md v1.2 §3（未知类型整帧丢弃、计数 unknown_type）/§2.3 第 2 类（跳整帧）",
       "mode": "SIMULATED",
-      "tags": ["frame", "unknown-type"],
+      "tags": [
+        "frame",
+        "unknown-type"
+      ],
       "input": {
         "build": {
           "unk": {
@@ -319,86 +624,204 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\"}",
             "payload_length": 25,
-            "crc_bytes_lsb_first": ["0xED", "0x7A"]
+            "crc_bytes_lsb_first": [
+              "0xED",
+              "0x7A"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "unk", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "unk",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["unknown_type"],
+        "events": [
+          "unknown_type"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 1, "dropped_frames": 0, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 1,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "CRC 有效但类型未知：整帧丢弃并计入 unknown_type，不发 MQTT。"
+      "notes": "CRC 有效但类型未知：完整性已建立但被拒 → 跳整帧，从不发 MQTT。"
     },
     {
       "id": "TV-FRAME-013",
-      "title": "字节间超时（>100 ms）后重同步接新帧",
-      "basis": "UART_PROTOCOL.md v1.1 §6（超时丢弃半帧、复位状态机、计 dropped_frames）",
+      "title": "字节间超时（>100 ms）后重同步接新帧（超时不回扫）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 3 类/§6（超时丢弃半帧、复位状态机、计 dropped_frames、不回扫）",
       "mode": "SIMULATED",
-      "tags": ["frame", "timeout", "resync"],
+      "tags": [
+        "frame",
+        "timeout",
+        "resync"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel TV-FRAME-003/hb_seq8",
         "stream": [
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, 10], "at_ms": 0},
-          {"op": "feed_ref", "frame": "hb_seq8", "chunk": [0, -1], "at_ms": 150}
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              10
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "hb_seq8",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 150
+          }
         ]
       },
       "expected": {
-        "events": ["timeout_drop", "frame"],
-        "frames": [{"message_type": 3, "sequence": 8}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 1, "buffer_overflow": 0}
+        "events": [
+          "timeout_drop",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "150 ms 间隔触发超时：半帧（10 B）丢弃计 dropped_frames=1；随后完整心跳帧必须被正常接受——证明复位后状态机可用。"
+      "notes": "150 ms 间隔触发超时：半帧（10 B）丢弃计 dropped_frames=1（超时不回扫，§2.3）；随后完整心跳帧必须被正常接受——证明复位后状态机可用。"
     },
     {
       "id": "TV-FRAME-014",
       "title": "超时边界：间隔恰 100 ms 不触发（严格大于）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（\"超过 100 ms\"）",
+      "basis": "UART_PROTOCOL.md v1.2 §6（\"超过 100 ms\"）",
       "mode": "SIMULATED",
-      "tags": ["frame", "timeout", "boundary"],
+      "tags": [
+        "frame",
+        "timeout",
+        "boundary"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, 10], "at_ms": 0},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [10, -1], "at_ms": 100}
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              10
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              10,
+              -1
+            ],
+            "at_ms": 100
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "边界语义：=100 ms 不超时（仅 >100 ms 触发）。实现若用 ≥ 判定则此向量 FAIL——这正是边界向量的价值。"
     },
     {
       "id": "TV-FRAME-015",
-      "title": "超时边界：100.01 ms 触发，半帧残余作噪声忽略",
-      "basis": "UART_PROTOCOL.md v1.1 §6",
+      "title": "超时边界：100.01 ms 触发，半帧残余按超时清空（不回扫）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 3 类/§6",
       "mode": "SIMULATED",
-      "tags": ["frame", "timeout", "boundary"],
+      "tags": [
+        "frame",
+        "timeout",
+        "boundary"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, 10], "at_ms": 0},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [10, -1], "at_ms": 100.01}
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              10
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              10,
+              -1
+            ],
+            "at_ms": 100.01
+          }
         ]
       },
       "expected": {
-        "events": ["timeout_drop"],
+        "events": [
+          "timeout_drop"
+        ],
         "frames": [],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 1, "buffer_overflow": 0}
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "超时后残余字节（无 SOF 的帧体）只能作为噪声跳过，不得拼出假帧。"
+      "notes": "超时后残余字节被清空（超时不回扫，§2.3）——残余帧体（无 SOF）不得拼出假帧。"
     },
     {
       "id": "TV-FRAME-016",
       "title": "接收环缓冲溢出（容量 64 B，推入 120 B）后恢复",
-      "basis": "UART_PROTOCOL.md v1.1 §2（≥1024 B 有界环形缓冲建议）/§6（buffer_overflow 计数）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（≥1024 B 有界环形缓冲）/§6.2（buffer_overflow 按溢出事件计数，J7 裁决）",
       "mode": "SIMULATED",
-      "tags": ["frame", "buffer-overflow", "recovery"],
+      "tags": [
+        "frame",
+        "buffer-overflow",
+        "recovery"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-003/hb_seq8",
         "ring": {
@@ -406,52 +829,151 @@
           "note": "故意用小容量模拟溢出（模型等价于 1024 B 环被灌满）"
         },
         "stream": [
-          {"op": "ring_push", "hex": "11 22 33", "repeat": 40},
-          {"op": "ring_drain", "at_ms": 0},
-          {"op": "ring_push_ref", "frame": "hb_seq8"},
-          {"op": "ring_drain", "at_ms": 1}
+          {
+            "op": "ring_push",
+            "hex": "11 22 33",
+            "repeat": 40
+          },
+          {
+            "op": "ring_drain",
+            "at_ms": 0
+          },
+          {
+            "op": "ring_push_ref",
+            "frame": "hb_seq8"
+          },
+          {
+            "op": "ring_drain",
+            "at_ms": 1
+          }
         ]
       },
       "expected": {
         "ring_overflow_events": 1,
         "ring_lost_bytes": 56,
-        "events": ["frame"],
-        "frames": [{"message_type": 3, "sequence": 8}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "溢出计在承载缓冲（RxRing）上：overflow 事件 +1、丢最旧 56 B；排空后解析器仍可从剩余字节同步出完整帧。产品实现（Agent 01/02）应在 ISR 侧对同一行为计 buffer_overflow——本向量断言模型行为，产品断言在其自身诊断计数器（HARDWARE/SIMULATED 复测）。"
+      "notes": "buffer_overflow 按\"溢出事件\"在接收环形缓冲上计数（J7 裁决采纳，§6.2 冻结）：本次 push 溢出 1 次、丢最旧 56 B；排空后解析器仍可从剩余字节同步出完整帧。产品实现（Agent 01/02）应在接收侧对同一行为计 buffer_overflow——本向量断言模型行为，产品断言在其自身诊断计数器（HARDWARE/SIMULATED 复测）。"
     },
     {
       "id": "TV-FRAME-017",
       "title": "五计数器组合流（每类错帧一次 + 合法帧）",
-      "basis": "UART_PROTOCOL.md v1.1 §4.3/§6（五诊断计数器断言）",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3/§6.1（校验顺序与一帧一归因）/§6.2（计数器归因）",
       "mode": "SIMULATED",
-      "tags": ["frame", "counters", "integration"],
+      "tags": [
+        "frame",
+        "counters",
+        "integration"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-007/bad_crc TV-FRAME-006/bad_ver TV-FRAME-011/overlen TV-FRAME-012/unk TV-FRAME-008/len0 TV-FRAME-001/good_tel",
         "build": {},
         "stream": [
-          {"op": "feed_ref", "frame": "bad_crc", "chunk": [0, -1], "at_ms": 0},
-          {"op": "feed_ref", "frame": "bad_ver", "chunk": [0, -1], "at_ms": 1},
-          {"op": "feed_ref", "frame": "overlen", "chunk": [0, -1], "at_ms": 2},
-          {"op": "feed_ref", "frame": "unk", "chunk": [0, -1], "at_ms": 3},
-          {"op": "feed_ref", "frame": "len0", "chunk": [0, -1], "at_ms": 4},
-          {"op": "feed_ref", "frame": "good_tel", "chunk": [0, -1], "at_ms": 5}
+          {
+            "op": "feed_ref",
+            "frame": "bad_crc",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "bad_ver",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 1
+          },
+          {
+            "op": "feed_ref",
+            "frame": "overlen",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 2
+          },
+          {
+            "op": "feed_ref",
+            "frame": "unk",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 3
+          },
+          {
+            "op": "feed_ref",
+            "frame": "len0",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 4
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 5
+          }
         ]
       },
       "expected": {
-        "events": ["crc_error", "version_error", "length_error", "unknown_type", "payload_bad", "frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 1, "length_errors": 1, "unknown_type": 1, "dropped_frames": 2, "buffer_overflow": 0}
+        "events": [
+          "crc_error",
+          "version_error",
+          "length_error",
+          "unknown_type",
+          "payload_bad",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 1,
+          "unknown_type": 1,
+          "dropped_frames": 2,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "dropped_frames=2 = version 错帧 + payload 失败帧（解释性归因，见 Q1）。HEARTBEAT stats 上报的五个计数器名称与取值必须与解析器内部一致（§4.3 冻结）。"
+      "notes": "dropped_frames=2 = version 错帧 + payload 失败帧（J1 裁决采纳，§6.2 冻结）。校验顺序冻结：长度→CRC→version→type→payload，一帧只归因首个失败项。回扫不改变本流事件序列（错帧体均不含 SOF；A.5 回归场景 7/8 验证）。HEARTBEAT stats 上报的五个计数器名称与取值必须与解析器内部一致（§4.3）。"
     },
     {
       "id": "TV-FRAME-018",
       "title": "帧头 sequence 回绕观察（0xFFFF → 0x0000）",
-      "basis": "UART_PROTOCOL.md v1.1 §2.1（传输层计数器仅观察，uint16 回绕）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.1（传输层计数器仅观察，uint16 回绕）",
       "mode": "SIMULATED",
-      "tags": ["frame", "sequence"],
+      "tags": [
+        "frame",
+        "sequence"
+      ],
       "input": {
         "build": {
           "seq_ffff": {
@@ -461,7 +983,10 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":99}",
             "payload_length": 40,
-            "crc_bytes_lsb_first": ["0x87", "0x39"]
+            "crc_bytes_lsb_first": [
+              "0x87",
+              "0x39"
+            ]
           },
           "seq_0000": {
             "message_type": "0x03",
@@ -470,26 +995,57 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":99}",
             "payload_length": 40,
-            "crc_bytes_lsb_first": ["0x92", "0xC8"]
+            "crc_bytes_lsb_first": [
+              "0x92",
+              "0xC8"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_glued", "frames": ["seq_ffff", "seq_0000"], "at_ms": 0}
+          {
+            "op": "feed_glued",
+            "frames": [
+              "seq_ffff",
+              "seq_0000"
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame", "frame"],
-        "frames": [{"message_type": 3, "sequence": 65535}, {"message_type": 3, "sequence": 0}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 65535
+          },
+          {
+            "message_type": 3,
+            "sequence": 0
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
-      "notes": "回绕处两帧都必须接受；接收方不得把帧头 seq 用于业务去重（§2.1），也不得因\"回退\"丢帧。"
+      "notes": "回绕处两帧都必须接受；接收方不得把帧头 seq 用于业务去重（§2.1），也不得因\"回退\"丢帧。重发同一命令时帧头 sequence 仍然自增（每帧一个新值）。"
     },
     {
       "id": "TV-FRAME-019",
       "title": "flags=0xFF 必须忽略取值",
-      "basis": "UART_PROTOCOL.md v1.1 §2（flags 接收方忽略其取值）",
+      "basis": "UART_PROTOCOL.md v1.2 §2（flags 接收方忽略其取值）",
       "mode": "SIMULATED",
-      "tags": ["frame", "flags"],
+      "tags": [
+        "frame",
+        "flags"
+      ],
       "input": {
         "build": {
           "flags_ff": {
@@ -499,38 +1055,323 @@
             "version": 1,
             "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":99}",
             "payload_length": 40,
-            "crc_bytes_lsb_first": ["0xD9", "0xEC"]
+            "crc_bytes_lsb_first": [
+              "0xD9",
+              "0xEC"
+            ]
           }
         },
         "stream": [
-          {"op": "feed_ref", "frame": "flags_ff", "chunk": [0, -1], "at_ms": 0}
+          {
+            "op": "feed_ref",
+            "frame": "flags_ff",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 3, "sequence": 6}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 6
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "V1.0 flags 保留（发送 0x00），接收方忽略取值——全 1 位模式必须照常接受。"
     },
     {
       "id": "TV-FRAME-020",
       "title": "逐字节极限分片（每字节一次 feed）",
-      "basis": "UART_PROTOCOL.md v1.1 §6（增量状态机）",
+      "basis": "UART_PROTOCOL.md v1.2 §6（增量状态机）",
       "mode": "SIMULATED",
-      "tags": ["frame", "fragmentation", "stress"],
+      "tags": [
+        "frame",
+        "fragmentation",
+        "stress"
+      ],
       "input": {
         "reuse_build": "TV-FRAME-001/good_tel",
         "stream": [
-          {"op": "feed_bytewise", "frame": "good_tel", "start_at_ms": 0, "ms_per_byte": 0.5}
+          {
+            "op": "feed_bytewise",
+            "frame": "good_tel",
+            "start_at_ms": 0,
+            "ms_per_byte": 0.5
+          }
         ]
       },
       "expected": {
-        "events": ["frame"],
-        "frames": [{"message_type": 1, "sequence": 1001}],
-        "counters": {"crc_errors": 0, "length_errors": 0, "unknown_type": 0, "dropped_frames": 0, "buffer_overflow": 0}
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
       },
       "notes": "最小喂入粒度压力：194 字节逐字节喂入（间隔 0.5 ms），总时长 ~97 ms < 100 ms 不触发超时。"
+    },
+    {
+      "id": "TV-FRAME-021",
+      "title": "重同步回扫：假 SOF ×1 紧邻真实帧（后继帧被恢复）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类（CRC 失败 → 从错帧 SOF 之后回扫）；REVIEW_T05-001 §6/附录 A.5 场景 1",
+      "mode": "SIMULATED",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "CR-05-12"
+      ],
+      "input": {
+        "build": {
+          "hb_seq7": {
+            "message_type": "0x03",
+            "sequence": 7,
+            "flags": 0,
+            "version": 1,
+            "payload_json": "{\"device_id\":\"stm32_001\",\"uptime_ms\":99}",
+            "payload_length": 40,
+            "crc_bytes_lsb_first": [
+              "0xD7",
+              "0xFD"
+            ]
+          }
+        },
+        "stream": [
+          {
+            "op": "feed",
+            "hex": "AA 55",
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "hb_seq7",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 7
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "notes": "假 SOF（AA 55）+ 真实 HEARTBEAT（帧头 seq=7）：解析器把真实帧前缀当假帧头读出 payload_length=7 的伪帧 → CRC 失败（完整性未建立）→ 从错帧 SOF 之后回扫 → 真实帧被**在本流内**恢复解出（回扫前会丢失，A.5 A/B 对照）。回扫为有界迭代（每轮净移 2 字节）。原型输出见 REVIEW_T05-001 附录 A.5。"
+    },
+    {
+      "id": "TV-FRAME-022",
+      "title": "重同步回扫：假 SOF ×2 紧邻真实帧（两次有界尝试后恢复）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类；REVIEW_T05-001 §6/附录 A.5 场景 2",
+      "mode": "SIMULATED",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "CR-05-12"
+      ],
+      "input": {
+        "reuse_build": "TV-FRAME-021/hb_seq7",
+        "stream": [
+          {
+            "op": "feed",
+            "hex": "AA 55 AA 55",
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "hb_seq7",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          "crc_error",
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 7
+          }
+        ],
+        "counters": {
+          "crc_errors": 2,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "notes": "两级假 SOF：每次 crc_error 回扫移除 2 字节，第二次尝试命中真实帧 SOF → 两次有界失败尝试后恢复。回扫必须有界迭代（§2.3），不得无界递归。"
+    },
+    {
+      "id": "TV-FRAME-023",
+      "title": "重同步回扫：RX overrun 模拟（TELEMETRY 中段丢 6 字节后紧接 HEARTBEAT）",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类/§11（ESP8266 关中断期间 RX 溢出为回扫目标场景）；REVIEW_T05-001 §6/附录 A.5 场景 3",
+      "mode": "SIMULATED",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "overrun",
+        "CR-05-12"
+      ],
+      "input": {
+        "reuse_build": "TV-FRAME-001/good_tel TV-FRAME-003/hb_seq8",
+        "stream": [
+          {
+            "op": "feed_spliced",
+            "frame": "good_tel",
+            "cut": [
+              91,
+              97
+            ],
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "hb_seq8",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 1
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "notes": "RX overrun 典型形态：TELEMETRY 声明 payload_length=187 但实际丢 6 字节 → 解析器把后续 HEARTBEAT 的前缀当 payload/CRC 续读 → CRC 失败 → 回扫在后继字节内重新发现 HEARTBEAT SOF → 后继帧帧头 seq=8 正确解出。选择回扫的依据即此场景的现实概率（ADR-0003 J13）。"
+    },
+    {
+      "id": "TV-FRAME-024",
+      "title": "重同步已知局限：AA 55 周期洪泛吞掉紧邻真实帧，由字节间超时恢复",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3（已知局限，裁决记录 ADR-0003）；REVIEW_T05-001 §6/附录 A.5 场景 4",
+      "mode": "SIMULATED",
+      "tags": [
+        "frame",
+        "resync",
+        "known-limitation",
+        "CR-05-12"
+      ],
+      "input": {
+        "reuse_build": "TV-FRAME-001/good_tel TV-FRAME-003/hb_seq8",
+        "first_stream": [
+          {
+            "op": "feed",
+            "hex": "AA 55",
+            "repeat": 40,
+            "at_ms": 0
+          },
+          {
+            "op": "feed_ref",
+            "frame": "good_tel",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 0
+          }
+        ],
+        "second_stream": [
+          {
+            "op": "feed_ref",
+            "frame": "hb_seq8",
+            "chunk": [
+              0,
+              -1
+            ],
+            "at_ms": 60000
+          }
+        ]
+      },
+      "expected": {
+        "first_feed": {
+          "no_frame": true,
+          "crc_errors": 0,
+          "unknown_type": 0,
+          "buffer_overflow": 0,
+          "length_errors_recorded_only": true,
+          "length_errors_reference": 37
+        },
+        "second_feed": {
+          "events": [
+            "timeout_drop",
+            "frame"
+          ],
+          "frames": [
+            {
+              "message_type": 3,
+              "sequence": 8
+            }
+          ],
+          "dropped_frames_total": 1
+        }
+      },
+      "notes": "已知局限（冻结于 §2.3，如实断言）：AA 55 洪泛尾部形成的假帧头吞掉紧邻真实帧——首次 feed 无 frame 事件，以 length_error 为主（参考值 37，实际值依赖实现细节，如实记录不作硬断言）；60 s 后新帧经 timeout_drop（dropped_frames=1）恢复。按现实概率裁决选择回扫（overrun 常见、周期洪泛罕见，ADR-0003 §4）。"
     }
   ]
 }

@@ -1,26 +1,32 @@
 {
   "domain": "TV-MQTT",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": {
-    "MQTT_PROTOCOL.md": "1.1.0",
-    "DATA_SCHEMA.md": "1.1.0",
-    "TEST_PLAN.md": "1.1.0"
+    "MQTT_PROTOCOL.md": "1.2.0",
+    "DATA_SCHEMA.md": "1.2.0",
+    "TEST_PLAN.md": "1.2.0"
   },
   "conventions": {
-    "input": "message（envelope 对象字面值）+ topic；sequence 类向量（限频/幂等）为带 now_ms 的步骤序列",
+    "input": "message（envelope 对象字面值）+ topic；cases=多用例（每用例独立 expected）；sequence 类向量（限频/幂等/看门狗）为带 now_ms 的步骤序列",
     "expected.valid": "整条消息校验判定；invalid 时 error_must_include 子串必须全部出现",
     "expected.schema_mismatch": "true 时拒绝必须伴随 schema_mismatch 记录义务（DATA_SCHEMA §6）",
-    "enforcement": "本组为**接收端校验语义**（Qt 收到消息后、进入业务前的判定）；发布端配合向量（LWT、QoS 矩阵、限频）以发布器行为断言"
+    "enforcement": "本组为接收端校验语义（Qt/ESP 收到消息后、进入业务前的判定，§3.3 八步顺序）；发布端配合向量（LWT、QoS 矩阵、限频、看门狗、连接常量）以模型行为断言",
+    "envelope_matrix": "§3.2 按类型必填矩阵：五类均必填 schema_version/message_id/device_id/type/timestamp_utc_ms（command 须非 null int）；gateway_uptime_ms 必填于网关四类（command 出现则忽略）；data 必填于 telemetry/status/event（response 条件必填；command 出现则忽略）",
+    "query_context": "response 的 query_command 由向量提供（接收方经 command_id 关联自己发出的命令）；None 时 data 出现须匹配任一 §7.3 结构"
   },
   "vectors": [
     {
       "id": "TV-MQTT-001",
       "title": "telemetry envelope 合法（timestamp=null 未同步）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3/§3.1/§4",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3/§4",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "happy-path"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "happy-path"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -34,23 +40,42 @@
             "sequence": 1001,
             "mcu_uptime_ms": 1234567,
             "sensors": [
-              {"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok",
-               "values": {"temperature_c": 25.6, "humidity_rh": 62.3}},
-              {"sensor_id": "sensor_002", "sensor_type": "BH1750", "status": "ok",
-               "values": {"illuminance_lux": 350.5}}
+              {
+                "sensor_id": "sensor_001",
+                "sensor_type": "DHT22",
+                "status": "ok",
+                "values": {
+                  "temperature_c": 25.6,
+                  "humidity_rh": 62.3
+                }
+              },
+              {
+                "sensor_id": "sensor_002",
+                "sensor_type": "BH1750",
+                "status": "ok",
+                "values": {
+                  "illuminance_lux": 350.5
+                }
+              }
             ]
           }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "timestamp_utc_ms=null 表示 NTP 未同步——必须接受且 Qt 不得当作 epoch 0（DATA_SCHEMA §4）。"
     },
     {
       "id": "TV-MQTT-002",
       "title": "type 与 Topic 不一致（telemetry 发到 status Topic）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（type↔Topic 一致性规则）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（type↔Topic 一致性规则）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "negative"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/status",
         "message": {
@@ -60,18 +85,32 @@
           "timestamp_utc_ms": 1795750000000,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"state": "online", "firmware_version": "1.0.0", "wifi_rssi_dbm": -58, "broker_connected": true}
+          "data": {
+            "state": "online",
+            "firmware_version": "1.0.0",
+            "wifi_rssi_dbm": -58,
+            "broker_connected": true
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["不一致"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "不一致"
+        ]
+      },
       "notes": "必须丢弃并记录。该向量同时保证 payload 校验按 Topic（而非 type 字段）路由。"
     },
     {
       "id": "TV-MQTT-003",
       "title": "device_id 与 Topic 不一致",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "negative"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -81,18 +120,31 @@
           "timestamp_utc_ms": null,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["不一致"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "不一致"
+        ]
+      },
       "notes": "丢弃并记录——防止跨设备注入（ACL 之外的第二道应用层防线）。"
     },
     {
       "id": "TV-MQTT-004",
       "title": "缺失 schema_version → 拒绝并记 schema_mismatch",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1；DATA_SCHEMA.md v1.1 §6（判定顺序第 1 步）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1；DATA_SCHEMA.md v1.2 §6（判定顺序第 1 步）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "schema-version", "negative"],
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -101,18 +153,32 @@
           "timestamp_utc_ms": null,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["schema_version"], "schema_mismatch": true },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "schema_version"
+        ],
+        "schema_mismatch": true
+      },
       "notes": "Qt 侧记 device_events（event_type=schema_mismatch）。"
     },
     {
       "id": "TV-MQTT-005",
       "title": "schema_version 主版本不同（2.0）→ 拒绝",
-      "basis": "DATA_SCHEMA.md v1.1 §6（判定顺序第 3 步）",
+      "basis": "DATA_SCHEMA.md v1.2 §6（判定顺序第 3 步）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "schema-version", "negative"],
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -122,18 +188,32 @@
           "timestamp_utc_ms": null,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["主版本"], "schema_mismatch": true },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "主版本"
+        ],
+        "schema_mismatch": true
+      },
       "notes": "不影响其他消息处理（隔离故障）。"
     },
     {
       "id": "TV-MQTT-006",
       "title": "schema_version 次版本更高（1.1）→ 接受",
-      "basis": "DATA_SCHEMA.md v1.1 §6（判定顺序第 2 步）",
+      "basis": "DATA_SCHEMA.md v1.2 §6（判定顺序第 2 步）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "schema-version", "forward-compat"],
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "forward-compat"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -143,18 +223,28 @@
           "timestamp_utc_ms": null,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "主版本相同即接受，未知可选字段忽略——升级不中断。"
     },
     {
       "id": "TV-MQTT-007",
       "title": "message_id 超长（65 字符）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（长度 1–64）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（长度 1–64）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "message-id", "negative"],
+      "tags": [
+        "mqtt",
+        "message-id",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -164,42 +254,96 @@
           "timestamp_utc_ms": null,
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["message_id"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "message_id"
+        ]
+      },
       "notes": "65 个 ASCII 字符。长度约束与 DB 主键、日志截断策略相关（M5 裁决）。"
     },
     {
       "id": "TV-MQTT-008",
       "title": "message_id 空串与非 ASCII",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（ASCII，长度 1–64）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（ASCII，长度 1–64）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "message-id", "negative"],
+      "tags": [
+        "mqtt",
+        "message-id",
+        "negative"
+      ],
       "input": {
         "cases": [
-          {"message_id": ""},
-          {"message_id": "消息编号-测试"}
-        ],
-        "template": {
-          "schema_version": "1.0",
-          "device_id": "stm32_001",
-          "timestamp_utc_ms": null,
-          "gateway_uptime_ms": 1,
-          "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
-        },
-        "topic": "iot/v1/devices/stm32_001/telemetry"
+          {
+            "name": "message_id 空串",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          },
+          {
+            "name": "message_id 非 ASCII",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "消息编号-测试",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          }
+        ]
       },
-      "expected": { "each_case_valid": false, "error_must_include": ["message_id"] },
+      "expected": {
+        "cases_pass": true
+      },
       "notes": "两用例合并断言：空串、非 ASCII（中文）均拒绝。"
     },
     {
       "id": "TV-MQTT-009",
       "title": "timestamp_utc_ms 类型错误（字符串）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（int/null）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（int/null）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "negative"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -209,18 +353,31 @@
           "timestamp_utc_ms": "1795750000000",
           "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["timestamp_utc_ms"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "timestamp_utc_ms"
+        ]
+      },
       "notes": "未同步必须为 null 不得伪造；类型也必须严格。"
     },
     {
       "id": "TV-MQTT-010",
       "title": "gateway_uptime_ms 缺失",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（必填）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（必填）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "negative"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -229,42 +386,87 @@
           "device_id": "stm32_001",
           "timestamp_utc_ms": null,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["gateway_uptime_ms"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "gateway_uptime_ms"
+        ]
+      },
       "notes": ""
     },
     {
       "id": "TV-MQTT-011",
       "title": "data 缺失 / data 非对象",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（data 必填 object）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（data 必填 object）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "negative"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
       "input": {
-        "cases": ["missing_data", "data_array"],
-        "topic": "iot/v1/devices/stm32_001/telemetry",
-        "messages": {
-          "missing_data": {
-            "schema_version": "1.0", "message_id": "m11a", "device_id": "stm32_001",
-            "timestamp_utc_ms": null, "gateway_uptime_ms": 1, "type": "telemetry"
+        "cases": [
+          {
+            "name": "data 缺失",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m11a",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry"
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "data"
+              ]
+            }
           },
-          "data_array": {
-            "schema_version": "1.0", "message_id": "m11b", "device_id": "stm32_001",
-            "timestamp_utc_ms": null, "gateway_uptime_ms": 1, "type": "telemetry",
-            "data": []
+          {
+            "name": "data 为数组（非 object）",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m11b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": []
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "data"
+              ]
+            }
           }
-        }
+        ]
       },
-      "expected": { "each_case_valid": false, "error_must_include": ["data"] },
-      "notes": "data=[] 是合法 JSON 但不是 object → 拒绝。"
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "data=[] 是合法 JSON 但不是 object → 拒绝（§3.2 data 必填于 telemetry）。"
     },
     {
       "id": "TV-MQTT-012",
       "title": "envelope 未知键忽略",
-      "basis": "MQTT_PROTOCOL.md v1.1 §3.1（未知可选字段一律忽略）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（未知可选字段一律忽略）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "envelope", "forward-compat"],
+      "tags": [
+        "mqtt",
+        "envelope",
+        "forward-compat"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/telemetry",
         "message": {
@@ -275,261 +477,1309 @@
           "gateway_uptime_ms": 1,
           "type": "telemetry",
           "future_envelope_field": true,
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": ""
     },
     {
       "id": "TV-MQTT-013",
       "title": "status online 合法",
-      "basis": "MQTT_PROTOCOL.md v1.1 §5",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "status", "happy-path"],
+      "tags": [
+        "mqtt",
+        "status",
+        "happy-path"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/status",
         "message": {
-          "schema_version": "1.0", "message_id": "m13", "device_id": "stm32_001",
-          "timestamp_utc_ms": 1795750000000, "gateway_uptime_ms": 123456,
+          "schema_version": "1.0",
+          "message_id": "m13",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": 1795750000000,
+          "gateway_uptime_ms": 123456,
           "type": "status",
-          "data": {"state": "online", "firmware_version": "1.0.0", "wifi_rssi_dbm": -58, "broker_connected": true}
+          "data": {
+            "state": "online",
+            "firmware_version": "1.0.0",
+            "wifi_rssi_dbm": -58,
+            "broker_connected": true
+          }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": ""
     },
     {
       "id": "TV-MQTT-014",
       "title": "LWT offline envelope 合法（null 字段允许）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §1/§5",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§5",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "lwt", "status"],
+      "tags": [
+        "mqtt",
+        "lwt",
+        "status"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/status",
         "message": {
-          "schema_version": "1.0", "message_id": "m14", "device_id": "stm32_001",
-          "timestamp_utc_ms": null, "gateway_uptime_ms": 999999,
+          "schema_version": "1.0",
+          "message_id": "m14",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": null,
+          "gateway_uptime_ms": 999999,
           "type": "status",
-          "data": {"state": "offline", "firmware_version": null, "wifi_rssi_dbm": null, "broker_connected": false}
+          "data": {
+            "state": "offline",
+            "firmware_version": null,
+            "wifi_rssi_dbm": null,
+            "broker_connected": false
+          }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "LWT offline：firmware_version/wifi_rssi_dbm 允许 null，broker_connected=false；必须 retained 发布（配合 TV-MQTT-017 矩阵断言）。"
     },
     {
       "id": "TV-MQTT-015",
       "title": "status state 大小写违规（\"Online\"）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §5（枚举冻结 online|offline）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5（枚举冻结 online|offline）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "status", "negative"],
+      "tags": [
+        "mqtt",
+        "status",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/status",
         "message": {
-          "schema_version": "1.0", "message_id": "m15", "device_id": "stm32_001",
-          "timestamp_utc_ms": null, "gateway_uptime_ms": 1,
+          "schema_version": "1.0",
+          "message_id": "m15",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": null,
+          "gateway_uptime_ms": 1,
           "type": "status",
-          "data": {"state": "Online", "firmware_version": "1.0.0", "wifi_rssi_dbm": -58, "broker_connected": true}
+          "data": {
+            "state": "Online",
+            "firmware_version": "1.0.0",
+            "wifi_rssi_dbm": -58,
+            "broker_connected": true
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["state"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "state"
+        ]
+      },
       "notes": ""
     },
     {
       "id": "TV-MQTT-016",
       "title": "event 合法 + severity 与注册表一致",
-      "basis": "MQTT_PROTOCOL.md v1.1 §6/§6.1",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6/§6.1",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "event", "happy-path"],
+      "tags": [
+        "mqtt",
+        "event",
+        "happy-path"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/event",
         "message": {
-          "schema_version": "1.0", "message_id": "m16", "device_id": "stm32_001",
-          "timestamp_utc_ms": 1795750000000, "gateway_uptime_ms": 130000,
+          "schema_version": "1.0",
+          "message_id": "m16",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": 1795750000000,
+          "gateway_uptime_ms": 130000,
           "type": "event",
-          "data": {"event_type": "mqtt_connected", "severity": "info", "message": "broker connected"}
+          "data": {
+            "event_type": "mqtt_connected",
+            "severity": "info",
+            "message": "broker connected"
+          }
         }
       },
-      "expected": { "valid": true },
+      "expected": {
+        "valid": true
+      },
       "notes": "event_type 取 §6.1 冻结注册表；severity 与注册表默认一致。"
     },
     {
       "id": "TV-MQTT-017",
       "title": "Topic/QoS/retain 矩阵（冻结）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §1/§2",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§2",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "qos", "retain"],
-      "input": { "matrix": "reference" },
+      "tags": [
+        "mqtt",
+        "qos",
+        "retain"
+      ],
+      "input": {
+        "matrix": "reference"
+      },
       "expected": {
         "qos_retain": {
-          "telemetry": {"qos": 1, "retain": false},
-          "status": {"qos": 1, "retain": true},
-          "event": {"qos": 1, "retain": false},
-          "command": {"qos": 1, "retain": false},
-          "response": {"qos": 1, "retain": false}
+          "telemetry": {
+            "qos": 1,
+            "retain": false
+          },
+          "status": {
+            "qos": 1,
+            "retain": true
+          },
+          "event": {
+            "qos": 1,
+            "retain": false
+          },
+          "command": {
+            "qos": 1,
+            "retain": false
+          },
+          "response": {
+            "qos": 1,
+            "retain": false
+          }
         },
-        "keepalive": {"default_s": 30, "min_s": 15, "max_s": 120}
+        "keepalive": {
+          "default_s": 30,
+          "min_s": 15,
+          "max_s": 120
+        }
       },
       "notes": "发布器/订阅器配置断言：status 漏 retain 会导致 Qt 重启后设备状态丢失；telemetry 多 retain 会导致旧数据回放。"
     },
     {
       "id": "TV-MQTT-018",
       "title": "event 限频：同一类型未恢复 60 s 内第二条被拒",
-      "basis": "MQTT_PROTOCOL.md v1.1 §6（限频规则）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6（限频规则）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "event", "rate-limit"],
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit"
+      ],
       "input": {
         "sequence": [
-          {"event_type": "stm32_heartbeat_lost", "now_ms": 0},
-          {"event_type": "stm32_heartbeat_lost", "now_ms": 30000},
-          {"event_type": "stm32_heartbeat_lost", "now_ms": 61000}
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 0
+          },
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 30000
+          },
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 61000
+          }
         ]
       },
-      "expected": { "allowed": [true, false, true] },
+      "expected": {
+        "allowed": [
+          true,
+          false,
+          true
+        ]
+      },
       "notes": "61000-0=61000 ≥60000 窗口已过 → 允许。限频是 ESP 发布侧行为；Qt 侧对重复事件仍按 message_id 幂等入库。"
     },
     {
       "id": "TV-MQTT-019",
       "title": "event_type 不在冻结注册表 → 拒绝",
-      "basis": "MQTT_PROTOCOL.md v1.1 §6.1（V1.0 初始集冻结，新增必须经 ADR）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6.1（V1.0 初始集冻结，新增必须经 ADR）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "event", "negative"],
+      "tags": [
+        "mqtt",
+        "event",
+        "negative"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/event",
         "message": {
-          "schema_version": "1.0", "message_id": "m19", "device_id": "stm32_001",
-          "timestamp_utc_ms": 1795750000000, "gateway_uptime_ms": 1,
+          "schema_version": "1.0",
+          "message_id": "m19",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": 1795750000000,
+          "gateway_uptime_ms": 1,
           "type": "event",
-          "data": {"event_type": "custom_debug_event", "severity": "info", "message": "not in registry"}
+          "data": {
+            "event_type": "custom_debug_event",
+            "severity": "info",
+            "message": "not in registry"
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["注册表"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "注册表"
+        ]
+      },
       "notes": "未知 event_type 不入库不改状态（枚举冻结）；对偶：未知**字段**忽略（TV-MQTT-012）。"
     },
     {
       "id": "TV-MQTT-020",
       "title": "recovered 事件不受限频且复位 lost 状态",
-      "basis": "MQTT_PROTOCOL.md v1.1 §6（成对 *_recovered 不受限频约束）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6（成对 *_recovered 不受限频约束）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "event", "rate-limit"],
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit"
+      ],
       "input": {
         "sequence": [
-          {"event_type": "stm32_heartbeat_lost", "now_ms": 0},
-          {"event_type": "stm32_heartbeat_recovered", "now_ms": 1000},
-          {"event_type": "stm32_heartbeat_lost", "now_ms": 2000}
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 0
+          },
+          {
+            "event_type": "stm32_heartbeat_recovered",
+            "now_ms": 1000
+          },
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 2000
+          }
         ]
       },
-      "expected": { "allowed": [true, true, true] },
+      "expected": {
+        "allowed": [
+          true,
+          true,
+          true
+        ]
+      },
       "notes": "恢复后立即再丢失必须能再次告警——否则故障振荡期监控失效。"
     },
     {
       "id": "TV-MQTT-021",
       "title": "QoS 1 重复投递幂等（message_id 去重）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §10；DATABASE_SCHEMA.md v1.1 §4.2",
+      "basis": "MQTT_PROTOCOL.md v1.2 §10；DATABASE_SCHEMA.md v1.2 §4.2",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "idempotency"],
+      "tags": [
+        "mqtt",
+        "idempotency"
+      ],
       "input": {
         "deliveries": [
-          {"device_id": "stm32_001", "message_id": "dup-1"},
-          {"device_id": "stm32_001", "message_id": "dup-1"},
-          {"device_id": "stm32_001", "message_id": "dup-1"},
-          {"device_id": "stm32_002", "message_id": "dup-1"}
+          {
+            "device_id": "stm32_001",
+            "message_id": "dup-1"
+          },
+          {
+            "device_id": "stm32_001",
+            "message_id": "dup-1"
+          },
+          {
+            "device_id": "stm32_001",
+            "message_id": "dup-1"
+          },
+          {
+            "device_id": "stm32_002",
+            "message_id": "dup-1"
+          }
         ]
       },
-      "expected": { "first_time": [true, false, false, true], "duplicate_count": 2 },
+      "expected": {
+        "first_time": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "duplicate_count": 2
+      },
       "notes": "第 4 条：不同 device_id 的相同 message_id **不是**重复（唯一性 scope=device 内，§3.1）。重发必须保持 message_id 不变（同业务消息）。"
     },
     {
       "id": "TV-MQTT-022",
       "title": "非法 Topic 根（不在 iot/v1/devices/ 下）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §2",
+      "basis": "MQTT_PROTOCOL.md v1.2 §2",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "topic", "negative"],
+      "tags": [
+        "mqtt",
+        "topic",
+        "negative"
+      ],
       "input": {
         "topic": "home/livingroom/temp",
         "message": {
-          "schema_version": "1.0", "message_id": "m22", "device_id": "stm32_001",
-          "timestamp_utc_ms": null, "gateway_uptime_ms": 1,
+          "schema_version": "1.0",
+          "message_id": "m22",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": null,
+          "gateway_uptime_ms": 1,
           "type": "telemetry",
-          "data": {"sequence": 1, "mcu_uptime_ms": 1, "sensors": []}
+          "data": {
+            "sequence": 1,
+            "mcu_uptime_ms": 1,
+            "sensors": []
+          }
         }
       },
-      "expected": { "valid": false, "error_must_include": ["Topic"] },
+      "expected": {
+        "valid": false,
+        "error_must_include": [
+          "Topic"
+        ]
+      },
       "notes": "Qt 订阅使用通配符时可能收到无关 Topic 消息——必须按根前缀过滤。"
     },
     {
       "id": "TV-MQTT-023",
       "title": "response result=timeout + 1006（MQTT 层唯一合法来源）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §7.2；DATA_SCHEMA.md v1.1 §5",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.2/§3.2；DATA_SCHEMA.md v1.2 §5（result↔类别对应）",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "response", "timeout"],
+      "tags": [
+        "mqtt",
+        "response",
+        "timeout"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/response",
         "message": {
-          "schema_version": "1.0", "message_id": "m23", "command_id": "cmd-42",
-          "device_id": "stm32_001", "type": "response",
-          "result": "timeout", "error_code": 1006,
-          "message": "stm32 no response after retries exhausted"
+          "schema_version": "1.0",
+          "message_id": "m23",
+          "command_id": "cmd-42",
+          "device_id": "stm32_001",
+          "type": "response",
+          "result": "timeout",
+          "error_code": 1006,
+          "message": "stm32 no response after retries exhausted",
+          "timestamp_utc_ms": null,
+          "gateway_uptime_ms": 120000
         }
       },
-      "expected": { "valid": true },
-      "notes": "与 TV-PAYLOAD-024 成对：timeout 只存在于 MQTT response，不存在于 UART RESPONSE。"
+      "expected": {
+        "valid": true
+      },
+      "notes": "与 TV-PAYLOAD-024 成对：timeout 只存在于 MQTT response，不存在于 UART RESPONSE。v1.2 §3.2：response 必填 timestamp_utc_ms/gateway_uptime_ms（网关四类共用 envelope 构造路径）。"
     },
     {
       "id": "TV-MQTT-024",
       "title": "command envelope 合法（command_id 与 message_id 独立）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §7.1",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.1/§3.2",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "command", "happy-path"],
+      "tags": [
+        "mqtt",
+        "command",
+        "happy-path"
+      ],
       "input": {
         "topic": "iot/v1/devices/stm32_001/command",
         "message": {
-          "schema_version": "1.0", "message_id": "command-message-uuid",
-          "command_id": "cmd-uuid-1", "device_id": "stm32_001", "type": "command",
-          "command": "set_sampling_interval", "parameters": {"interval_ms": 5000}
+          "schema_version": "1.0",
+          "message_id": "command-message-uuid",
+          "command_id": "cmd-uuid-1",
+          "device_id": "stm32_001",
+          "type": "command",
+          "command": "set_sampling_interval",
+          "parameters": {
+            "interval_ms": 5000
+          },
+          "timestamp_utc_ms": 1795750000000
         }
       },
-      "expected": { "valid": true },
-      "notes": "command_id/message_id 独立生成；command_id 由 Qt 生成并在 command/response 间保持一致。"
+      "expected": {
+        "valid": true
+      },
+      "notes": "command_id/message_id 独立生成；command_id 由 Qt 生成并在 command/response 间保持一致。v1.2 §3.2：command 必填 timestamp_utc_ms（Qt 生成命令时刻的本机 UTC ms）；gateway_uptime_ms/data 不得携带（出现则忽略，见 TV-MQTT-028）。"
     },
     {
       "id": "TV-MQTT-025",
-      "title": "get_device_info response data 结构（§7.3 映射）",
-      "basis": "MQTT_PROTOCOL.md v1.1 §7.3；UART_PROTOCOL.md v1.1 §4.2",
+      "title": "get_device_info 响应 data 结构（§7.3 校验义务，OD-3 修复）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.3（接收方必须按结构校验查询响应 data）/§3.2；UART_PROTOCOL.md v1.2 §4.2",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "response", "query"],
+      "tags": [
+        "mqtt",
+        "response",
+        "query",
+        "CR-05-03"
+      ],
       "input": {
-        "topic": "iot/v1/devices/stm32_001/response",
-        "message": {
-          "schema_version": "1.0", "message_id": "m25", "command_id": "cmd-q1",
-          "device_id": "stm32_001", "type": "response",
-          "result": "success", "error_code": 0, "message": "device info",
-          "data": {
-            "device_model": "STM32F103C8T6", "firmware_version": "1.0.0", "protocol_version": "1.0",
-            "capabilities": {"sampling_interval_min_ms": 2000, "sampling_interval_max_ms": 3600000,
-                             "sampling_interval_default_ms": 5000},
-            "sensors": [{"sensor_id": "sensor_001", "sensor_type": "DHT22"}]
+        "cases": [
+          {
+            "name": "device_info 结构合法",
+            "query_command": "get_device_info",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m25a",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "device_model": "STM32F103C8T6",
+                "firmware_version": "1.0.0",
+                "protocol_version": "1.0",
+                "capabilities": {
+                  "sampling_interval_min_ms": 2000,
+                  "sampling_interval_max_ms": 3600000,
+                  "sampling_interval_default_ms": 5000
+                },
+                "sensors": [
+                  {
+                    "sensor_id": "sensor_001",
+                    "sensor_type": "DHT22"
+                  }
+                ]
+              }
+            },
+            "expected": {
+              "valid": true
+            }
+          },
+          {
+            "name": "缺 capabilities",
+            "query_command": "get_device_info",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m25b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "device_model": "STM32F103C8T6",
+                "firmware_version": "1.0.0",
+                "protocol_version": "1.0",
+                "sensors": [
+                  {
+                    "sensor_id": "sensor_001",
+                    "sensor_type": "DHT22"
+                  }
+                ]
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "capabilities"
+              ]
+            }
+          },
+          {
+            "name": "sensors 非数组",
+            "query_command": "get_device_info",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m25c",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "device_model": "STM32F103C8T6",
+                "firmware_version": "1.0.0",
+                "protocol_version": "1.0",
+                "capabilities": {
+                  "sampling_interval_min_ms": 2000,
+                  "sampling_interval_max_ms": 3600000,
+                  "sampling_interval_default_ms": 5000
+                },
+                "sensors": "not-array"
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "sensors"
+              ]
+            }
+          },
+          {
+            "name": "data=garbage（无 context 亦拒绝）",
+            "query_command": null,
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m25d",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "garbage": true
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "不匹配"
+              ]
+            }
           }
-        }
+        ]
       },
-      "expected": { "valid": true },
-      "notes": "data=device_info payload 原样映射（device_id 由 envelope 携带，data 内不重复）。"
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "OD-3 修复：查询响应 data = UART DEVICE_INFO payload 去 device_id 后平铺（§7.3）；v1.1 判据完全未校验 data（data=garbage 判合法）。无 query_command 时 data 必须匹配任一 §7.3 结构。"
     },
     {
       "id": "TV-MQTT-026",
       "title": "Keep Alive 范围与重连退避参数",
-      "basis": "MQTT_PROTOCOL.md v1.1 §1/§10",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§10",
       "mode": "SIMULATED",
-      "tags": ["mqtt", "connection"],
-      "input": { "policy": "reference" },
-      "expected": {
-        "keepalive_s": {"default": 30, "min": 15, "max": 120},
-        "reconnect_backoff_ms": {"initial": 1000, "multiplier": 2, "cap": 60000},
-        "resubscribe_after_reconnect": true,
-        "esp_client_id": "gateway_<device_id>",
-        "qt_client_id_pattern": "desktop_<random_suffix>=6"
+      "tags": [
+        "mqtt",
+        "connection"
+      ],
+      "input": {
+        "policy": "reference",
+        "constants": {
+          "KEEPALIVE_DEFAULT_S": 30,
+          "KEEPALIVE_MIN_S": 15,
+          "KEEPALIVE_MAX_S": 120,
+          "RECONNECT_BACKOFF_INITIAL_MS": 1000,
+          "RECONNECT_BACKOFF_MULTIPLIER": 2,
+          "RECONNECT_BACKOFF_CAP_MS": 60000
+        }
       },
-      "notes": "配置断言：Qt Client ID 每次启动重新生成（避免旧会话残留）；恢复后必须重新订阅 command。"
+      "expected": {
+        "constants": [
+          "KEEPALIVE_DEFAULT_S",
+          "KEEPALIVE_MIN_S",
+          "KEEPALIVE_MAX_S",
+          "RECONNECT_BACKOFF_INITIAL_MS",
+          "RECONNECT_BACKOFF_MULTIPLIER",
+          "RECONNECT_BACKOFF_CAP_MS"
+        ]
+      },
+      "notes": "配置断言：Qt Client ID 每次启动重新生成（避免旧会话残留）；恢复后必须重新订阅 command。CleanSession 与状态刷新常量见 TV-MQTT-036。"
+    },
+    {
+      "id": "TV-MQTT-027",
+      "title": "get_sensor_status 响应 data 结构（§7.3，OD-3 配套）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.3（uptime_ms 更名 mcu_uptime_ms）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "response",
+        "query",
+        "CR-05-03"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "sensor_status 结构合法",
+            "query_command": "get_sensor_status",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m27a",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "mcu_uptime_ms": 1234567,
+                "sensors": [
+                  {
+                    "sensor_id": "sensor_001",
+                    "sensor_type": "DHT22",
+                    "status": "ok",
+                    "error_code": 0
+                  }
+                ]
+              }
+            },
+            "expected": {
+              "valid": true
+            }
+          },
+          {
+            "name": "sensor 元素缺 error_code",
+            "query_command": "get_sensor_status",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m27b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "mcu_uptime_ms": 1234567,
+                "sensors": [
+                  {
+                    "sensor_id": "sensor_001",
+                    "sensor_type": "DHT22",
+                    "status": "ok"
+                  }
+                ]
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "error_code"
+              ]
+            }
+          },
+          {
+            "name": "uptime_ms 未更名",
+            "query_command": "get_sensor_status",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m27c",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 123456,
+              "type": "response",
+              "command_id": "cmd-q1",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok",
+              "data": {
+                "uptime_ms": 5,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "mcu_uptime_ms"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "get_sensor_status data = SENSOR_STATUS payload 去 device_id、uptime_ms 更名 mcu_uptime_ms（§7.3）；sensor 元素 error_code 必填。"
+    },
+    {
+      "id": "TV-MQTT-028",
+      "title": "envelope 按类型必填矩阵（§3.2，J8 裁决）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.2（按类型必填矩阵取代七字段全必填）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "matrix",
+        "CR-05-15"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "response 缺两个时间字段",
+            "topic": "iot/v1/devices/stm32_001/response",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m28a",
+              "device_id": "stm32_001",
+              "type": "response",
+              "command_id": "c",
+              "result": "success",
+              "error_code": 0,
+              "message": "ok"
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "gateway_uptime_ms"
+              ]
+            }
+          },
+          {
+            "name": "command 缺 timestamp_utc_ms",
+            "topic": "iot/v1/devices/stm32_001/command",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m28b",
+              "device_id": "stm32_001",
+              "type": "command",
+              "command_id": "c",
+              "command": "get_device_info",
+              "parameters": {}
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "timestamp_utc_ms"
+              ]
+            }
+          },
+          {
+            "name": "command timestamp_utc_ms=null",
+            "topic": "iot/v1/devices/stm32_001/command",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m28c",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "type": "command",
+              "command_id": "c",
+              "command": "get_device_info",
+              "parameters": {}
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "timestamp_utc_ms"
+              ]
+            }
+          },
+          {
+            "name": "command 携带 gateway_uptime_ms/data → 忽略",
+            "topic": "iot/v1/devices/stm32_001/command",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m28d",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 5,
+              "data": {
+                "x": 1
+              },
+              "type": "command",
+              "command_id": "c",
+              "command": "get_device_info",
+              "parameters": {}
+            },
+            "expected": {
+              "valid": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "J8：网关四类共用 envelope 构造路径（两个时间字段必填）；command 由 Qt 生成——只带 timestamp_utc_ms；'不得携带'的字段出现时接收方忽略。"
+    },
+    {
+      "id": "TV-MQTT-029",
+      "title": "schema_version 格式（^[0-9]+\\.[0-9]+$）与三步判定",
+      "basis": "DATA_SCHEMA.md v1.2 §6（缺失/格式非法 → 拒绝 + schema_mismatch；主版本字符串比较）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "CR-05-04"
+      ],
+      "input": {
+        "cases": [
+          {
+            "value": "1",
+            "valid": false,
+            "full_message_probe": true
+          },
+          {
+            "value": "1.x",
+            "valid": false,
+            "full_message_probe": true
+          },
+          {
+            "value": "01.0",
+            "valid": false
+          },
+          {
+            "value": " 1.0",
+            "valid": false
+          },
+          {
+            "value": "1.0",
+            "valid": true
+          },
+          {
+            "value": "1.9",
+            "valid": true
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "OD-4 修复：'1'/'1.x' 曾被接受。'01.0' 格式合法但主版本字符串 '01' ≠ '1' → 按三步判定第 3 步拒绝（schema_mismatch）；' 1.0' 前导空格 → 格式非法。"
+    },
+    {
+      "id": "TV-MQTT-030",
+      "title": "message_id 字符集（^[A-Za-z0-9_-]{1,64}$，OD-5 修复）",
+      "basis": "DATA_SCHEMA.md v1.2 §1 / MQTT_PROTOCOL.md v1.2 §3.1",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "message-id",
+        "CR-05-05"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "含空格",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "a b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          },
+          {
+            "name": "含 /",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "a/b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          },
+          {
+            "name": "含 #",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "a#b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          },
+          {
+            "name": "尾随换行",
+            "topic": "iot/v1/devices/stm32_001/telemetry",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m\n",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "telemetry",
+              "data": {
+                "sequence": 1,
+                "mcu_uptime_ms": 1,
+                "sensors": []
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "message_id"
+              ]
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "P6 实证：空格、/、#、尾随换行曾被接受——v1.2 冻结字符集与整串匹配。"
+    },
+    {
+      "id": "TV-MQTT-031",
+      "title": "Topic 尾随换行非法（精确整串匹配）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §2；DATA_SCHEMA.md v1.2 §1（整串匹配）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "topic",
+        "CR-05-01"
+      ],
+      "input": {
+        "topic": "iot/v1/devices/stm32_001/telemetry\n"
+      },
+      "expected": {
+        "topic_illegal": true
+      },
+      "notes": "P1 实证：行尾锚点放行尾随换行——v1.2 冻结整串匹配。"
+    },
+    {
+      "id": "TV-MQTT-032",
+      "title": "幂等范围：status 不去重，telemetry/event/response 去重（J9）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §10/§5（status 以最后到达者为准）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "idempotency",
+        "CR-05-15"
+      ],
+      "input": {
+        "deliveries": [
+          {
+            "device_id": "stm32_001",
+            "message_id": "lwt-conn1",
+            "type": "status"
+          },
+          {
+            "device_id": "stm32_001",
+            "message_id": "lwt-conn1",
+            "type": "status"
+          },
+          {
+            "device_id": "stm32_001",
+            "message_id": "tel-dup",
+            "type": "telemetry"
+          },
+          {
+            "device_id": "stm32_001",
+            "message_id": "tel-dup",
+            "type": "telemetry"
+          }
+        ]
+      },
+      "expected": {
+        "first_time": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "duplicate_count": 1
+      },
+      "notes": "J9 修正遗嘱×幂等冲突：遗嘱 message_id 一次会话内固定，status 去重会吞掉第二次掉线（设备永久显示在线）——status 恒处理，最后到达者为准；telemetry 照旧按 message_id 去重。顺序安全性由 CleanSession=true（TV-MQTT-036）保证。"
+    },
+    {
+      "id": "TV-MQTT-033",
+      "title": "status data 键必填与 RSSI 范围（OD-7 修复）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5（firmware_version/wifi_rssi_dbm 键必填；RSSI −128..0）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "status",
+        "CR-05-07"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "firmware_version 键缺失",
+            "topic": "iot/v1/devices/stm32_001/status",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m33a",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "status",
+              "data": {
+                "state": "online",
+                "wifi_rssi_dbm": -58,
+                "broker_connected": true
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "firmware_version"
+              ]
+            }
+          },
+          {
+            "name": "wifi_rssi_dbm=500 越界",
+            "topic": "iot/v1/devices/stm32_001/status",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m33b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "status",
+              "data": {
+                "state": "online",
+                "firmware_version": "1.0.0",
+                "wifi_rssi_dbm": 500,
+                "broker_connected": true
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "wifi_rssi_dbm"
+              ]
+            }
+          },
+          {
+            "name": "wifi_rssi_dbm=null（未知）接受",
+            "topic": "iot/v1/devices/stm32_001/status",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m33c",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": null,
+              "gateway_uptime_ms": 1,
+              "type": "status",
+              "data": {
+                "state": "online",
+                "firmware_version": "1.0.0",
+                "wifi_rssi_dbm": null,
+                "broker_connected": true
+              }
+            },
+            "expected": {
+              "valid": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "v1.1 允许键缺失——v1.2 冻结：键必填，值可为 null（遗嘱）；RSSI 未知为 null、范围 −128..0。"
+    },
+    {
+      "id": "TV-MQTT-034",
+      "title": "severity 必须等于注册表值；注册表 11 项含 uart_error_rate_recovered（J12/OD-8）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6/§6.1",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "event",
+        "CR-05-07"
+      ],
+      "input": {
+        "cases": [
+          {
+            "name": "severity 与注册表不一致",
+            "topic": "iot/v1/devices/stm32_001/event",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m34a",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 1,
+              "type": "event",
+              "data": {
+                "event_type": "wifi_disconnected",
+                "severity": "info",
+                "message": "x"
+              }
+            },
+            "expected": {
+              "valid": false,
+              "error_must_include": [
+                "severity"
+              ]
+            }
+          },
+          {
+            "name": "uart_error_rate_recovered + info 接受",
+            "topic": "iot/v1/devices/stm32_001/event",
+            "message": {
+              "schema_version": "1.0",
+              "message_id": "m34b",
+              "device_id": "stm32_001",
+              "timestamp_utc_ms": 1795750000000,
+              "gateway_uptime_ms": 1,
+              "type": "event",
+              "data": {
+                "event_type": "uart_error_rate_recovered",
+                "severity": "info",
+                "message": "frame error rate back to normal"
+              }
+            },
+            "expected": {
+              "valid": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "cases_pass": true
+      },
+      "notes": "J12：新增 uart_error_rate_recovered（info）——错帧率评估的恢复事件；注册表 10 → 11 项。OD-8：severity 由'默认'改为'必须等于'。"
+    },
+    {
+      "id": "TV-MQTT-035",
+      "title": "限频边界：59999 ms 抑制 / 60000 ms 允许；限频适用集",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6.2（不足 60000 抑制，≥60000 可再发布）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit",
+        "CR-05-15"
+      ],
+      "input": {
+        "sequence": [
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 0
+          },
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 59999
+          },
+          {
+            "event_type": "stm32_heartbeat_lost",
+            "now_ms": 60000
+          },
+          {
+            "event_type": "gateway_started",
+            "now_ms": 60001
+          },
+          {
+            "event_type": "gateway_started",
+            "now_ms": 60002
+          }
+        ]
+      },
+      "expected": {
+        "allowed": [
+          true,
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "notes": "OD 边界冻结：恰 60000 ms 差即可再发布。限频适用集（§6.2）仅 stm32_heartbeat_lost/uart_error_rate_high/publish_failed——gateway_started 等不受限频（v1.1 对所有类型限频属判据过宽）。"
+    },
+    {
+      "id": "TV-MQTT-036",
+      "title": "连接策略常量：CleanSession=true；status 刷新 60 s（J10/J11）",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1（CleanSession 冻结；在线期间每 60 s retained status）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "connection",
+        "CR-05-15"
+      ],
+      "input": {
+        "policy": "reference",
+        "constants": {
+          "CLEAN_SESSION": true,
+          "STATUS_REFRESH_MS": 60000,
+          "STATUS_REFRESH_MIN_MS": 10000,
+          "STATUS_REFRESH_MAX_MS": 3600000
+        }
+      },
+      "expected": {
+        "constants": [
+          "CLEAN_SESSION",
+          "STATUS_REFRESH_MS",
+          "STATUS_REFRESH_MIN_MS",
+          "STATUS_REFRESH_MAX_MS"
+        ]
+      },
+      "notes": "J10：两端 CleanSession=true——不排队离线命令、杜绝跨会话乱序重投（status '最后到达者为准' 的安全前提）；J11：ESP 在线期间每 60 s 发布 retained status（携带当前 RSSI），可配置 10–3600 s。"
+    },
+    {
+      "id": "TV-MQTT-037",
+      "title": "心跳超时看门狗：恰 30000 不触发 / 30001 触发 lost / 心跳复位 recovered",
+      "basis": "MQTT_PROTOCOL.md v1.2 §9（严格大于 heartbeat_timeout_ms；恢复发布 recovered）",
+      "mode": "SIMULATED",
+      "tags": [
+        "mqtt",
+        "watchdog",
+        "CR-05-17"
+      ],
+      "input": {
+        "timeout_ms": 30000,
+        "sequence": [
+          {
+            "action": "heartbeat",
+            "now_ms": 0
+          },
+          {
+            "action": "poll",
+            "now_ms": 30000
+          },
+          {
+            "action": "poll",
+            "now_ms": 30001
+          },
+          {
+            "action": "heartbeat",
+            "now_ms": 31000
+          },
+          {
+            "action": "poll",
+            "now_ms": 32000
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          "stm32_heartbeat_lost",
+          "stm32_heartbeat_recovered"
+        ]
+      },
+      "notes": "CR-05-17 新增判据模型：触发条件为距最近一次合法 HEARTBEAT 严格大于 30000 ms（边界：恰 30000 不触发）；再次收到合法 HEARTBEAT → recovered。心跳超时不改 status online/offline（§9）。"
     }
-  ]
+  ],
+  "updated": "2026-11-28"
 }

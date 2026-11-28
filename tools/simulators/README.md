@@ -1,6 +1,6 @@
 # Simulators — Agent 05
 
-**所有权：** Agent 05 | **依据：** UART_PROTOCOL.md v1.1 / MQTT_PROTOCOL.md v1.1 / DATA_SCHEMA.md v1.1
+**所有权：** Agent 05 | **依据：** UART_PROTOCOL.md v1.2 / MQTT_PROTOCOL.md v1.2 / DATA_SCHEMA.md v1.2
 
 ## 目录结构
 
@@ -24,10 +24,10 @@ tools/simulators/
 
 | 模式 | 用途 | 示例 |
 |---|---|---|
-| `decode` | 字节流 → 事件与五计数器报告（串口/文件/stdin/内联 hex） | `python uart_simulator.py decode --hex "AA 55 ..."` |
-| `send` | 周期发送合法遥测+心跳帧（驱动 ESP/Qt 开发） | `python uart_simulator.py send --port COM3 --loop` |
-| `attack` | 重放任意 TV-FRAME 向量字节流（分片/粘连/坏 CRC/超时…） | `python uart_simulator.py attack --vector TV-FRAME-013 --port COM3 --realtime` |
-| `respond` | 模拟 STM32 命令响应（set_sampling_interval/get_*，含 1001–1003 拒绝） | `python uart_simulator.py respond --port COM3`；离线联调加 `--wrap-json` |
+| `decode` | 字节流 → 事件与五计数器报告（串口/文件/stdin/内联 hex） | `python -I -B uart_simulator.py decode --hex "AA 55 ..."` |
+| `send` | 周期发送合法遥测+心跳帧（驱动 ESP/Qt 开发） | `python -I -B uart_simulator.py send --port COM3 --loop` |
+| `attack` | 重放任意 TV-FRAME 向量字节流（分片/粘连/坏 CRC/超时…） | `python -I -B uart_simulator.py attack --vector TV-FRAME-013 --port COM3 --realtime` |
+| `respond` | 模拟 STM32 命令响应（set_sampling_interval/get_*，含 1001–1003 拒绝） | `python -I -B uart_simulator.py respond --port COM3`；离线联调加 `--wrap-json` |
 
 串口为 115200 8N1（pyserial 3.5）；不给 `--port` 时走文件/stdout（无硬件可测）。
 
@@ -41,11 +41,11 @@ tools/simulators/
 
 ```bash
 # 离线校验（立即可用）
-python mqtt_simulator.py validate --topic "iot/v1/devices/stm32_001/telemetry" --message msg.json
+python -I -B mqtt_simulator.py validate --topic "iot/v1/devices/stm32_001/telemetry" --message msg.json
 
 # Broker 就绪后（Agent 06 O2 完成）
-python mqtt_simulator.py gateway --host <PC_LAN_IP> --uart-out uart.bin --loopback-response
-python mqtt_simulator.py attack --host <PC_LAN_IP>
+python -I -B mqtt_simulator.py gateway --host <PC_LAN_IP> --uart-out uart.bin --loopback-response
+python -I -B mqtt_simulator.py attack --host <PC_LAN_IP>
 ```
 
 - 传输层 `--transport auto|paho|mqttx-cli`：优先 paho-mqtt（`pip install paho-mqtt`）；
@@ -57,5 +57,8 @@ python mqtt_simulator.py attack --host <PC_LAN_IP>
 
 ## 状态（2026-11-27，SIMULATED）
 
-- protocol/ + uart 四模式：可用，已实测（见 `tests/reports/SIMULATED/RPT-T05-001*.md`）。
+- 判据已对齐 v1.2 基线（REVIEW_T05-001 CR-05 整改，判据缺陷 OD-1～12 修复；
+  探针 P1–P10 复验全绿）——见 `tests/reports/SIMULATED/RPT-T05-002*.md`。
+- protocol/ + uart 四模式：可用，已实测。
 - mqtt validate：可用；gateway/attack：**BLOCKED**（前置 O2 EMQX 部署未完成）。
+- 运行建议 `python -I -B`：不写 `__pycache__` 进仓库（OD-12）。

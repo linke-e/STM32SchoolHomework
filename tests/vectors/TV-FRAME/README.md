@@ -1,8 +1,8 @@
 # TV-FRAME — UART 帧层向量组
 
-**向量集版本：** 1.0.0 | **依据：** UART_PROTOCOL.md v1.1 §2/§6 | **模式：** SIMULATED
+**向量集版本：** 1.2.0 | **依据：** UART_PROTOCOL.md v1.2 §2/§6 | **模式：** SIMULATED
 
-## 覆盖矩阵（TEST_PLAN v1.1 TV-FRAME 行逐项对照）
+## 覆盖矩阵（TEST_PLAN v1.2 TV-FRAME 行逐项对照）
 
 | TEST_PLAN 要求 | 向量 |
 |---|---|

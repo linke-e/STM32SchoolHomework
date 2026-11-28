@@ -1,0 +1,3733 @@
+{
+  "report_id": "RPT-T05-RUN-20261128T082751Z",
+  "generated_at_utc": "2026-11-28T08:27:51+00:00",
+  "runner": "tests/runners/run_vectors.py",
+  "vector_set_version": "1.2.0",
+  "doc_basis_versions": {
+    "TV-CRC": {
+      "UART_PROTOCOL.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    },
+    "TV-FRAME": {
+      "UART_PROTOCOL.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    },
+    "TV-PAYLOAD": {
+      "UART_PROTOCOL.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    },
+    "TV-MQTT": {
+      "MQTT_PROTOCOL.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    },
+    "TV-CMD": {
+      "MQTT_PROTOCOL.md": "1.2.0",
+      "UART_PROTOCOL.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "INTERFACE_CONTRACTS.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    },
+    "TV-DB": {
+      "DATABASE_SCHEMA.md": "1.2.0",
+      "DATA_SCHEMA.md": "1.2.0",
+      "MQTT_PROTOCOL.md": "1.2.0",
+      "TEST_PLAN.md": "1.2.0"
+    }
+  },
+  "impl": "fixture",
+  "label": "SIMULATED",
+  "environment": {
+    "python": "3.11.15",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "sqlite3": "3.53.1",
+    "pyserial": "3.5",
+    "paho_mqtt": null,
+    "repo_root": "E:\\Cache\\RemoteStore\\基于STM32的物联网数据采集上位机系统"
+  },
+  "summary": {
+    "total": 159,
+    "pass": 152,
+    "fail": 0,
+    "not_run": 7,
+    "blocked": 0,
+    "not_applicable": 0
+  },
+  "interpretations": [
+    {
+      "vector": "TV-FRAME-006",
+      "note": "已裁决（ADR-0003 J1，UART v1.2 §6.1/§6.2）：version 错帧计 dropped_frames；校验顺序冻结为 长度→CRC→version→type→payload，一帧只归因首个失败项"
+    },
+    {
+      "vector": "TV-PAYLOAD-012",
+      "note": "已裁决（ADR-0003 J2，DATA_SCHEMA v1.2 §2/DB §4.2）：传输层不拒绝只告警；驱动侧强制标 error/2002；Qt 入库侧逐 metric 拒收并生成 sensor_error 事件（60 s 限频）——断言见 TV-DB-018"
+    },
+    {
+      "vector": "TV-PAYLOAD-017",
+      "note": "已裁决（ADR-0003 J7，UART v1.2 §4.3）：stats 全有或全无——一旦出现五个冻结键必须齐全"
+    },
+    {
+      "vector": "TV-CMD-010",
+      "note": "已裁决（ADR-0003 J4，MQTT v1.2 §7.4）：device 不匹配最先判定（1004），不再判命令内容；1004 响应发布在网关自身 response Topic（device_id=网关自身，command_id 回显），不得发布到他人 Topic——见 TV-CMD-022"
+    },
+    {
+      "vector": "TV-CMD-013",
+      "note": "已裁决（ADR-0003 J5，MQTT v1.2 §8）：严格口径并推广到全部命令——parameters 键集必须与定义完全一致，多、少均为 1002"
+    },
+    {
+      "vector": "TV-CMD-018",
+      "note": "已裁决（ADR-0003 J6，IC 命令生命周期/UART v1.2 §4.5）：Qt 侧仅记录、不驱动状态迁移；UART 层修正为 STM32 对缺失/非法 command_id 的 COMMAND 丢弃并计数、不响应——断言见 TV-PAYLOAD-039/TV-CMD-022"
+    }
+  ],
+  "pending_interpretations": [],
+  "results": [
+    {
+      "id": "TV-CRC-001",
+      "title": "标准验签值 \"123456789\" → 0x4B37（三方实现必测）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2；TEST_PLAN.md v1.2 TV-CRC 行",
+      "tags": [
+        "crc",
+        "check-value",
+        "gate-O1"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "crc_bitwise": "0x4b37",
+        "crc_table": "0x4b37"
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-CRC-002",
+      "title": "空输入保持初值 0xFFFF",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（init=0xFFFF，无输入字节时状态不变）",
+      "tags": [
+        "crc",
+        "boundary"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "crc": "0xffff"
+      },
+      "duration_ms": 0.17
+    },
+    {
+      "id": "TV-CRC-003",
+      "title": "单字节 0x00 → 0x40BF",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2",
+      "tags": [
+        "crc"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "crc": "0x40bf"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CRC-004",
+      "title": "单字节 0x01 → 0x807E",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2",
+      "tags": [
+        "crc"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "crc": "0x807e"
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CRC-005",
+      "title": "计算范围：version 起至 payload 末字节，不含 SOF 与 CRC 字段",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（计算范围）",
+      "tags": [
+        "crc",
+        "frame-scope"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "crc": "0x208b",
+        "crc_if_sof_included": "0x45af",
+        "crc_if_crcfield_included": "0x0"
+      },
+      "duration_ms": 0.07
+    },
+    {
+      "id": "TV-CRC-006",
+      "title": "CRC 字节序：低字节（LSB）在前",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2（发送顺序）",
+      "tags": [
+        "crc",
+        "byte-order"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "wire_order": "LSB,MSB"
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CRC-007",
+      "title": "双实现等价性（逐位法 ≡ 查表法，512 字节确定性序列）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.2；TEST_PLAN.md v1.2（实现互审）",
+      "tags": [
+        "crc",
+        "cross-implementation"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "lcg_len": 512,
+        "crc": "0x4c49"
+      },
+      "duration_ms": 0.71
+    },
+    {
+      "id": "TV-CRC-008",
+      "title": "最大帧端到端：512 字节 payload 帧编码→解码 CRC 通过",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（payload ≤512、最大帧 523）",
+      "tags": [
+        "crc",
+        "boundary",
+        "frame"
+      ],
+      "domain": "TV-CRC",
+      "status": "PASS",
+      "detail": {
+        "frame_len": 523,
+        "decoded": 1
+      },
+      "duration_ms": 1.25
+    },
+    {
+      "id": "TV-FRAME-001",
+      "title": "合法 TELEMETRY 单帧一次喂入",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2/§3/§4.1",
+      "tags": [
+        "frame",
+        "happy-path"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.41
+    },
+    {
+      "id": "TV-FRAME-002",
+      "title": "半帧分片（单帧拆 3 片喂入）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §6（不能假设一次 UART read 就是一整帧）",
+      "tags": [
+        "frame",
+        "fragmentation"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.43
+    },
+    {
+      "id": "TV-FRAME-003",
+      "title": "粘连帧（两帧连发一次喂入）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §6（支持粘连帧）",
+      "tags": [
+        "frame",
+        "coalesced"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          },
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.46
+    },
+    {
+      "id": "TV-FRAME-004",
+      "title": "噪声前缀（无 SOF 垃圾字节后接合法帧）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §6/§6.2（未形成 SOF 的噪声字节不计数，J7 裁决）",
+      "tags": [
+        "frame",
+        "noise"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.28
+    },
+    {
+      "id": "TV-FRAME-005",
+      "title": "坏 SOF（AA 54 假起始后接合法帧）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（SOF 固定 AA 55）",
+      "tags": [
+        "frame",
+        "bad-sof"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.26
+    },
+    {
+      "id": "TV-FRAME-006",
+      "title": "坏 version（0x02，CRC 对实际字节有效）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2/§6.1（version≠0x01 丢弃并计 dropped_frames；校验顺序 长度→CRC→version→type→payload）",
+      "tags": [
+        "frame",
+        "bad-version"
+      ],
+      "domain": "TV-FRAME",
+      "interpretation": "已裁决（ADR-0003 J1，UART v1.2 §6.1/§6.2）：version 错帧计 dropped_frames；校验顺序冻结为 长度→CRC→version→type→payload，一帧只归因首个失败项",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "version_error"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.26
+    },
+    {
+      "id": "TV-FRAME-007",
+      "title": "坏 CRC（CRC 字段单比特翻转）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3（CRC 失败 → 从错帧 SOF 之后回扫）/§6.1",
+      "tags": [
+        "frame",
+        "bad-crc"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "crc_error"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.36
+    },
+    {
+      "id": "TV-FRAME-008",
+      "title": "长度 0 边界（帧层视角：N=0 合法）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（0 ≤ N ≤ 512）",
+      "tags": [
+        "frame",
+        "boundary",
+        "length"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 5
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-FRAME-009",
+      "title": "长度 0（全栈视角：空 payload 非 JSON，处理失败）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（必填键缺失按整帧处理失败）",
+      "tags": [
+        "frame",
+        "boundary",
+        "payload-stage"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "payload_bad"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.08
+    },
+    {
+      "id": "TV-FRAME-010",
+      "title": "长度 512 最大边界（合法满载帧）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（N ≤ 512，最大帧 523 B）",
+      "tags": [
+        "frame",
+        "boundary",
+        "length"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 0
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.92
+    },
+    {
+      "id": "TV-FRAME-011",
+      "title": "长度超限（payload_length=513 → 拒绝并按 §2.3 回扫）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（>512 拒绝、不缓冲 payload）/§2.3 第 1 类（完整性未建立 → SOF 后回扫）",
+      "tags": [
+        "frame",
+        "length",
+        "attack"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "length_error"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 1,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.38
+    },
+    {
+      "id": "TV-FRAME-012",
+      "title": "未知 message_type 0x7F（CRC 有效）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §3（未知类型整帧丢弃、计数 unknown_type）/§2.3 第 2 类（跳整帧）",
+      "tags": [
+        "frame",
+        "unknown-type"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "unknown_type"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 1,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.09
+    },
+    {
+      "id": "TV-FRAME-013",
+      "title": "字节间超时（>100 ms）后重同步接新帧（超时不回扫）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 3 类/§6（超时丢弃半帧、复位状态机、计 dropped_frames、不回扫）",
+      "tags": [
+        "frame",
+        "timeout",
+        "resync"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "timeout_drop",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.15
+    },
+    {
+      "id": "TV-FRAME-014",
+      "title": "超时边界：间隔恰 100 ms 不触发（严格大于）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §6（\"超过 100 ms\"）",
+      "tags": [
+        "frame",
+        "timeout",
+        "boundary"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.27
+    },
+    {
+      "id": "TV-FRAME-015",
+      "title": "超时边界：100.01 ms 触发，半帧残余按超时清空（不回扫）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 3 类/§6",
+      "tags": [
+        "frame",
+        "timeout",
+        "boundary"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "timeout_drop"
+        ],
+        "frames": [],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.12
+    },
+    {
+      "id": "TV-FRAME-016",
+      "title": "接收环缓冲溢出（容量 64 B，推入 120 B）后恢复",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（≥1024 B 有界环形缓冲）/§6.2（buffer_overflow 按溢出事件计数，J7 裁决）",
+      "tags": [
+        "frame",
+        "buffer-overflow",
+        "recovery"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.18
+    },
+    {
+      "id": "TV-FRAME-017",
+      "title": "五计数器组合流（每类错帧一次 + 合法帧）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3/§6.1（校验顺序与一帧一归因）/§6.2（计数器归因）",
+      "tags": [
+        "frame",
+        "counters",
+        "integration"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "crc_error",
+          "version_error",
+          "length_error",
+          "unknown_type",
+          "payload_bad",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 1,
+          "unknown_type": 1,
+          "dropped_frames": 2,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 1.12
+    },
+    {
+      "id": "TV-FRAME-018",
+      "title": "帧头 sequence 回绕观察（0xFFFF → 0x0000）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.1（传输层计数器仅观察，uint16 回绕）",
+      "tags": [
+        "frame",
+        "sequence"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 65535
+          },
+          {
+            "message_type": 3,
+            "sequence": 0
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.2
+    },
+    {
+      "id": "TV-FRAME-019",
+      "title": "flags=0xFF 必须忽略取值",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2（flags 接收方忽略其取值）",
+      "tags": [
+        "frame",
+        "flags"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 6
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.1
+    },
+    {
+      "id": "TV-FRAME-020",
+      "title": "逐字节极限分片（每字节一次 feed）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §6（增量状态机）",
+      "tags": [
+        "frame",
+        "fragmentation",
+        "stress"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 1,
+            "sequence": 1001
+          }
+        ],
+        "counters": {
+          "crc_errors": 0,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.39
+    },
+    {
+      "id": "TV-FRAME-021",
+      "title": "重同步回扫：假 SOF ×1 紧邻真实帧（后继帧被恢复）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类（CRC 失败 → 从错帧 SOF 之后回扫）；REVIEW_T05-001 §6/附录 A.5 场景 1",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "CR-05-12"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 7
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.13
+    },
+    {
+      "id": "TV-FRAME-022",
+      "title": "重同步回扫：假 SOF ×2 紧邻真实帧（两次有界尝试后恢复）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类；REVIEW_T05-001 §6/附录 A.5 场景 2",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "CR-05-12"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "crc_error",
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 7
+          }
+        ],
+        "counters": {
+          "crc_errors": 2,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.13
+    },
+    {
+      "id": "TV-FRAME-023",
+      "title": "重同步回扫：RX overrun 模拟（TELEMETRY 中段丢 6 字节后紧接 HEARTBEAT）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3 第 1 类/§11（ESP8266 关中断期间 RX 溢出为回扫目标场景）；REVIEW_T05-001 §6/附录 A.5 场景 3",
+      "tags": [
+        "frame",
+        "resync",
+        "rescan",
+        "overrun",
+        "CR-05-12"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "crc_error",
+          "frame"
+        ],
+        "frames": [
+          {
+            "message_type": 3,
+            "sequence": 8
+          }
+        ],
+        "counters": {
+          "crc_errors": 1,
+          "length_errors": 0,
+          "unknown_type": 0,
+          "dropped_frames": 0,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.43
+    },
+    {
+      "id": "TV-FRAME-024",
+      "title": "重同步已知局限：AA 55 周期洪泛吞掉紧邻真实帧，由字节间超时恢复",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §2.3（已知局限，裁决记录 ADR-0003）；REVIEW_T05-001 §6/附录 A.5 场景 4",
+      "tags": [
+        "frame",
+        "resync",
+        "known-limitation",
+        "CR-05-12"
+      ],
+      "domain": "TV-FRAME",
+      "status": "PASS",
+      "detail": {
+        "first_events": {
+          "frame": 0,
+          "length_errors": 37,
+          "reference_length_errors": 37
+        },
+        "second_events": [
+          "timeout_drop",
+          "frame"
+        ],
+        "counters_total": {
+          "crc_errors": 0,
+          "length_errors": 37,
+          "unknown_type": 0,
+          "dropped_frames": 1,
+          "buffer_overflow": 0
+        }
+      },
+      "duration_ms": 0.61
+    },
+    {
+      "id": "TV-PAYLOAD-001",
+      "title": "TELEMETRY 合法全量（双传感器）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1；DATA_SCHEMA.md v1.2 §2",
+      "tags": [
+        "payload",
+        "telemetry",
+        "happy-path"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-PAYLOAD-002",
+      "title": "TELEMETRY 空 sensors 数组合法",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（数组可为空但必须存在）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "boundary"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-003",
+      "title": "TELEMETRY 缺 device_id",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（必填字段）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "缺少必填字段 device_id"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-004",
+      "title": "TELEMETRY 缺 sequence（业务计数器）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1/§2.1",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "sequence 必须为 JSON 整数字面量（int 字段不接受 NoneType）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-005",
+      "title": "TELEMETRY sequence 类型错误（字符串）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（类型不符按整帧处理失败）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "sequence 必须为 JSON 整数字面量（int 字段不接受 str）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-006",
+      "title": "TELEMETRY 缺 sensors 键",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "sensors 必填且必须为数组（可为空数组）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-007",
+      "title": "TELEMETRY sensor 缺 values",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（元素必填 sensor_id/sensor_type/status/values）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "values 必填（允许空对象 {}）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-008",
+      "title": "TELEMETRY status=error 未携带 error_code",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（status != ok 必须提供 error_code）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status≠ok 时必须携带 error_code（JSON 整数字面量）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-009",
+      "title": "TELEMETRY status=error + error_code=2001 + values={} 合法",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（失败传感器 values 允许空对象）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "error-sensor"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-010",
+      "title": "TELEMETRY 顶层未知键忽略",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（遇未知键忽略）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "forward-compat"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-011",
+      "title": "TELEMETRY NaN 字面量拒绝",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（禁止 NaN/Infinity）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "payload 不是合法 JSON: non-finite numeric literal: NaN"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-012",
+      "title": "TELEMETRY 指标越界（透传层告警不拒绝）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §2（范围判定规则）+ §3",
+      "tags": [
+        "payload",
+        "telemetry",
+        "range"
+      ],
+      "domain": "TV-PAYLOAD",
+      "interpretation": "已裁决（ADR-0003 J2，DATA_SCHEMA v1.2 §2/DB §4.2）：传输层不拒绝只告警；驱动侧强制标 error/2002；Qt 入库侧逐 metric 拒收并生成 sensor_error 事件（60 s 限频）——断言见 TV-DB-018",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": [
+          "指标 'temperature_c'=200.0 超出有效范围 [-40.0, 80.0]（status=ok 时驱动侧应标 error/2002；Qt 逐 metric 拒收）"
+        ]
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-013",
+      "title": "TELEMETRY device_id 格式违规",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §1（ID 正则）",
+      "tags": [
+        "payload",
+        "id-format",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "device_id='STM32-001!' 不符合 ID 格式（精确整串匹配）^[a-z0-9_][a-z0-9_-]{0,31}$"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-014",
+      "title": "DEVICE_INFO 合法全量",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.2",
+      "tags": [
+        "payload",
+        "device-info",
+        "happy-path"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-PAYLOAD-015",
+      "title": "DEVICE_INFO 缺 capabilities",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.2（所有字段必填）",
+      "tags": [
+        "payload",
+        "device-info",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "capabilities 必填且必须为 object",
+          "device_info.sensors 至少 1 个元素（UART §4.2）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-016",
+      "title": "HEARTBEAT 合法 + 完整 stats 五计数器",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3",
+      "tags": [
+        "payload",
+        "heartbeat",
+        "counters"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-017",
+      "title": "HEARTBEAT stats 缺一个计数器键",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.3（五个字段均必填）",
+      "tags": [
+        "payload",
+        "heartbeat",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "interpretation": "已裁决（ADR-0003 J7，UART v1.2 §4.3）：stats 全有或全无——一旦出现五个冻结键必须齐全",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "stats 全有或全无：缺少 ['buffer_overflow']（五计数器冻结枚举）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-018",
+      "title": "COMMAND 合法（含 parameters 对象）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.4",
+      "tags": [
+        "payload",
+        "command",
+        "happy-path"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-PAYLOAD-019",
+      "title": "COMMAND 缺 parameters",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.4",
+      "tags": [
+        "payload",
+        "command",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "parameters 必填（无参命令为 {}）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-PAYLOAD-020",
+      "title": "RESPONSE success（error_code=0，带 applied）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5",
+      "tags": [
+        "payload",
+        "response",
+        "happy-path"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-021",
+      "title": "RESPONSE result=accepted（废弃枚举）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（U5：accepted 已废弃）",
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "result='accepted' 不在冻结枚举 success|rejected|error（accepted 已废弃，UART 层不允许 timeout）",
+          "message 必须为 string"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-022",
+      "title": "RESPONSE success 但 error_code≠0",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（不变式违反）",
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "error_code=0 当且仅当 result=success",
+          "result='success' 与错误码类别不对应：success ↔ [0]，得到 1001（DATA_SCHEMA §5）",
+          "message 必须为 string"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-023",
+      "title": "RESPONSE rejected + 0 + error_code=0",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5",
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "result=rejected 时 error_code 不得为 0",
+          "result='rejected' 与错误码类别不对应：rejected ↔ [1001, 1002, 1003, 1004]，得到 0（DATA_SCHEMA §5）",
+          "message 必须为 string"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-024",
+      "title": "RESPONSE UART 层出现 result=timeout",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5 + MQTT_PROTOCOL.md v1.2 §7.2",
+      "tags": [
+        "payload",
+        "response",
+        "layer-violation"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "result='timeout' 不在冻结枚举 success|rejected|error",
+          "message 必须为 string"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-025",
+      "title": "SENSOR_STATUS 合法（ok/error 混合）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.6",
+      "tags": [
+        "payload",
+        "sensor-status",
+        "happy-path"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-026",
+      "title": "SENSOR_STATUS unavailable + 2003",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.6；DATA_SCHEMA.md v1.2 §3",
+      "tags": [
+        "payload",
+        "sensor-status"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-027",
+      "title": "SENSOR_STATUS status 大小写违规（\"Ok\"）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（键名与枚举区分大小写）",
+      "tags": [
+        "payload",
+        "sensor-status",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status='Ok' 不在冻结枚举 ok|error|unavailable（区分大小写）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-028",
+      "title": "SENSOR_STATUS ok 但 error_code=5",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §5（error_code=0 ⟺ status=ok）",
+      "tags": [
+        "payload",
+        "sensor-status",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status=ok 时 error_code 必须为 0 或省略，得到 5（=0 当且仅当 ok）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-029",
+      "title": "未知 sensor_type 透传（UI 按未知类型展示）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §1（sensor_type 注册表精确匹配）",
+      "tags": [
+        "payload",
+        "sensor-status",
+        "forward-compat"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": [
+          "未知 sensor_type 'SCD30'（接收方透传，UI 按'未知类型'展示）",
+          "未注册指标键 'co2_ppm'（DATA_SCHEMA §2 注册表外，接收方忽略、不入库）"
+        ]
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-030",
+      "title": "payload 含 NUL 字节拒绝（字节层）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（不含 NUL）",
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "payload 含 NUL 字节（禁止）",
+          "payload 不是合法 JSON: Expecting value: line 1 column 14 (char 13)"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-PAYLOAD-031",
+      "title": "payload 含 UTF-8 BOM 拒绝",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（无 BOM）",
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "payload 含 UTF-8 BOM（禁止）",
+          "payload 不是合法 JSON: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-032",
+      "title": "payload 非 UTF-8 字节拒绝",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §5（UTF-8）",
+      "tags": [
+        "payload",
+        "bytes-level",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "payload 不是合法 UTF-8: 'utf-8' codec can't decode byte 0xff in position 1: invalid start byte"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-033",
+      "title": "RESPONSE.message 缺失（v1.2 起必填，J3 裁决）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（message R，1..128 可打印 ASCII；ADR-0003 J3）",
+      "tags": [
+        "payload",
+        "response",
+        "negative"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "message 必须为 string"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-034",
+      "title": "telemetry status=error 且 error_code=0（两路径一致拒绝，OD-2 修复）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §3/§5（error_code=0 当且仅当 status=ok）；REVIEW_T05-001 CR-05-02",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative",
+        "CR-05-02"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status=error 时 error_code 不得为 0（=0 当且仅当 status=ok）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-PAYLOAD-035",
+      "title": "telemetry status=unavailable 且 error_code≠2003（unavailable ⇔ 2003）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §3（unavailable 必须为 2003）；UART_PROTOCOL.md v1.2 §4.1",
+      "tags": [
+        "payload",
+        "telemetry",
+        "negative",
+        "CR-05-02"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status=unavailable 时 error_code 必须为 2003，得到 9999（unavailable ⇔ 2003）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-PAYLOAD-036",
+      "title": "ID 尾随换行（精确整串匹配，OD-1 修复）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §1（实现须使用整串匹配语义，不得使用允许尾随换行的行尾锚点）",
+      "tags": [
+        "payload",
+        "id-format",
+        "negative",
+        "CR-05-01"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "device_id 尾随换行",
+            "valid": false
+          },
+          {
+            "case": "command_id 尾随换行",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-PAYLOAD-037",
+      "title": "整数位宽与整数字面量（uint32 上限 / 1.0 浮点）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §4（整数型字段必须为 JSON 整数字面量；uint32 范围）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "uint32",
+        "CR-05-13"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "sequence=2^32 超出 uint32",
+            "valid": false
+          },
+          {
+            "case": "uptime_ms=1.0 浮点字面量",
+            "valid": false
+          },
+          {
+            "case": "sequence=4294967295 上边界接受",
+            "valid": true
+          }
+        ]
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-PAYLOAD-038",
+      "title": "sensors 数组 9 个元素（上限 8）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.1（sensors 元素数 0..8）；MQTT_PROTOCOL.md v1.2 §4（data 无 512 B 上限）",
+      "tags": [
+        "payload",
+        "telemetry",
+        "array-limit",
+        "CR-05-13"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "sensors 元素数 9 超出上限 8"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-PAYLOAD-039",
+      "title": "COMMAND 缺 command_id / 缺 command（STM32 丢弃计数不响应）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §4.5（command_id 缺失或不符合 ID 格式、或 command 缺失/非字符串 → 丢弃并计 dropped_frames，不发送 RESPONSE；J6 裁决）",
+      "tags": [
+        "payload",
+        "command",
+        "negative",
+        "CR-05-13"
+      ],
+      "domain": "TV-PAYLOAD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "缺 command_id",
+            "valid": false
+          },
+          {
+            "case": "缺 command",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-MQTT-001",
+      "title": "telemetry envelope 合法（timestamp=null 未同步）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3/§4",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "happy-path"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-MQTT-002",
+      "title": "type 与 Topic 不一致（telemetry 发到 status Topic）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（type↔Topic 一致性规则）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "type('telemetry') 与 Topic('status') 不一致，必须丢弃并记录"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-003",
+      "title": "device_id 与 Topic 不一致",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "device_id('stm32_999') 与 Topic 内('stm32_001')不一致，必须丢弃并记录"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-004",
+      "title": "缺失 schema_version → 拒绝并记 schema_mismatch",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1；DATA_SCHEMA.md v1.2 §6（判定顺序第 1 步）",
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "schema_version 判定拒绝: 缺失 schema_version（记 schema_mismatch, error）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-005",
+      "title": "schema_version 主版本不同（2.0）→ 拒绝",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §6（判定顺序第 3 步）",
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "schema_version 判定拒绝: 主版本不同: got='2.0' cur='1.0'（记 schema_mismatch, error）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-006",
+      "title": "schema_version 次版本更高（1.1）→ 接受",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §6（判定顺序第 2 步）",
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "forward-compat"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-007",
+      "title": "message_id 超长（65 字符）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（长度 1–64）",
+      "tags": [
+        "mqtt",
+        "message-id",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "message_id='a0000000b0000000c0000000d0000000e0000000f0000000a0000000b00000001' 不符合格式 ^[A-Za-z0-9_-]{1,64}$（精确整串匹配）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-008",
+      "title": "message_id 空串与非 ASCII",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（ASCII，长度 1–64）",
+      "tags": [
+        "mqtt",
+        "message-id",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "message_id 空串",
+            "valid": false
+          },
+          {
+            "case": "message_id 非 ASCII",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.05
+    },
+    {
+      "id": "TV-MQTT-009",
+      "title": "timestamp_utc_ms 类型错误（字符串）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（int/null）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "timestamp_utc_ms 必须为 int 或 null（未同步必须为 null）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-010",
+      "title": "gateway_uptime_ms 缺失",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（必填）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "gateway_uptime_ms 必填且必须为 uint32（网关四类消息共用 envelope 构造路径，§3.2）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-011",
+      "title": "data 缺失 / data 非对象",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（data 必填 object）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "data 缺失",
+            "valid": false
+          },
+          {
+            "case": "data 为数组（非 object）",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-012",
+      "title": "envelope 未知键忽略",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.1（未知可选字段一律忽略）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "forward-compat"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-013",
+      "title": "status online 合法",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5",
+      "tags": [
+        "mqtt",
+        "status",
+        "happy-path"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-014",
+      "title": "LWT offline envelope 合法（null 字段允许）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§5",
+      "tags": [
+        "mqtt",
+        "lwt",
+        "status"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-015",
+      "title": "status state 大小写违规（\"Online\"）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5（枚举冻结 online|offline）",
+      "tags": [
+        "mqtt",
+        "status",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "status.data.state='Online' 不在冻结枚举 online|offline"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-016",
+      "title": "event 合法 + severity 与注册表一致",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6/§6.1",
+      "tags": [
+        "mqtt",
+        "event",
+        "happy-path"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-017",
+      "title": "Topic/QoS/retain 矩阵（冻结）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§2",
+      "tags": [
+        "mqtt",
+        "qos",
+        "retain"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "qos_retain": {
+          "telemetry": [
+            1,
+            false
+          ],
+          "status": [
+            1,
+            true
+          ],
+          "event": [
+            1,
+            false
+          ],
+          "command": [
+            1,
+            false
+          ],
+          "response": [
+            1,
+            false
+          ]
+        }
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-018",
+      "title": "event 限频：同一类型未恢复 60 s 内第二条被拒",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6（限频规则）",
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "allowed": [
+          true,
+          false,
+          true
+        ]
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-019",
+      "title": "event_type 不在冻结注册表 → 拒绝",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6.1（V1.0 初始集冻结，新增必须经 ADR）",
+      "tags": [
+        "mqtt",
+        "event",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "event_type='custom_debug_event' 不在 §6.1 冻结注册表（新增必须经 ADR）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-020",
+      "title": "recovered 事件不受限频且复位 lost 状态",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6（成对 *_recovered 不受限频约束）",
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "allowed": [
+          true,
+          true,
+          true
+        ]
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-021",
+      "title": "QoS 1 重复投递幂等（message_id 去重）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §10；DATABASE_SCHEMA.md v1.2 §4.2",
+      "tags": [
+        "mqtt",
+        "idempotency"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "first_time": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "duplicates": 2
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-022",
+      "title": "非法 Topic 根（不在 iot/v1/devices/ 下）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §2",
+      "tags": [
+        "mqtt",
+        "topic",
+        "negative"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": false,
+        "errors": [
+          "Topic 非法: 'home/livingroom/temp'（应为 iot/v1/devices/{device_id}/{telemetry|status|event|command|response}，精确整串）"
+        ],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-023",
+      "title": "response result=timeout + 1006（MQTT 层唯一合法来源）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.2/§3.2；DATA_SCHEMA.md v1.2 §5（result↔类别对应）",
+      "tags": [
+        "mqtt",
+        "response",
+        "timeout"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-024",
+      "title": "command envelope 合法（command_id 与 message_id 独立）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.1/§3.2",
+      "tags": [
+        "mqtt",
+        "command",
+        "happy-path"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "valid": true,
+        "errors": [],
+        "warnings": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-025",
+      "title": "get_device_info 响应 data 结构（§7.3 校验义务，OD-3 修复）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.3（接收方必须按结构校验查询响应 data）/§3.2；UART_PROTOCOL.md v1.2 §4.2",
+      "tags": [
+        "mqtt",
+        "response",
+        "query",
+        "CR-05-03"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "device_info 结构合法",
+            "valid": true
+          },
+          {
+            "case": "缺 capabilities",
+            "valid": false
+          },
+          {
+            "case": "sensors 非数组",
+            "valid": false
+          },
+          {
+            "case": "data=garbage（无 context 亦拒绝）",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.15
+    },
+    {
+      "id": "TV-MQTT-026",
+      "title": "Keep Alive 范围与重连退避参数",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1/§10",
+      "tags": [
+        "mqtt",
+        "connection"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "constants": {
+          "KEEPALIVE_DEFAULT_S": 30,
+          "KEEPALIVE_MIN_S": 15,
+          "KEEPALIVE_MAX_S": 120,
+          "RECONNECT_BACKOFF_INITIAL_MS": 1000,
+          "RECONNECT_BACKOFF_MULTIPLIER": 2,
+          "RECONNECT_BACKOFF_CAP_MS": 60000
+        }
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-027",
+      "title": "get_sensor_status 响应 data 结构（§7.3，OD-3 配套）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.3（uptime_ms 更名 mcu_uptime_ms）",
+      "tags": [
+        "mqtt",
+        "response",
+        "query",
+        "CR-05-03"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "sensor_status 结构合法",
+            "valid": true
+          },
+          {
+            "case": "sensor 元素缺 error_code",
+            "valid": false
+          },
+          {
+            "case": "uptime_ms 未更名",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.07
+    },
+    {
+      "id": "TV-MQTT-028",
+      "title": "envelope 按类型必填矩阵（§3.2，J8 裁决）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §3.2（按类型必填矩阵取代七字段全必填）",
+      "tags": [
+        "mqtt",
+        "envelope",
+        "matrix",
+        "CR-05-15"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "response 缺两个时间字段",
+            "valid": false
+          },
+          {
+            "case": "command 缺 timestamp_utc_ms",
+            "valid": false
+          },
+          {
+            "case": "command timestamp_utc_ms=null",
+            "valid": false
+          },
+          {
+            "case": "command 携带 gateway_uptime_ms/data → 忽略",
+            "valid": true
+          }
+        ]
+      },
+      "duration_ms": 0.06
+    },
+    {
+      "id": "TV-MQTT-029",
+      "title": "schema_version 格式（^[0-9]+\\.[0-9]+$）与三步判定",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §6（缺失/格式非法 → 拒绝 + schema_mismatch；主版本字符串比较）",
+      "tags": [
+        "mqtt",
+        "schema-version",
+        "CR-05-04"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "value": "1",
+            "ok": false
+          },
+          {
+            "value": "1.x",
+            "ok": false
+          },
+          {
+            "value": "01.0",
+            "ok": false
+          },
+          {
+            "value": " 1.0",
+            "ok": false
+          },
+          {
+            "value": "1.0",
+            "ok": true
+          },
+          {
+            "value": "1.9",
+            "ok": true
+          }
+        ]
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-MQTT-030",
+      "title": "message_id 字符集（^[A-Za-z0-9_-]{1,64}$，OD-5 修复）",
+      "mode": "SIMULATED",
+      "basis": "DATA_SCHEMA.md v1.2 §1 / MQTT_PROTOCOL.md v1.2 §3.1",
+      "tags": [
+        "mqtt",
+        "message-id",
+        "CR-05-05"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "含空格",
+            "valid": false
+          },
+          {
+            "case": "含 /",
+            "valid": false
+          },
+          {
+            "case": "含 #",
+            "valid": false
+          },
+          {
+            "case": "尾随换行",
+            "valid": false
+          }
+        ]
+      },
+      "duration_ms": 0.06
+    },
+    {
+      "id": "TV-MQTT-031",
+      "title": "Topic 尾随换行非法（精确整串匹配）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §2；DATA_SCHEMA.md v1.2 §1（整串匹配）",
+      "tags": [
+        "mqtt",
+        "topic",
+        "CR-05-01"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "topic_illegal": true
+      },
+      "duration_ms": 0.0
+    },
+    {
+      "id": "TV-MQTT-032",
+      "title": "幂等范围：status 不去重，telemetry/event/response 去重（J9）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §10/§5（status 以最后到达者为准）",
+      "tags": [
+        "mqtt",
+        "idempotency",
+        "CR-05-15"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "first_time": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "duplicates": 1
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-033",
+      "title": "status data 键必填与 RSSI 范围（OD-7 修复）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §5（firmware_version/wifi_rssi_dbm 键必填；RSSI −128..0）",
+      "tags": [
+        "mqtt",
+        "status",
+        "CR-05-07"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "firmware_version 键缺失",
+            "valid": false
+          },
+          {
+            "case": "wifi_rssi_dbm=500 越界",
+            "valid": false
+          },
+          {
+            "case": "wifi_rssi_dbm=null（未知）接受",
+            "valid": true
+          }
+        ]
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-MQTT-034",
+      "title": "severity 必须等于注册表值；注册表 11 项含 uart_error_rate_recovered（J12/OD-8）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6/§6.1",
+      "tags": [
+        "mqtt",
+        "event",
+        "CR-05-07"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "severity 与注册表不一致",
+            "valid": false
+          },
+          {
+            "case": "uart_error_rate_recovered + info 接受",
+            "valid": true
+          }
+        ]
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-035",
+      "title": "限频边界：59999 ms 抑制 / 60000 ms 允许；限频适用集",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §6.2（不足 60000 抑制，≥60000 可再发布）",
+      "tags": [
+        "mqtt",
+        "event",
+        "rate-limit",
+        "CR-05-15"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "allowed": [
+          true,
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-MQTT-036",
+      "title": "连接策略常量：CleanSession=true；status 刷新 60 s（J10/J11）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §1（CleanSession 冻结；在线期间每 60 s retained status）",
+      "tags": [
+        "mqtt",
+        "connection",
+        "CR-05-15"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "constants": {
+          "CLEAN_SESSION": true,
+          "STATUS_REFRESH_MS": 60000,
+          "STATUS_REFRESH_MIN_MS": 10000,
+          "STATUS_REFRESH_MAX_MS": 3600000
+        }
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-MQTT-037",
+      "title": "心跳超时看门狗：恰 30000 不触发 / 30001 触发 lost / 心跳复位 recovered",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §9（严格大于 heartbeat_timeout_ms；恢复发布 recovered）",
+      "tags": [
+        "mqtt",
+        "watchdog",
+        "CR-05-17"
+      ],
+      "domain": "TV-MQTT",
+      "status": "PASS",
+      "detail": {
+        "events": [
+          "stm32_heartbeat_lost",
+          "stm32_heartbeat_recovered"
+        ]
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-001",
+      "title": "set_sampling_interval 默认值 5000 → 接受转发",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；UART_PROTOCOL.md v1.2 §7",
+      "tags": [
+        "cmd",
+        "matrix",
+        "happy-path"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "message": "accepted",
+        "forward_to_uart": true,
+        "respond": true,
+        "response_device_id": null
+      },
+      "duration_ms": 0.04
+    },
+    {
+      "id": "TV-CMD-002",
+      "title": "区间下边界 2000 → 接受（含端点）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（2000–3600000 含端点）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "message": "accepted",
+        "forward_to_uart": true,
+        "respond": true,
+        "response_device_id": null
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CMD-003",
+      "title": "区间上边界 3600000 → 接受（含端点）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "message": "accepted",
+        "forward_to_uart": true,
+        "respond": true,
+        "response_device_id": null
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-004",
+      "title": "越界 1999 → rejected/1003，不执行不截断",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；UART_PROTOCOL.md v1.2 §4.5（V1.0 一律拒绝不得截断）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1003,
+        "message": "interval_ms=1999 越界 [2000, 3600000]；V1.0 一律拒绝不截断",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CMD-005",
+      "title": "越界 3600001 → rejected/1003",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
+      "tags": [
+        "cmd",
+        "matrix",
+        "boundary",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1003,
+        "message": "interval_ms=3600001 越界 [2000, 3600000]；V1.0 一律拒绝不截断",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-006",
+      "title": "参数类型错误（\"5000\" 字符串）→ rejected/1002",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（类型错误）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "message": "interval_ms 类型错误（须为 JSON 整数字面量，got str）",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-007",
+      "title": "参数缺失（空 parameters）→ rejected/1002",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "message": "parameters 键集与 §8 定义不一致（缺 ['interval_ms']，多 []）",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CMD-008",
+      "title": "未知命令 reboot → rejected/1001",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（白名单冻结）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1001,
+        "message": "未知命令 'reboot'（白名单外）",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CMD-009",
+      "title": "device_id 不匹配 → rejected/1004 且不转发",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（不得转发到 UART）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1004,
+        "message": "device_id 'stm32_002' 不匹配本网关 'stm32_001'",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-010",
+      "title": "并发违例（device 不匹配 + 未知命令）→ 1004 优先",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（1004 安全闸门语义）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "precedence"
+      ],
+      "domain": "TV-CMD",
+      "interpretation": "已裁决（ADR-0003 J4，MQTT v1.2 §7.4）：device 不匹配最先判定（1004），不再判命令内容；1004 响应发布在网关自身 response Topic（device_id=网关自身，command_id 回显），不得发布到他人 Topic——见 TV-CMD-022",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1004,
+        "message": "device_id 'stm32_002' 不匹配本网关 'stm32_001'",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-011",
+      "title": "get_device_info（无参 {}）→ 接受",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8/§7.3",
+      "tags": [
+        "cmd",
+        "matrix",
+        "query"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "message": "accepted",
+        "forward_to_uart": true,
+        "respond": true,
+        "response_device_id": null
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-012",
+      "title": "get_sensor_status（无参 {}）→ 接受",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8/§7.3",
+      "tags": [
+        "cmd",
+        "matrix",
+        "query"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": true,
+        "result": "success",
+        "error_code": 0,
+        "message": "accepted",
+        "forward_to_uart": true,
+        "respond": true,
+        "response_device_id": null
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-013",
+      "title": "无参命令携带参数 → rejected/1002（严格白名单）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（参数列\"无\"）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "interpretation"
+      ],
+      "domain": "TV-CMD",
+      "interpretation": "已裁决（ADR-0003 J5，MQTT v1.2 §8）：严格口径并推广到全部命令——parameters 键集必须与定义完全一致，多、少均为 1002",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "message": "parameters 键集与 §8 定义不一致（缺 []，多 ['verbose']）",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-014",
+      "title": "重发策略：同一 command_id 最多 3 次尝试，间隔 ≥500 ms",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §7（ESP 单次尝试等待 1200 ms/重发间隔 300 ms/最多 3 次；J17 裁决）",
+      "tags": [
+        "cmd",
+        "retry"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "continue_retry": [
+          true,
+          true,
+          false
+        ],
+        "gaps_ms": [
+          300,
+          300,
+          0
+        ],
+        "timeout_response": {
+          "schema_version": "1.0",
+          "message_id": "m-x",
+          "device_id": "stm32_001",
+          "timestamp_utc_ms": null,
+          "gateway_uptime_ms": 0,
+          "type": "response",
+          "command_id": "cmd-x",
+          "result": "timeout",
+          "error_code": 1006,
+          "message": "stm32 no response after retries exhausted"
+        }
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-015",
+      "title": "命令生命周期：正常成功路径",
+      "mode": "SIMULATED",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（命令状态机）",
+      "tags": [
+        "cmd",
+        "lifecycle"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "command_id": "cmd-A",
+        "state": "success",
+        "late_responses": []
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-016",
+      "title": "迟到响应：超时后 response 到达，终态保持 timeout",
+      "mode": "SIMULATED",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（迟到 response 仍入库但不再改变 UI 终态）",
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "late-response"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "command_id": "cmd-A",
+        "state": "timeout",
+        "late_responses": [
+          {
+            "result": "success"
+          }
+        ]
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-017",
+      "title": "result→UI 状态映射与错误码保留",
+      "mode": "SIMULATED",
+      "basis": "INTERFACE_CONTRACTS.md v1.2（UI 四态 + error 可归并失败但保留 error_code）",
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "ui"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "ui_states": [
+          "success",
+          "rejected",
+          "error",
+          "timeout",
+          "pending"
+        ]
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-018",
+      "title": "response command_id 无法关联 → 不改状态仅记录",
+      "mode": "SIMULATED",
+      "basis": "INTERFACE_CONTRACTS.md v1.2；UART_PROTOCOL.md v1.2 §4.5",
+      "tags": [
+        "cmd",
+        "lifecycle",
+        "interpretation"
+      ],
+      "domain": "TV-CMD",
+      "interpretation": "已裁决（ADR-0003 J6，IC 命令生命周期/UART v1.2 §4.5）：Qt 侧仅记录、不驱动状态迁移；UART 层修正为 STM32 对缺失/非法 command_id 的 COMMAND 丢弃并计数、不响应——断言见 TV-PAYLOAD-039/TV-CMD-022",
+      "status": "PASS",
+      "detail": {
+        "command_id": "cmd-A",
+        "state": "pending",
+        "late_responses": []
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-019",
+      "title": "STM32 执行失败 → error/1005 直传",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8；DATA_SCHEMA.md v1.2 §5",
+      "tags": [
+        "cmd",
+        "matrix"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "passthrough": true
+      },
+      "duration_ms": 0.02
+    },
+    {
+      "id": "TV-CMD-020",
+      "title": "命令矩阵完备性：result × error_code 合法组合全集",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.2/§8；DATA_SCHEMA.md v1.2 §5（result↔错误码类别对应冻结）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "completeness"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "valid": 7,
+        "invalid": 9
+      },
+      "duration_ms": 0.1
+    },
+    {
+      "id": "TV-CMD-021",
+      "title": "set_sampling_interval 携带多余键 → rejected/1002（键集精确匹配）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §8（键集必须完全一致，多、少均为 1002；J5）",
+      "tags": [
+        "cmd",
+        "matrix",
+        "negative",
+        "CR-05-06"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "accepted": false,
+        "result": "rejected",
+        "error_code": 1002,
+        "message": "parameters 键集与 §8 定义不一致（缺 []，多 ['force']）",
+        "forward_to_uart": false,
+        "respond": true,
+        "response_device_id": "stm32_001"
+      },
+      "duration_ms": 0.03
+    },
+    {
+      "id": "TV-CMD-022",
+      "title": "ESP 处理顺序（§7.4）：envelope 失败 / command_id 非法 → 不响应；device 不匹配 → 1004 且响应 Topic=网关自身",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §7.4（处理顺序冻结；J4/J6 裁决）",
+      "tags": [
+        "cmd",
+        "esp-order",
+        "CR-05-16"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "envelope 失败（缺 message_id）→ 不响应",
+            "error_code": 0,
+            "respond": false
+          },
+          {
+            "case": "command_id 非法 ID 格式 → 不响应",
+            "error_code": 0,
+            "respond": false
+          },
+          {
+            "case": "device 不匹配 → 1004，响应发布在网关自身 Topic",
+            "error_code": 1004,
+            "respond": true
+          }
+        ]
+      },
+      "duration_ms": 0.11
+    },
+    {
+      "id": "TV-CMD-023",
+      "title": "command_id 幂等缓存：重复命令重发缓存响应（同 message_id），不再转发 UART；LRU 16",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §11（最近 16 条；J20 裁决）",
+      "tags": [
+        "cmd",
+        "idempotency",
+        "worker",
+        "CR-05-16"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "命中缓存重发同一响应",
+            "dropped_while_busy": 0,
+            "cache_size": 1
+          },
+          {
+            "case": "LRU 16：最旧条目淘汰后重提交重新转发",
+            "dropped_while_busy": 0,
+            "cache_size": 16
+          }
+        ]
+      },
+      "duration_ms": 0.32
+    },
+    {
+      "id": "TV-CMD-024",
+      "title": "时序预算：3×1200 + 2×300 = 4200 < Qt 5000（J17）",
+      "mode": "SIMULATED",
+      "basis": "UART_PROTOCOL.md v1.2 §7 / MQTT_PROTOCOL.md v1.2 §11（时序预算冻结）",
+      "tags": [
+        "cmd",
+        "timing",
+        "CR-05-16"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "worst_case_ms": 4200,
+        "qt_timeout": 5000
+      },
+      "duration_ms": 0.01
+    },
+    {
+      "id": "TV-CMD-025",
+      "title": "串行：处理期间到达的新命令丢弃不响应（由 Qt 超时呈现）",
+      "mode": "SIMULATED",
+      "basis": "MQTT_PROTOCOL.md v1.2 §11（同一时刻 1 条；J20 裁决）",
+      "tags": [
+        "cmd",
+        "serial",
+        "worker",
+        "CR-05-16"
+      ],
+      "domain": "TV-CMD",
+      "status": "PASS",
+      "detail": {
+        "cases": [
+          {
+            "case": "busy 期间到达 → 丢弃不响应",
+            "dropped_while_busy": 1,
+            "cache_size": 0
+          }
+        ]
+      },
+      "duration_ms": 0.06
+    },
+    {
+      "id": "TV-DB-001",
+      "title": "空库初始化：迁移 001 → user_version=1，v1.2 结构（复合主键/新索引集）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2/§3/§8（sensors 复合主键；idx_telemetry_values_message 取代有害的 sensor_metric 索引）",
+      "tags": [
+        "db",
+        "migration"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "user_version": 1,
+        "tables": 6,
+        "indexes": 8,
+        "sensors_pk": [
+          "device_id",
+          "sensor_id"
+        ]
+      },
+      "duration_ms": 15.56
+    },
+    {
+      "id": "TV-DB-002",
+      "title": "连接 PRAGMA 决策：WAL + NORMAL + FK + busy_timeout",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §5（冻结决策 DB4）",
+      "tags": [
+        "db",
+        "pragma"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "journal_mode": "wal",
+        "synchronous": 1,
+        "foreign_keys": 1,
+        "busy_timeout": 5000
+      },
+      "duration_ms": 14.33
+    },
+    {
+      "id": "TV-DB-003",
+      "title": "迁移 001 重放：闸门跳过（user_version≥1），对象数不变",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §6（user_version 管理版本；迁移器闸门）",
+      "tags": [
+        "db",
+        "migration",
+        "idempotency"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "gate_skipped": true,
+        "forced_replay_rejected": true,
+        "objects_unchanged": true,
+        "user_version_stays": 1
+      },
+      "duration_ms": 14.84
+    },
+    {
+      "id": "TV-DB-004",
+      "title": "迁移回滚：002 失败 → user_version 保持 1、无残留对象",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §6（迁移事务内执行，失败回滚）",
+      "tags": [
+        "db",
+        "migration",
+        "rollback"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "user_version_stays": 1,
+        "rolled_back": true
+      },
+      "duration_ms": 13.86
+    },
+    {
+      "id": "TV-DB-005",
+      "title": "message_id 幂等跳过：QoS 1 重复投递整条跳过",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2（主键冲突视为重复：整条跳过不更新任何行）",
+      "tags": [
+        "db",
+        "idempotency"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "messages": 1,
+        "values": 2,
+        "skips": 1
+      },
+      "duration_ms": 14.9
+    },
+    {
+      "id": "TV-DB-006",
+      "title": "UPSERT 自动注册：未知 device/sensor 与首条遥测同事务",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.1（按 (device_id, sensor_id) 自动注册；J15）",
+      "tags": [
+        "db",
+        "upsert",
+        "transaction"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "devices": 1,
+        "sensors": 1,
+        "last_seen": 1795750005500,
+        "sensor_key": [
+          [
+            "stm32_042",
+            "sensor_099"
+          ]
+        ]
+      },
+      "duration_ms": 14.53
+    },
+    {
+      "id": "TV-DB-007",
+      "title": "仅 ok 入库：error sensor 不产生 values 行、信息留 raw_json",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3（status≠ok sensor 不产生 values 行；生成 sensor_error 事件，同 device+sensor 60 s 限频）",
+      "tags": [
+        "db",
+        "only-ok"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "value_sensor_ids": [
+          "sensor_001"
+        ],
+        "status_values": [
+          "ok"
+        ],
+        "sensor_error_events": 1
+      },
+      "duration_ms": 14.57
+    },
+    {
+      "id": "TV-DB-008",
+      "title": "越界值不入库：status=ok 但读数超范围",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2 + DATA_SCHEMA.md v1.2 §2（范围判定规则）",
+      "tags": [
+        "db",
+        "only-ok",
+        "range"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "metric_keys": [
+          "humidity_rh"
+        ]
+      },
+      "duration_ms": 14.26
+    },
+    {
+      "id": "TV-DB-009",
+      "title": "timestamp_utc_ms=null 入库为 NULL（非 epoch 0）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2；DATA_SCHEMA.md v1.2 §4",
+      "tags": [
+        "db",
+        "time"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "device_timestamp_utc_ms": null
+      },
+      "duration_ms": 13.77
+    },
+    {
+      "id": "TV-DB-010",
+      "title": "事务原子性：values 写入中途失败 → 整条遥测回滚",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2（同一事务）",
+      "tags": [
+        "db",
+        "transaction",
+        "atomicity"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "atomicity": "rolled_back"
+      },
+      "duration_ms": 13.5
+    },
+    {
+      "id": "TV-DB-011",
+      "title": "大范围查询强制 LIMIT（默认 1000 行/页）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §7（禁止无界查询进入 UI 线程）",
+      "tags": [
+        "db",
+        "query",
+        "limit"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "returned": 1000,
+        "total": 1200
+      },
+      "duration_ms": 31.22
+    },
+    {
+      "id": "TV-DB-012",
+      "title": "磁盘满模拟：写入失败、无半写、恢复后可用",
+      "mode": "SIMULATED",
+      "basis": "TEST_PLAN.md v1.2 SQLite 场景；DATABASE_SCHEMA.md v1.2 §4.3（db_write_failed）",
+      "tags": [
+        "db",
+        "disk-full"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "write_failed_then_recovered": true,
+        "rows_before_full": 14
+      },
+      "duration_ms": 38.59
+    },
+    {
+      "id": "TV-DB-013",
+      "title": "command_history 五态生命周期与 completed_at",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（status 枚举 DB1）",
+      "tags": [
+        "db",
+        "command-history"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "states": {
+          "c-ok": "success",
+          "c-rej": "rejected",
+          "c-err": "error",
+          "c-to": "timeout",
+          "c-pend": "pending"
+        },
+        "enum_closed": true
+      },
+      "duration_ms": 13.21
+    },
+    {
+      "id": "TV-DB-014",
+      "title": "device_events 写入与 severity 闭枚举",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.3（event_type 注册表）",
+      "tags": [
+        "db",
+        "events"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "inserted": 4,
+        "invalid_rejected": true
+      },
+      "duration_ms": 14.23
+    },
+    {
+      "id": "TV-DB-015",
+      "title": "两设备同名 sensor_001：sensors 两行、读数各归其主（J15 实证回归）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（sensors 复合主键）/§4.1；ADR-0003 附录 A.1（E1/E3）",
+      "tags": [
+        "db",
+        "composite-pk",
+        "CR-05-14"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "values_by_device": [
+          [
+            "stm32_001",
+            25.0
+          ],
+          [
+            "stm32_002",
+            30.0
+          ]
+        ],
+        "sensors_rows": 2
+      },
+      "duration_ms": 14.8
+    },
+    {
+      "id": "TV-DB-016",
+      "title": "查询计划：分页与单指标曲线 EXPLAIN QUERY PLAN 无 SCAN（J16）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §3（v1.2 索引集；E2/E4 实证）；TEST_PLAN v1.2",
+      "tags": [
+        "db",
+        "query-plan",
+        "CR-05-18"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "rows": 180000,
+        "page_rows": 1000,
+        "series_rows": 3601,
+        "write_s": 1.215,
+        "page_ms": 2.05,
+        "series_ms": 14.53,
+        "plan_page": "SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?) | SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)",
+        "plan_series": "SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?) | SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)",
+        "note": "计时仅记录不作硬断言（±5% 波动，见 REVIEW 附录 A）"
+      },
+      "duration_ms": 1246.54
+    },
+    {
+      "id": "TV-DB-017",
+      "title": "status 不做 message_id 去重：同一 message_id 二次到达仍更新（J9 实证回归）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.4 / MQTT_PROTOCOL.md v1.2 §5（最后到达者为准）",
+      "tags": [
+        "db",
+        "status",
+        "CR-05-15"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "processed_twice": true,
+        "state_after_first": "offline",
+        "state_after_second": "offline",
+        "last_seen_after_second": 1795750000000
+      },
+      "duration_ms": 13.92
+    },
+    {
+      "id": "TV-DB-018",
+      "title": "越界 metric 逐项拒收并生成 sensor_error 事件（60 s 限频）（J2）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3；DATA_SCHEMA.md v1.2 §2（入库侧强制）",
+      "tags": [
+        "db",
+        "only-ok",
+        "sensor-error",
+        "CR-05-18"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "rejected_metric_absent": true,
+        "sensor_error_events": 1
+      },
+      "duration_ms": 14.67
+    },
+    {
+      "id": "TV-DB-019",
+      "title": "telemetry_values.device_id 复合外键：归属不一致被拒（J15）",
+      "mode": "SIMULATED",
+      "basis": "DATABASE_SCHEMA.md v1.2 §2（FOREIGN KEY (device_id, sensor_id) REFERENCES sensors）",
+      "tags": [
+        "db",
+        "foreign-key",
+        "CR-05-14"
+      ],
+      "domain": "TV-DB",
+      "status": "PASS",
+      "detail": {
+        "violation_rejected": true,
+        "values_rows": 2
+      },
+      "duration_ms": 14.76
+    }
+  ],
+  "deferred_tests": [
+    {
+      "id": "T-QT-001",
+      "title": "tst_json_validate — Qt MQTT 消息校验重放 TV-MQTT 向量",
+      "status": "NOT_RUN",
+      "reason": "被测代码（Agent 03 infrastructure）与 Qt 构建环境（G11/O3）未交付",
+      "depends_on": [
+        "Agent 03 MqttService",
+        "Qt 6.0 + qtmqtt 构建"
+      ],
+      "vectors": "tests/vectors/TV-MQTT/tv-mqtt.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-QT-002",
+      "title": "tst_repository — Repository 写入规则重放 TV-DB 向量（--impl product）",
+      "status": "NOT_RUN",
+      "reason": "产品迁移与 Repository 未交付（Agent 03）；当前仅 fixture 可执行",
+      "depends_on": [
+        "Agent 03 迁移 001 + TelemetryRepository"
+      ],
+      "vectors": "tests/vectors/TV-DB/tv-db.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-QT-003",
+      "title": "tst_command_ui_states — UI 四态与迟到响应",
+      "status": "NOT_RUN",
+      "reason": "Agent 04 UI 未开始（M2）",
+      "depends_on": [
+        "Agent 04 presentation 层"
+      ],
+      "vectors": "tests/vectors/TV-CMD/tv-cmd.json",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-INT-001",
+      "title": "Broker 重启恢复（ESP 重连 + Qt 重订阅）",
+      "status": "NOT_RUN",
+      "reason": "EMQX 未部署（Agent 06 遗留项 O2）；脚本就绪：scripts/mqtt_broker_restart_test.py",
+      "depends_on": [
+        "O2 EMQX 实测版本固定",
+        "MQTT 凭据配置"
+      ],
+      "mode": "SIMULATED",
+      "label_note": "真实 Broker 属 SIMULATED/HARDWARE 边界：Broker 为真实进程，链路无硬件"
+    },
+    {
+      "id": "T-INT-002",
+      "title": "QoS 1 重复/乱序注入 → Qt 幂等断言",
+      "status": "NOT_RUN",
+      "reason": "依赖 T-INT-001 的 Broker 与 Qt 端运行",
+      "depends_on": [
+        "T-INT-001",
+        "Agent 03 Qt 应用可运行"
+      ],
+      "tool": "mqtt_simulator.py attack",
+      "mode": "SIMULATED"
+    },
+    {
+      "id": "T-INT-003",
+      "title": "Wi-Fi 断开恢复 / LWT offline→online（真实 ESP）",
+      "status": "NOT_RUN",
+      "reason": "无硬件（HARDWARE 场景，M3/M4 由 Agent 06 组织）",
+      "depends_on": [
+        "Agent 01/02 固件",
+        "真实 ESP-01S + STM32"
+      ],
+      "mode": "HARDWARE"
+    },
+    {
+      "id": "T-SOAK-001",
+      "title": "24h 稳定性（Soak）",
+      "status": "NOT_RUN",
+      "reason": "M4 阶段任务（Agent 05/06 协作）",
+      "mode": "HARDWARE"
+    }
+  ],
+  "wall_ms": 1632.4
+}

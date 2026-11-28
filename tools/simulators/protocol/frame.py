@@ -1,19 +1,23 @@
 # -*- coding: utf-8 -*-
 """UART 帧编解码与增量解析状态机（测试判据 / test oracle）。
 
-依据：UART_PROTOCOL.md v1.1 §2/§6
+依据：UART_PROTOCOL.md v1.2 §2/§6（v1.1 → v1.2 依据 ADR-0003）
   - SOF=AA 55; version=0x01; flags 接收方忽略; 帧头 seq 为传输层计数器（仅观察）
   - payload_length: 0 ≤ N ≤ 512；>512 拒绝（length_errors）；最大帧 523 B
   - CRC-16/MODBUS 覆盖 version..payload，LSB 在前
-  - 解析器要求：增量状态机、半帧/粘连/噪声/坏长度/坏 CRC、错帧后重新同步
-  - 字节间超时 100 ms：丢弃半帧、复位状态机、计 dropped_frames
+  - §2.3 错帧重同步（冻结）：完整性未建立（CRC 失败/长度超限）→ 从错帧 SOF
+    之后回扫（有界迭代）；完整性已建立但被拒（version/未知类型/payload 失败）
+    → 跳整帧；字节间超时 → 不回扫
+  - §6.1 校验顺序（冻结）：长度 → CRC → version → type → payload；
+    一帧只归因首个失败项
+  - 字节间超时 100 ms（严格大于）：丢弃半帧、复位状态机、计 dropped_frames
   - 五诊断计数器：crc_errors/length_errors/unknown_type/dropped_frames/buffer_overflow
+    （计数单位见 §6.2：前四者每帧/每半帧；buffer_overflow 每溢出事件，记在接收环上）
 
-计数器归因解释（本判据的显式约定，已在测试报告未解决问题清单提交 Agent 00 确认）：
+计数器归因（v1.2 §6.2 冻结，Q1/Q7 裁决 ADR-0003 J1/J7）：
   CRC 失败 -> crc_errors；长度超限 -> length_errors；未知类型 -> unknown_type；
-  version!=0x01 -> dropped_frames（v1.1 仅说"丢弃并计数"，五计数器中唯一通用丢弃计数）；
-  帧层接受但 payload JSON/schema 失败 -> dropped_frames（§5"按整帧处理失败计数"）；
-  字节间超时半帧 -> dropped_frames；接收缓冲溢出 -> buffer_overflow。
+  version 错误 / payload 校验失败（含无法关联的 COMMAND）/ 字节间超时半帧 -> dropped_frames；
+  接收环形缓冲溢出 -> buffer_overflow（按溢出事件，在 RxRing 上计数）。
   除上述外不重复计数（例如坏 CRC 帧不再叠加 dropped_frames）。
 """
 
@@ -121,10 +125,12 @@ def build_frame(message_type: int, payload: Union[bytes, str, dict],
                 version: int = PROTOCOL_VERSION,
                 crc: Optional[bytes] = None) -> bytes:
     """编码一帧。payload 支持 dict（自动紧凑序列化）/str/bytes。
+    发送方字符串约束（UART v1.2 §5）：非 ASCII 字符以 \\uXXXX 转义
+    （ensure_ascii=True），合法帧 payload 字节 ∈ {09,0A,0D,20-7E}。
     crc 参数用于注入坏 CRC（测试用途）。"""
     if isinstance(payload, dict):
         payload = json.dumps(payload, separators=(",", ":"),
-                             ensure_ascii=False)
+                             ensure_ascii=True)
     if isinstance(payload, str):
         payload = payload.encode("utf-8")
     payload = bytes(payload)
@@ -142,8 +148,16 @@ def build_frame(message_type: int, payload: Union[bytes, str, dict],
 class UartFrameParser:
     """增量状态机。feed() 可在任意字节边界调用（模拟半帧/粘连/单次 read 任意长）。
 
+    v1.2 §2.3 重同步：以待处理字节队列驱动字节状态机；
+    完整性未建立的错帧（CRC 失败/长度超限）→ 把"错帧已缓冲字节（去掉 SOF）+
+    触发字节"重新排回队列头部回扫；完整性已建立但被拒（version/未知类型/
+    payload 失败）→ 跳整帧（队列自然从帧后继续）；超时 → 清空队列不回扫。
+    回扫每轮恰好移除 2 字节（错帧 SOF），进程必有界；另设迭代上限兜底。
+
     now_ms 由调用方提供（单调毫秒），使字节间超时向量可确定性复现，不依赖真实时钟。
     """
+
+    RESCAN_ITERATION_CAP = 65536  # 有界迭代兜底（正常输入远达不到）
 
     def __init__(self, *,
                  interbyte_timeout_ms: float = DEFAULT_INTERBYTE_TIMEOUT_MS,
@@ -156,11 +170,13 @@ class UartFrameParser:
         self.validate_payload_json = validate_payload_json
         self.counters = Counters()
         self.last_byte_ms: Optional[float] = None
+        self._pending = bytearray()       # 待处理字节队列（§2.3 回扫载体）
+        self.rescan_budget_exceeded = False
 
     # ---- 对外主入口 ----
     def feed(self, chunk: bytes, now_ms: float) -> List[FrameEvent]:
         events: List[FrameEvent] = []
-        # 字节间超时检查：处于帧内且间隔超时 -> 丢弃半帧复位（§6）
+        # 字节间超时：帧内间隔超时 -> 丢弃半帧复位，不回扫（§2.3 第 3 类）
         if (self.state != ST_SCAN_SOF and self.last_byte_ms is not None
                 and (now_ms - self.last_byte_ms) > self.interbyte_timeout_ms):
             self.counters.dropped_frames += 1
@@ -170,8 +186,33 @@ class UartFrameParser:
                 f"{self.interbyte_timeout_ms:.0f} ms, dropped "
                 f"{len(self.buf)} staged bytes"))
             self._reset()
-        for byte in bytes(chunk):
-            events.extend(self._feed_byte(byte))
+            self._pending.clear()
+        self._pending.extend(bytes(chunk))
+        iterations = 0
+        while self._pending:
+            iterations += 1
+            if iterations > self.RESCAN_ITERATION_CAP:
+                # 兜底（不应达到：每轮回扫净移 2 字节，进程有界）
+                self.rescan_budget_exceeded = True
+                self._pending.clear()
+                self._reset()
+                events.append(FrameEvent(
+                    EV_BUFFER_OVERFLOW,
+                    "resync iteration budget exceeded; pending bytes dropped"))
+                break
+            b = self._pending.pop(0)
+            staged_before = bytes(self.buf)
+            crc0 = self.counters.crc_errors
+            len0 = self.counters.length_errors
+            events.extend(self._feed_byte(b))
+            if (self.counters.crc_errors != crc0
+                    or self.counters.length_errors != len0):
+                # §2.3 第 1 类（完整性未建立）：从错帧 SOF 之后回扫。
+                # staged_before[2:] 去掉错帧 SOF；必须补回触发字节 b，
+                # 否则后继帧会少 1 字节而挂起（ADR-0003 原型勘误）。
+                if len(staged_before) >= 2:
+                    self._pending = bytearray(
+                        staged_before[2:] + bytes([b])) + self._pending
         self.last_byte_ms = now_ms
         return events
 

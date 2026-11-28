@@ -1,6 +1,6 @@
 # TV-CRC — CRC 算法一致性向量组
 
-**向量集版本：** 1.0.0 | **依据：** UART_PROTOCOL.md v1.1 §2.2 | **模式：** SIMULATED
+**向量集版本：** 1.2.0 | **依据：** UART_PROTOCOL.md v1.2 §2.2 | **模式：** SIMULATED
 
 ## 目的
 

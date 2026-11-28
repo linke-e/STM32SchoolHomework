@@ -1,0 +1,55 @@
+TV-FRAME-001  PASS  as expected
+TV-FRAME-002  PASS  as expected
+TV-FRAME-003  PASS  as expected
+TV-FRAME-004  PASS  as expected
+TV-FRAME-005  PASS  as expected
+TV-FRAME-006  PASS  as expected
+TV-FRAME-007  PASS  as expected
+TV-FRAME-008  PASS  as expected
+TV-FRAME-009  PASS  as expected
+TV-FRAME-010  PASS  as expected
+TV-FRAME-011  PASS  as expected
+TV-FRAME-012  PASS  as expected
+TV-FRAME-013  PASS  as expected
+TV-FRAME-014  PASS  as expected
+TV-FRAME-015  PASS  as expected
+TV-FRAME-016  PASS  as expected
+TV-FRAME-017  PASS  as expected
+TV-FRAME-018  PASS  as expected
+TV-FRAME-019  PASS  as expected
+TV-FRAME-020  PASS  as expected
+TV-PAYLOAD-001  PASS  valid got=1 want=1 warn=1 err=-
+TV-PAYLOAD-002  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-003  PASS  valid got=0 want=0 warn=0 err=device_id missing or bad format
+TV-PAYLOAD-004  PASS  valid got=0 want=0 warn=0 err=sequence missing or not uint32
+TV-PAYLOAD-005  PASS  valid got=0 want=0 warn=0 err=integer literal required@36
+TV-PAYLOAD-006  PASS  valid got=0 want=0 warn=0 err=sensors missing or not array
+TV-PAYLOAD-007  PASS  valid got=0 want=0 warn=0 err=sensors[i].values missing or not object
+TV-PAYLOAD-008  PASS  valid got=0 want=0 warn=0 err=status!=ok requires error_code
+TV-PAYLOAD-009  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-010  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-011  PASS  valid got=0 want=0 warn=0 err=invalid token@152
+TV-PAYLOAD-012  PASS  valid got=1 want=1 warn=1 err=-
+TV-PAYLOAD-013  PASS  valid got=0 want=0 warn=0 err=device_id missing or bad format
+TV-PAYLOAD-014  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-015  PASS  valid got=0 want=0 warn=0 err=capabilities missing or not object
+TV-PAYLOAD-016  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-017  PASS  valid got=0 want=0 warn=0 err=stats must contain all five counters (all-or-nothing)
+TV-PAYLOAD-018  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-019  PASS  valid got=0 want=0 warn=0 err=parameters required (no-arg command carries {})
+TV-PAYLOAD-020  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-021  PASS  valid got=0 want=0 warn=0 err=result=accepted is deprecated
+TV-PAYLOAD-022  PASS  valid got=0 want=0 warn=0 err=result/error_code pair violates DATA_SCHEMA 5 mapping
+TV-PAYLOAD-023  PASS  valid got=0 want=0 warn=0 err=result/error_code pair violates DATA_SCHEMA 5 mapping
+TV-PAYLOAD-024  PASS  valid got=0 want=0 warn=0 err=result=timeout not allowed at UART layer
+TV-PAYLOAD-025  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-026  PASS  valid got=1 want=1 warn=0 err=-
+TV-PAYLOAD-027  PASS  valid got=0 want=0 warn=0 err=sensors[i].status not in ok|error|unavailable
+TV-PAYLOAD-028  PASS  valid got=0 want=0 warn=0 err=error_code must be 0 when status=ok
+TV-PAYLOAD-029  PASS  valid got=1 want=1 warn=2 err=-
+TV-PAYLOAD-030  PASS  valid got=0 want=0 warn=0 err=payload has NUL byte
+TV-PAYLOAD-031  PASS  valid got=0 want=0 warn=0 err=payload has UTF-8 BOM
+TV-PAYLOAD-032  PASS  valid got=0 want=0 warn=0 err=payload not valid UTF-8
+TV-PAYLOAD-033  EXPECTED_DIFF  valid got=0 want=1 warn=0 err=message required (1..128 printable ASCII)
+
+==== TV adapter: PASS=52 FAIL=0 EXPECTED_DIFF=1 SKIP=0 ====

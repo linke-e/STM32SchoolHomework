@@ -1,6 +1,6 @@
 # Tests — Agent 05 测试资产
 
-**所有权：** Agent 05（QA & Test Engineer）| **向量集版本：** 1.0.0 | **状态词汇：** NOT_RUN / PASS / FAIL / BLOCKED / NOT_APPLICABLE
+**所有权：** Agent 05（QA & Test Engineer）| **向量集版本：** 1.2.0（与协议 v1.2 同号；REVIEW_T05-001 CR-05 整改完成） | **状态词汇：** NOT_RUN / PASS / FAIL / BLOCKED / NOT_APPLICABLE
 
 ## 目录结构
 
@@ -9,11 +9,11 @@ tests/
 ├── vectors/            # TV-* 测试向量集（TEST_PLAN v1.1 规范；六域全覆盖）
 │   ├── README.md       #   向量文件格式规范与索引
 │   ├── TV-CRC/         #   CRC 验签 0x4B37、范围、字节序（8 条）
-│   ├── TV-FRAME/       #   帧层：分片/粘连/噪声/坏CRC/五计数器/超时（20 条）
-│   ├── TV-PAYLOAD/     #   六类 payload 校验（33 条）
-│   ├── TV-MQTT/        #   envelope/schema_version/限频/幂等/LWT（26 条）
-│   ├── TV-CMD/         #   命令矩阵 1001–1006/生命周期（20 条）
-│   └── TV-DB/          #   迁移/幂等/UPSERT/仅ok入库/事务（14 条）
+│   ├── TV-FRAME/       #   帧层：分片/粘连/噪声/坏CRC/五计数器/超时/回扫重同步（24 条）
+│   ├── TV-PAYLOAD/     #   六类 payload 校验/位宽上限/整数字面量（39 条）
+│   ├── TV-MQTT/        #   envelope 必填矩阵/schema_version/限频/幂等范围/LWT/看门狗（37 条）
+│   ├── TV-CMD/         #   命令矩阵 1001–1006/ESP 顺序/缓存/串行/时序（25 条）
+│   └── TV-DB/          #   迁移/幂等/UPSERT/仅ok入库/复合主键/查询计划（19 条）
 ├── runners/
 │   └── run_vectors.py  # 向量执行器 → report.json + report.md
 ├── db_fixture/
@@ -31,11 +31,11 @@ tests/
 
 ```bash
 # 执行全部向量（SIMULATED；输出 JSON+MD 双报告）
-python tests/runners/run_vectors.py
+python -I -B tests/runners/run_vectors.py
 
 # 单域 / TV-DB 切换产品实现（Agent 03 交付后）
-python tests/runners/run_vectors.py --domain TV-CRC
-python tests/runners/run_vectors.py --impl product
+python -I -B tests/runners/run_vectors.py --domain TV-CRC
+python -I -B tests/runners/run_vectors.py --impl product
 ```
 
 模拟器见 `tools/simulators/README.md`。

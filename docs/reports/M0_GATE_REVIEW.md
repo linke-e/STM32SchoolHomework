@@ -7,7 +7,7 @@
 | **初审日期** | 2026-11-27（协议 v1.1） |
 | **复审日期** | 2026-11-27（协议 v1.2；触发事件：Agent 05 O1 交付审查，见 REVIEW_T05-001 / ADR-0003） |
 | **审查对象** | M0 Gate 判据（TASK_DEPENDENCIES.md §M0）：UART、MQTT、数据库接口冻结；工具链风险记录完成 |
-| **总体结论** | **Agent 00 架构域：PASS（v1.2）**；**M0 Gate 整体：BLOCKED**（等待 O2/O3/O4，见 §6） |
+| **总体结论** | **Agent 00 架构域：PASS（v1.2）**；**M0 Gate 整体：BLOCKED（仅余 O2）**——O1′/O3/O4 已于 M1 交付审查关闭（REVIEW_M1-001，2026-11-28） |
 | **状态词汇** | 仅使用 AGENTS.md 规定的 NOT_RUN / PASS / FAIL / BLOCKED / NOT_APPLICABLE |
 
 ---
@@ -54,9 +54,9 @@
 | G6 | ADR 变更流程建立 | PASS | **PASS** | ADR README + 模板 + 影响分析模板；ADR-0002/0003 实例 |
 | G7 | 模块所有权唯一、任务书具备输入/输出/依赖/测试/验收 | PASS | **PASS** | AGENT_ROLES.md；任务书元数据块 |
 | G8 | 工具链风险记录完成 | PASS | **PASS（记录）** | §5 风险登记册 R1–R11；记录完成 ≠ 风险消除 |
-| G9 | Agent 05：测试骨架与协议测试向量 | NOT_RUN | **PASS（v1.1 范围）** | REVIEW_T05-001：独立复跑 121 PASS；整改项 O1′ 见 §6 |
+| G9 | Agent 05：测试骨架与协议测试向量 | NOT_RUN | **PASS（向量集 1.2.0，152/152 独立复现）** | RPT-T05-002 + REVIEW_M1-001 §1/§5；O1 ACCEPTED |
 | G10 | Agent 06：EMQX 部署路径验证（实测固定版本） | NOT_RUN | **NOT_RUN** | 非 Agent 00 域 |
-| G11 | Agent 03：Qt MQTT/SQLite driver 兼容性构建 | NOT_RUN | **NOT_RUN** | 非 Agent 00 域 |
+| G11 | Agent 03：Qt MQTT/SQLite driver 兼容性构建 | NOT_RUN | **PASS** | REC-T03-O3-001；Agent 00 修正配方从零构建 + ctest 7/7 复现（REVIEW_M1-001 §1） |
 | G12 | 架构设计有可运行实证支撑（复审新增判据） | — | **PASS** | REVIEW_T05-001 附录 A：E1/E2 索引实验、重同步 A/B 对照 |
 
 ## 3. 审查发现与裁决记录（Adjudication Records）
@@ -114,32 +114,33 @@
 
 | ID | 风险 | 等级 | 影响 | Owner | 缓解/验证义务 | 状态 |
 |---|---|---|---|---|---|---|
-| R1 | Qt MQTT（qtmqtt）非 Qt 6.0 随附模块，目标环境可能缺失或需自构建 | 高 | Agent 03 阻塞 | Agent 03 | M0 兼容性构建验证（G11）；失败经 ADR 决策替代方案 | NOT_RUN |
+| R1 | Qt MQTT（qtmqtt）非 Qt 6.0 随附模块，目标环境可能缺失或需自构建 | 高 | Agent 03 阻塞 | Agent 03 | M0 兼容性构建验证（G11）；失败经 ADR 决策替代方案 | **CLOSED（缓解）**：自构建 6.11.2 入 kit + Agent 00 复现 |
 | R2 | Keil MDK-Lite 32 KB 代码上限 vs 完整固件规模 | 中 | Agent 01 构建失败 | Agent 01 | 首个 CubeMX 工程即做 Clean Build 验证；超限经 ADR | NOT_RUN |
 | R3 | EMQX 版本未实测固定 | 中 | Agent 06 部署漂移 | Agent 06 | 实测选定版本并回填 deploy 文档 | NOT_RUN |
 | R4 | ESP-01S 转接板稳压/电平能力因版本而异；射频峰值需约 500 mA 供电余量 | 中 | 硬件联调失败 | Agent 01/02 | 实物核对；独立 3.3V 供电验证 | NOT_RUN |
 | R5 | WAL 在目标文件系统/异常退出下的恢复行为未实测 | 中 | 数据损坏风险 | Agent 03 | TEST_PLAN SQLite 场景实测；不可用经 ADR 降级 | NOT_RUN |
-| R6 | ESP8266 Arduino Core 3.1.2 + PlatformIO 与 ESP-01S（1 MB Flash）参数组合 | 低 | 烧录布局错误 | Agent 02 | platformio.ini 板型/Flash 参数核对 | NOT_RUN |
+| R6 | ESP8266 Arduino Core 3.1.2 + PlatformIO 与 ESP-01S（1 MB Flash）参数组合 | 低 | 烧录布局错误 | Agent 02 | platformio.ini 板型/Flash 参数核对 | **CLOSED（构建级）**：版本锁定 + Agent 00 从零构建复现；烧录级并入 H-01 |
 | R7 | PC LAN IP 变动导致 ESP 连接失败 | 低 | 联调困惑 | Agent 06 | 已禁止 localhost；Broker 主机配置项支持重配 | OPEN |
-| R8 | ESP8266 出站队列满载策略未决（SYSTEM_ARCHITECTURE §7 委托 ADR） | 中 | 断网期间数据丢弃行为无定义 | Agent 02 | 提交 ADR：队列深度、丢弃策略、丢弃计数上报 | OPEN（ADR 待提） |
+| R8 | ESP8266 出站队列满载策略未决（SYSTEM_ARCHITECTURE §7 委托 ADR） | 中 | 断网期间数据丢弃行为无定义 | Agent 02 | 提交 ADR：队列深度、丢弃策略、丢弃计数上报 | **CLOSED**：ADR-0004 Accepted（有修正 A1–A3） |
 | R9 | DHT22 位时序读取与 UART RX 中断共存：115200 下字节间隔约 87 µs，临界区过长会 overrun 丢字节 | 中 | 遥测帧损坏、后继帧受影响 | Agent 01 | UART ISR 极短或定时器输入捕获（UART §11）；M1 硬件测试含 overrun 注入与重同步验证 | OPEN |
-| R10 | ESP 串行/幂等所需的 command_id 与响应缓存占用 RAM | 低 | 堆压力 | Agent 02 | 最近 16 条、响应截断缓存；开工评估 | OPEN |
-| R11 | 判据返工窗口：v1.2 文档已生效而向量集 1.2.0 未交付，实现方暂缺对应判据 | 中 | M1 早期缺少自动化核对手段 | Agent 05 | 优先交付 P0 向量组（REVIEW_T05-001 §5） | OPEN |
+| R10 | ESP 串行/幂等所需的 command_id 与响应缓存占用 RAM | 低 | 堆压力 | Agent 02 | 最近 16 条、响应截断缓存；开工评估 | **构建级 CLOSED**（静态有界，RAM 76.5% 实测）；运行级待 H-12 |
+| R11 | 判据返工窗口：v1.2 文档已生效而向量集 1.2.0 未交付，实现方暂缺对应判据 | 中 | M1 早期缺少自动化核对手段 | Agent 05 | 优先交付 P0 向量组（REVIEW_T05-001 §5） | **CLOSED**：向量集 1.2.0 交付并 ACCEPTED（RPT-T05-002，152/152 复现） |
+| R12 | Wi-Fi 栈长时间阻塞主循环（>170 ms）可致 UART 环溢出（2 KB @115200） | 中 | 遥测错帧率上升 | Agent 02 | 全非阻塞 + 回扫恢复 + 溢出计数；H-13 实测；频繁则新 ADR | OPEN（ADR-0004 §9 登记，Agent 00 入册） |
 
 ## 6. 遗留项（完成后 M0 Gate 才整体关闭）
 
 | # | 事项 | Owner | 判据 | 状态 |
 |---|---|---|---|---|
-| O1 | 协议测试向量集（TV-*）与模拟器骨架 | Agent 05 | 覆盖 TEST_PLAN 全部 TV 组；TV-CRC-001 验签通过 | **PASS（v1.1 范围）** |
-| **O1′** | 向量集升版 1.2.0 + 判据缺陷整改（REVIEW_T05-001 CR-05） | Agent 05 | P0/P1 项完成；RPT-T05-002 提交；Agent 00 复核后标记 ACCEPTED。**M1 Gate 前置条件**（不阻塞 M1 开工） | NOT_RUN |
+| O1 | 协议测试向量集（TV-*）与模拟器骨架 | Agent 05 | 覆盖 TEST_PLAN 全部 TV 组；TV-CRC-001 验签通过 | **CLOSED → ACCEPTED（1.2.0）** |
+| **O1′** | 向量集升版 1.2.0 + 判据缺陷整改（REVIEW_T05-001 CR-05） | Agent 05 | P0/P1 项完成；RPT-T05-002 提交；Agent 00 复核后标记 ACCEPTED。**M1 Gate 前置条件**（不阻塞 M1 开工） | **CLOSED**：152/152 独立复现，CR-05 全项完成，**O1 交付 ACCEPTED（2026-11-28，Agent 00）** |
 | O2 | EMQX 实测版本固定与部署路径验证 | Agent 06 | 版本号回填 deploy 文档；认证+ACL 冒烟通过 | NOT_RUN |
-| O3 | Qt 6.0 + Qt MQTT + SQLite driver 兼容性构建 | Agent 03 | 构建产物+驱动版本记录 | NOT_RUN |
-| O4 | ESP8266 队列满载策略 ADR（风险 R8） | Agent 02 | ADR 提交并 Accepted 后回填文档引用 | NOT_RUN |
-| O5 | 开工确认：Agent 01/02/03/04 核对 v1.2 可实施性（ADR-0003 §7） | Agent 01/02/03/04 | 各自在任务书开工记录中确认或提 ADR | NOT_RUN |
+| O3 | Qt 6.0 + Qt MQTT + SQLite driver 兼容性构建 | Agent 03 | 构建产物+驱动版本记录 | **CLOSED**：REC-T03-O3-001 + Agent 00 复现（ctest 7/7） |
+| O4 | ESP8266 队列满载策略 ADR（风险 R8） | Agent 02 | ADR 提交并 Accepted 后回填文档引用 | **CLOSED**：ADR-0004 Accepted（有修正 A1–A3，落地随 CR-T02-4） |
+| O5 | 开工确认：Agent 01/02/03/04 核对 v1.2 可实施性（ADR-0003 §7） | Agent 01/02/03/04 | 各自在任务书开工记录中确认或提 ADR | **01/02/03 完成**（RPT-T01-001 / KICKOFF_CONFIRMATION / REC-T03-O5-001）；04 待开工（M2 前） |
+| O6 | T-01/T-02 测试 runner 适配向量集 1.2.0 并全量复跑（REVIEW_M1-001 CR-T01-1 / CR-T02-1） | Agent 01 / Agent 02 | 官方 1.2.0 全量复跑报告（**M1 Gate 判据缺口**） | NOT_RUN |
 
-- **M0 Gate 关闭条件**：O2、O3 PASS 且 O4 的 ADR 已提交 → Agent 00 复核后宣布 **M0 Gate CLOSED**。
-- **M1 放行**：Agent 01/02/03/04 可以 v1.2 文档开工（O5 为各自首项）；Agent 05 并行执行 O1′。
-- **M1 Gate 复核条件**：向量集 1.2.0（O1′）已 ACCEPTED。
+- **M0 Gate 关闭条件**：仅余 **O2**（Agent 06 EMQX 实测部署）→ PASS 后 Agent 00 宣布 **M0 Gate CLOSED**。
+- **M1 Gate 复核条件**：向量集 1.2.0 已 ACCEPTED ✓；余项 = O6（T-01/T-02 官方集复跑）+ 各模块验收条件（REVIEW_M1-001 §6）。
 
 ## 7. 声明
 - 本报告为 Agent 00 架构域审查记录，**不构成**对任何模块实现的验收（AGENTS.md：模块验收由指定 Reviewer + Agent 00 标记 ACCEPTED）。

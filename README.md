@@ -1,53 +1,118 @@
-# IoT Data Collector — 工程文档包
+# 系统总体架构
 
-**版本：** V1.2.0 | **状态：** 协议基线 v1.2 冻结；M0 Gate 架构域 PASS，整体 BLOCKED（待 O2/O3/O4） | **设备规模：** 单节点，协议保留多设备扩展
+**版本：** 1.0.1 | **状态：** Frozen Baseline | **范围：** V1.0 单采集节点
 
-> 2026-11-27 复审：Agent 05 O1 交付审查暴露 v1.1 基线 20 项缺陷（含 3 项严重），协议升版 v1.2（ADR-0003）。详见 `docs/reports/M0_GATE_REVIEW.md`、`docs/reports/REVIEW_T05-001_o1.md`。
+> 协议细节的权威来源是 `docs/protocol/`（v1.2）与 `docs/database/`；本文与协议文档冲突时以协议文档为准。v1.0.1：§7 幂等表述补充 status 例外（ADR-0003）。
 
-## 冻结技术基线
+## 1. 系统目标
+STM32 负责传感器采集与设备侧控制；ESP8266 作为独立网络网关负责 Wi-Fi、MQTT；EMQX 提供本地消息代理；Qt 桌面程序负责数据接收、展示、查询、控制和持久化。V1.0 只部署一个节点，但协议、Topic、数据库和领域模型必须保留 device_id。
 
-| 子系统 | 技术 |
+## 2. 技术基线
+
+| 层级 | 技术 | 
 |---|---|
-| 主控 MCU | STM32F103C8T6 |
-| STM32 工具链 | Keil MDK 5 + STM32CubeMX + HAL/CMSIS |
+| MCU | STM32F103C8T6 |
+| STM32 | Keil MDK 5、STM32CubeMX、CMSIS、HAL |
 | 无线模块 | ESP8266 ESP-01S |
-| ESP 固件 | 自定义固件 + ESP8266 Arduino Core |
-| ESP 构建 | PlatformIO |
+| ESP 固件 | 自定义固件、ESP8266 Arduino Core、PlatformIO |
 | 传感器 | DHT22、BH1750FVI |
-| MCU—网关 | UART 115200 8N1，二进制帧封装 JSON |
-| 消息协议 | MQTT 3.1.1 |
-| Broker | 本地 EMQX |
-| 上位机 | Qt 6.0 Widgets / C++ |
-| 数据库 | SQLite / Qt SQL |
-| 图表 | Qt Charts（需单独核实安装） |
-| 调试 | MQTTX、串口终端、ST-Link |
-| 版本管理 | Git Monorepo |
+| MCU—网关 | UART 115200 8N1 |
+| 消息 | MQTT 3.1.1 | 
+| Broker | 本地 EMQX | 
+| 桌面端 | Qt 6.0 Widgets / C++ |
+| 数据库 | SQLite | 
+| 调试 | MQTTX、ST-Link、串口工具 |
 
-## 文档导航
-- `AGENTS.md`：所有 Coding Agent 的强制规则
-- `docs/architecture/`：系统、硬件、软件架构
-- `docs/protocol/`：UART_PROTOCOL v1.2、MQTT_PROTOCOL v1.2、**DATA_SCHEMA v1.2（ID/指标/状态/错误码/位宽/schema_version 唯一权威注册表）**
-- `docs/database/DATABASE_SCHEMA.md`：SQLite 设计 v1.2（复合主键、索引实证、规范性迁移 001 DDL）
-- `docs/agents/`：角色、依赖、验收、INTERFACE_CONTRACTS v1.2（[FROZEN]/[PENDING] API 契约）
-- `docs/agents/tasks/`：Agent 00–06 独立任务书（元数据块 + v1.2 开工确认义务）
-- `docs/development/`：构建调试、测试计划 v1.2（TV-* 向量规范与判据质量要求）
-- `docs/decisions/ADR/README.md`：**ADR 流程、索引与审查教训**；同目录 `ADR-TEMPLATE.md`、ADR-0001 基线、ADR-0002 枚举/错误码冻结、ADR-0003 O1 审查裁决与 v1.2
-- `docs/decisions/IMPACT_ANALYSIS_TEMPLATE.md`：接口变更影响分析模板；`IMPACT_ANALYSIS_ADR-0003.md` 为实例
-- `docs/reports/M0_GATE_REVIEW.md`：**M0 Gate 审查报告**（含复审更正声明、Gate 核对、裁决记录、风险登记册 R1–R11、遗留项）
-- `docs/reports/REVIEW_T05-001_o1.md`：**Agent 05 O1 交付审查与整改清单 CR-05**（含设计缺陷实证附录）
-- `deploy/emqx/README.md`：EMQX 部署说明（版本固定义务：Agent 06）
+## 3. 系统上下文
 
-## 推荐阅读顺序
-1. AGENTS.md
-2. SYSTEM_ARCHITECTURE.md
-3. AGENT_ROLES.md
-4. TASK_DEPENDENCIES.md
-5. INTERFACE_CONTRACTS.md
-6. 对应 Agent Task Spec
-7. 对应协议和开发文档
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#000000","primaryColor":"#000000","primaryTextColor":"#ffffff","primaryBorderColor":"#ffffff","lineColor":"#ffffff","secondaryColor":"#000000","secondaryTextColor":"#ffffff","secondaryBorderColor":"#ffffff","tertiaryColor":"#000000","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#ffffff","clusterBkg":"#000000","clusterBorder":"#ffffff","edgeLabelBackground":"#000000","titleColor":"#ffffff"}}}%%
+flowchart LR
+    S["DHT22 / BH1750FVI"] --> M["STM32F103C8T6"]
+    M <-->|"UART framed JSON"| E["ESP8266 ESP-01S"]
+    E <-->|"Wi-Fi / MQTT 3.1.1"| B["Local EMQX"]
+    B <-->|"MQTT"| Q["Qt 6.0 Widgets"]
+    Q --> DB[("SQLite")]
+    X["MQTTX"] <-->|"MQTT test client"| B
+    O["Operator"] --> Q
+```
 
-## 重要实施说明
-- 公共接口变更必须提交 ADR。
-- 模拟器测试不能冒充真实硬件测试。
-- STM32F103C8T6 常见标称资源为 64 KB Flash / 20 KB SRAM；具体板卡和芯片版本必须核实。
-- ESP-01S 转接底板的稳压、电平转换能力因商品版本而异，必须实物核对。
+## 4. 端到端数据流
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#000000","primaryColor":"#000000","primaryTextColor":"#ffffff","primaryBorderColor":"#ffffff","lineColor":"#ffffff","secondaryColor":"#000000","secondaryTextColor":"#ffffff","secondaryBorderColor":"#ffffff","tertiaryColor":"#000000","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#ffffff","clusterBkg":"#000000","clusterBorder":"#ffffff","edgeLabelBackground":"#000000","titleColor":"#ffffff"}}}%%
+sequenceDiagram
+    participant S as Sensors
+    participant M as STM32
+    participant E as ESP8266
+    participant B as EMQX
+    participant Q as Qt Desktop
+    participant D as SQLite
+    S->>M: Read measurement
+    M->>M: Validate / sequence
+    M->>E: UART frame
+    E->>E: Frame and CRC validation
+    E->>B: Publish telemetry QoS 1
+    B->>Q: Deliver telemetry
+    Q->>Q: Parse / validate / deduplicate
+    Q->>D: Persist measurement
+    Q->>Q: Update dashboard and charts
+```
+
+## 5. 控制链路
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#000000","primaryColor":"#000000","primaryTextColor":"#ffffff","primaryBorderColor":"#ffffff","lineColor":"#ffffff","secondaryColor":"#000000","secondaryTextColor":"#ffffff","secondaryBorderColor":"#ffffff","tertiaryColor":"#000000","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#ffffff","clusterBkg":"#000000","clusterBorder":"#ffffff","edgeLabelBackground":"#000000","titleColor":"#ffffff"}}}%%
+sequenceDiagram
+    participant U as Operator
+    participant Q as Qt
+    participant B as EMQX
+    participant E as ESP8266
+    participant M as STM32
+    U->>Q: Change sampling interval
+    Q->>B: Publish command QoS 1
+    B->>E: Deliver command
+    E->>E: Validate topic and payload
+    E->>M: UART COMMAND frame
+    M->>M: Validate and apply
+    M-->>E: UART RESPONSE frame
+    E-->>B: Publish response
+    B-->>Q: Deliver response
+    Q-->>U: Show result
+```
+
+## 6. 职责边界
+
+### STM32
+传感器驱动、采样调度、数据有效性判断、设备运行时间和序列号、UART 编解码/CRC、命令执行与响应。不实现 Wi-Fi、MQTT、SQLite 或 Qt。
+
+### ESP8266
+Wi-Fi 连接和重连、UART 帧解析、CRC 校验、UART JSON 与 MQTT JSON 转换、MQTT 发布订阅、LWT、命令转发、网络时间补充。不负责传感器采样，Qt 关闭时仍应独立运行。
+
+### EMQX
+MQTT 接入、认证、Topic ACL 和消息路由。V1.0 不依赖 EMQX 专有 API 或规则引擎，保证 Broker 可替换。
+
+### Qt
+MQTT 接收、JSON 校验、数据模型转换、幂等处理、SQLite、历史查询、实时仪表盘、曲线、告警和命令交互。不直接访问 STM32 UART。
+
+## 7. 可靠性和安全
+- telemetry QoS 1、retain=false；status QoS 1、retain=true。
+- ESP8266 设置 LWT offline，连接后发布 retained online。
+- QoS 1 允许重复投递，接收端必须幂等：Qt 对 telemetry/event/response 按 message_id 幂等；status 不做 message_id 去重（遗嘱 message_id 在一次会话内固定），以最后到达者为准。
+- Wi-Fi/MQTT 使用指数退避重连。
+- UART 错帧后必须重新同步。
+- SQLite 批量事务写入，失败必须记录。
+- EMQX 使用专用 MQTT 账号和 Topic ACL；不在公网开放无认证 MQTT。
+- V1.0 不承诺无限离线缓存，ESP8266 队列有界；队列满策略由 ADR 明确。
+
+## 8. V1.0 范围
+**Must Have：** DHT22/BH1750 采集、UART 双向通信、ESP Wi-Fi/MQTT、EMQX、Qt 实时监控、SQLite 历史、采集周期远程修改、设备在线状态、CSV 导出、断线恢复和日志。
+
+**Out of Scope：** 多节点 UI、云端、手机 App、Web 平台、OTA、复杂自动化规则、多租户。不得因此破坏多设备扩展接口。
+
+## 9. 系统验收
+真实硬件完成：传感器 → STM32 → UART → ESP8266 → Wi-Fi → EMQX → Qt → SQLite → UI。模拟器用于模块开发，不能代替最终硬件验收。
+
+## 10. 参与项目
+
+移步[Build_Guide.md](\docs\Build_Guide.md)

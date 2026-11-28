@@ -1,0 +1,477 @@
+// MqttWorker.cpp — 接收管线（八步校验 → 归一化 → 持久化 → 信号）与命令发布路径。
+//
+// 幂等/去重依据（MQTT v1.2 §5/§10）：telemetry/event/response 按 message_id 去重；
+// status 不去重（最后到达者为准）。telemetry 另有数据库主键兜底。
+#include "infrastructure/mqtt/MqttWorker.h"
+
+#include "infrastructure/database/DatabaseManager.h"
+#include "infrastructure/logging/Logger.h"
+#include "infrastructure/mqtt/TopicManager.h"
+#include "infrastructure/protocol/Mappers.h"
+#include "infrastructure/protocol/MessageValidator.h"
+#include "infrastructure/protocol/Registries.h"
+
+#include <QDateTime>
+#include <QMetaEnum>
+#include <QUuid>
+#include <QVariant>
+
+namespace sio {
+
+namespace {
+const char* kSubsystem = "infra.mqtt";
+
+QString newMessageId()
+{
+    // 推荐 小写 UUIDv4（message_id ≤64 字符，标准 36 字符形式合规）
+    return QUuid::createUuid().toString(QUuid::WithoutBraces);
+}
+QString newCommandId()
+{
+    // command_id 受 DATA_SCHEMA §1 ID 格式约束（≤32 字符）→ 32 位十六进制无连字符
+    return QUuid::createUuid().toString(QUuid::Id128);
+}
+
+bool isQueryCommandName(const QString& name)
+{
+    const registry::CommandSpec* c = registry::findCommand(name);
+    return c && c->isQuery;
+}
+} // namespace
+
+MqttWorker::MqttWorker(DatabaseManager& db, QObject* parent)
+    : QObject(parent)
+    , m_devices(db, QStringLiteral("mqtt"))
+    , m_events(db, QStringLiteral("mqtt"))
+    , m_telemetry(db, QStringLiteral("mqtt"))
+    , m_commands(db, QStringLiteral("mqtt"))
+{
+    m_client = new QMqttClient(this);
+    m_client->setProtocolVersion(QMqttClient::MQTT_3_1_1);
+    m_client->setCleanSession(true); // MQTT §1 冻结
+    connect(m_client, &QMqttClient::connected, this, &MqttWorker::onConnected);
+    connect(m_client, &QMqttClient::disconnected, this, &MqttWorker::onDisconnected);
+    connect(m_client, &QMqttClient::errorChanged, this, &MqttWorker::onError);
+    connect(m_client, &QMqttClient::messageReceived, this, &MqttWorker::onMessage);
+
+    m_reconnectTimer = new QTimer(this);
+    m_reconnectTimer->setSingleShot(true);
+    connect(m_reconnectTimer, &QTimer::timeout, this, [this]() {
+        if (!m_stopping) {
+            INFRA_LOG.info(QStringLiteral("重连尝试（backoff=%1ms）").arg(m_backoffMs));
+            m_client->connectToHost();
+        }
+    });
+
+    m_tickTimer = new QTimer(this);
+    m_tickTimer->setInterval(250);
+    connect(m_tickTimer, &QTimer::timeout, this, &MqttWorker::tick);
+}
+
+MqttWorker::~MqttWorker()
+{
+    stop();
+}
+
+void MqttWorker::startConnect(const MqttConfig& config)
+{
+    auto v = config.validate();
+    if (!v.isOk()) {
+        emit errorOccurred(v.error());
+        return;
+    }
+    m_config = config;
+    m_stopping = false;
+    m_backoffMs = m_config.reconnectInitialMs;
+    m_client->setHostname(m_config.host);
+    m_client->setPort(m_config.port);
+    m_client->setUsername(m_config.username);
+    m_client->setPassword(m_config.password);
+    m_client->setKeepAlive(m_config.keepAliveSec);
+    m_client->setClientId(m_config.generateClientId()); // 每次启动重新生成
+    INFRA_LOG.info(QStringLiteral("连接 Broker：%1").arg(m_config.maskedDescription()));
+    m_client->connectToHost();
+    m_tickTimer->start();
+}
+
+void MqttWorker::stop()
+{
+    if (!m_stopping) {
+        m_stopping = true;
+        m_reconnectTimer->stop();
+        m_tickTimer->stop();
+        if (m_client && m_client->state() != QMqttClient::Disconnected)
+            m_client->disconnectFromHost();
+    }
+}
+
+void MqttWorker::subscribeAll()
+{
+    // CleanSession=true：每次连接后必须重新订阅（MQTT §1）
+    for (QMqttSubscription* old : m_subscriptions)
+        old->deleteLater();
+    m_subscriptions.clear();
+    for (const QString& filter : TopicManager::subscriptionFilters()) {
+        QMqttSubscription* sub = m_client->subscribe(filter, 1); // QoS 1
+        if (!sub)
+            INFRA_LOG.error(QStringLiteral("订阅失败：%1").arg(filter));
+        else
+            m_subscriptions.append(sub);
+    }
+}
+
+void MqttWorker::onConnected()
+{
+    m_connected = true;
+    m_backoffMs = m_config.reconnectInitialMs; // 成功连接后复位退避
+    subscribeAll();
+    emit connectionStateChanged(true);
+    INFRA_LOG.info(QStringLiteral("Broker 已连接，订阅完成（4 过滤器，QoS1）"));
+}
+
+void MqttWorker::onDisconnected()
+{
+    m_connected = false;
+    emit connectionStateChanged(false);
+    INFRA_LOG.warn(QStringLiteral("Broker 连接断开"));
+    if (!m_stopping)
+        scheduleReconnect();
+}
+
+void MqttWorker::scheduleReconnect()
+{
+    // 指数退避：初始 1 秒，倍增，上限 60 秒（MQTT §10；参数来自配置）
+    m_reconnectTimer->start(m_backoffMs);
+    m_backoffMs = qMin(m_backoffMs * qMax(2, m_config.reconnectMultiplier),
+                       m_config.reconnectMaxMs);
+}
+
+void MqttWorker::onError(QMqttClient::ClientError error)
+{
+    if (error == QMqttClient::ClientError::NoError)
+        return;
+    // 统一映射为注册码 4002（mqtt_disconnected 类；语义细节进 detail）
+    static const QMetaEnum meta = QMetaEnum::fromType<QMqttClient::ClientError>();
+    emitError(4002, QStringLiteral("MQTT 客户端错误：%1").arg(meta.valueToKey(int(error))),
+              true);
+}
+
+void MqttWorker::onMessage(const QByteArray& message, const QMqttTopicName& topic)
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const QString t = topic.name();
+    ValidateResult v = m_validator.validate(t, message);
+    if (!v.ok) {
+        logReject(t, v.failure);
+        // Qt 自检 schema_mismatch → 写事件（DB §4.3）；device 取 Topic 段；
+        // Topic 亦不合法 → 仅记日志。
+        if (v.failure.schemaMismatch) {
+            ParsedTopic p;
+            if (TopicManager::parse(t, &p)) {
+                PlannedEvent ev;
+                ev.deviceId = p.deviceId;
+                ev.eventType = QStringLiteral("schema_mismatch");
+                ev.severity = QStringLiteral("error");
+                ev.message = QStringLiteral("接收校验第 %1 步失败：%2")
+                                 .arg(v.failure.step)
+                                 .arg(v.failure.detail);
+                ev.occurredAtUtcMs = now;
+                ev.rawJson = QString::fromUtf8(message);
+                auto ins = m_devices.registerIfMissing(p.deviceId);
+                if (!ins.isOk())
+                    INFRA_LOG.error(QStringLiteral("registerIfMissing 失败: %1")
+                                        .arg(ins.error().toString()));
+                auto r = m_events.insert(ev);
+                if (!r.isOk())
+                    INFRA_LOG.error(QStringLiteral("schema_mismatch 事件落库失败: %1")
+                                        .arg(r.error().toString()));
+            }
+        }
+        return;
+    }
+
+    switch (v.message.type) {
+    case MsgType::Telemetry:
+        handleTelemetry(v.message, message, now);
+        break;
+    case MsgType::Status:
+        handleStatus(v.message, message, now);
+        break;
+    case MsgType::Event:
+        handleEvent(v.message, message, now);
+        break;
+    case MsgType::Response:
+        handleResponse(v.message, message, now);
+        break;
+    case MsgType::Command:
+        // Qt 不应收到 command（发布方向）；防御性记录。
+        INFRA_LOG.warn(QStringLiteral("收到 command 类型消息（Qt 非接收方），忽略：%1").arg(t));
+        break;
+    }
+}
+
+void MqttWorker::logReject(const QString& topic, const ValidationFailure& f) const
+{
+    INFRA_LOG.warn(QStringLiteral("丢弃消息 topic=%1 step=%2 code=%3: %4")
+                       .arg(topic)
+                       .arg(f.step)
+                       .arg(f.code, f.detail));
+}
+
+void MqttWorker::emitError(int code, const QString& message, bool retryable,
+                           const QString& detail)
+{
+    emit errorOccurred(AppError::make(code, message, QLatin1String(kSubsystem),
+                                      retryable, detail));
+}
+
+// ---------------------------------------------------------------- telemetry
+
+void MqttWorker::handleTelemetry(const ValidatedMessage& msg, const QByteArray& raw,
+                                 qint64 now)
+{
+    // 幂等（message_id；telemetry 范围，MQTT §10）
+    if (!m_dedup.firstTime(msg.topicDeviceId, msg.messageId)) {
+        INFRA_LOG.debug(QStringLiteral("telemetry 重复投递已跳过：%1").arg(msg.messageId));
+        return;
+    }
+
+    TelemetryMapping mapping = mapTelemetry(msg, now);
+
+    // 序列间隙只做丢失检测统计（UART §2.1 / DB §4.2）
+    const auto seqOut = m_seqTracker.sample(msg.topicDeviceId, mapping.data.sequence);
+    if (seqOut.gap > 0)
+        INFRA_LOG.debug(QStringLiteral("sequence 跳号 %1（device=%2）丢失检测统计")
+                            .arg(seqOut.gap)
+                            .arg(msg.topicDeviceId));
+
+    // sensor_error 事件候选 → 60 s 限频（同一 device+sensor 至多 1 条，DB §4.3）
+    QList<PlannedEvent> kept;
+    for (const PlannedEvent& ev : mapping.sensorErrorCandidates) {
+        if (ev.rateKey.isEmpty() || m_sensorErrorLimiter.allow(ev.rateKey, now))
+            kept.append(ev);
+    }
+
+    auto out = m_telemetry.insertTelemetry(mapping.data,
+                                           QString::fromUtf8(raw), kept);
+    if (!out.isOk()) {
+        // db_write_failed：错误通道上报；库不可写时事件无法落库（DB §4.3），仅日志
+        INFRA_LOG.error(QStringLiteral("遥测落库失败: %1").arg(out.error().toString()));
+        emitError(out.error().code(), QStringLiteral("遥测落库失败"), true,
+                  out.error().detail());
+    } else if (out.value().duplicate) {
+        INFRA_LOG.debug(QStringLiteral("telemetry 幂等跳过（DB 主键冲突）：%1")
+                            .arg(mapping.data.messageId));
+    }
+    // 无论落库成败，实时信号照发（实时视图不因存储故障中断；错误另经 errorOccurred）
+    emit telemetryReceived(mapping.data);
+}
+
+// ---------------------------------------------------------------- status
+
+void MqttWorker::handleStatus(const ValidatedMessage& msg, const QByteArray& raw,
+                              qint64 now)
+{
+    Q_UNUSED(raw);
+    // status 不做 message_id 去重（MQTT §5 冻结；遗嘱 message_id 会话内固定）
+    DeviceStatus st = mapStatus(msg, now);
+
+    DeviceStatusApply apply;
+    apply.deviceId = st.deviceId;
+    apply.state = st.state;
+    apply.firmwareVersion = st.firmwareVersion;
+    apply.receivedAtUtcMs = now;
+    auto out = m_devices.applyStatus(apply);
+    if (!out.isOk()) {
+        INFRA_LOG.error(QStringLiteral("status 应用失败: %1").arg(out.error().toString()));
+        emitError(out.error().code(), QStringLiteral("status 落库失败"), true,
+                  out.error().detail());
+    }
+    emit deviceStatusChanged(st);
+}
+
+// ---------------------------------------------------------------- event
+
+void MqttWorker::handleEvent(const ValidatedMessage& msg, const QByteArray& raw,
+                             qint64 now)
+{
+    // 幂等（message_id；event 范围）
+    if (!m_dedup.firstTime(msg.topicDeviceId, msg.messageId))
+        return;
+
+    DeviceEvent ev = mapEvent(msg, now);
+    // 事件也是"通过校验的网关消息"→ last_seen 更新（DB §4.1）
+    auto touch = m_devices.touchFromGateway(msg.topicDeviceId, now);
+    if (!touch.isOk())
+        INFRA_LOG.error(QStringLiteral("event touch 失败: %1").arg(touch.error().toString()));
+
+    auto ins = m_events.insertMqttEvent(ev.deviceId, ev.eventType, ev.severity,
+                                        ev.message,
+                                        ev.occurredAtUtc.isValid()
+                                            ? ev.occurredAtUtc.toMSecsSinceEpoch()
+                                            : now,
+                                        QString::fromUtf8(raw));
+    if (!ins.isOk())
+        emitError(ins.error().code(), QStringLiteral("event 落库失败"), true,
+                  ins.error().detail());
+    emit eventReceived(ev);
+}
+
+// ---------------------------------------------------------------- response
+
+void MqttWorker::handleResponse(const ValidatedMessage& msg, const QByteArray& raw,
+                                qint64 now)
+{
+    // 幂等（message_id；response 范围）
+    if (!m_dedup.firstTime(msg.topicDeviceId, msg.messageId))
+        return;
+
+    CommandResponse resp = mapResponse(msg, now);
+    const QString rawText = QString::fromUtf8(raw);
+
+    // last_seen 更新（response 亦可触发，DB §4.1）
+    auto touch = m_devices.touchFromGateway(msg.topicDeviceId, now);
+    if (!touch.isOk())
+        INFRA_LOG.error(QStringLiteral("response touch 失败: %1").arg(touch.error().toString()));
+
+    // 查询类 success 的 data 结构校验（MQTT §7.3；命令名取自关联的 command_history）
+    auto rowRes = m_commands.find(resp.commandId);
+    if (rowRes.isOk() && rowRes.value().has_value() && resp.result == QStringLiteral("success")
+        && !resp.data.isEmpty()) {
+        const CommandHistoryRow& row = *rowRes.value();
+        if (isQueryCommandName(row.command)) {
+            // 从 raw 重放解析 data 做结构校验
+            json::ParseResult pr = json::parse(raw); // raw 已是 QByteArray
+            if (pr.ok) {
+                QString err;
+                if (!validateResponseDataForCommand(row.command,
+                                                    pr.value.key(QStringLiteral("data")),
+                                                    &err)) {
+                    INFRA_LOG.warn(QStringLiteral("查询响应 data 结构校验失败（%1）: %2")
+                                       .arg(row.command, err));
+                }
+            }
+        }
+    }
+
+    if (m_book.contains(resp.commandId)) {
+        // pending → 终态迁移（DB §4.4）
+        auto done = m_commands.completePending(resp.commandId, resp.result, rawText, now);
+        if (!done.isOk()) {
+            INFRA_LOG.error(QStringLiteral("命令完成落库失败: %1").arg(done.error().toString()));
+            emitError(done.error().code(), QStringLiteral("命令终态落库失败"), true,
+                      done.error().detail());
+            return;
+        }
+        if (!done.value()) {
+            // 并发竞争：pending 已由超时迁移 → 按迟到处理
+            auto late = m_commands.appendLateResponse(resp.commandId, rawText);
+            Q_UNUSED(late);
+        } else {
+            m_book.remove(resp.commandId);
+        }
+        emit commandResponseReceived(resp);
+        return;
+    }
+
+    auto rowRes2 = m_commands.find(resp.commandId);
+    if (rowRes2.isOk() && rowRes2.value().has_value()) {
+        const CommandHistoryRow& row = *rowRes2.value();
+        if (row.status == QStringLiteral("pending")) {
+            // 进程重启后 Book 为空、库中仍 pending → 仍可迁移（响应先于超时到达）
+            auto done = m_commands.completePending(resp.commandId, resp.result,
+                                                   rawText, now);
+            if (done.isOk() && done.value())
+                emit commandResponseReceived(resp);
+            return;
+        }
+        // 迟到响应：追加记录，不改已呈现终态（DB §4.4）
+        auto late = m_commands.appendLateResponse(resp.commandId, rawText);
+        if (!late.isOk())
+            INFRA_LOG.warn(QStringLiteral("迟到响应记录失败: %1").arg(late.error().toString()));
+        emit commandResponseReceived(resp); // UI 可提示"迟到响应"
+        INFRA_LOG.info(QStringLiteral("迟到响应已记录（command_id=%1，终态=%2）")
+                           .arg(resp.commandId, row.status));
+        return;
+    }
+
+    // 无法关联任何 pending/历史命令：仅记录，不驱动状态迁移（J6/Q6）
+    INFRA_LOG.warn(QStringLiteral("无法关联的 response（command_id=%1）——仅记录")
+                       .arg(resp.commandId));
+}
+
+// ---------------------------------------------------------------- command publish
+
+void MqttWorker::handlePublishCommand(const CommandRequest& requestIn)
+{
+    CommandRequest request = requestIn;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (request.commandId.isEmpty())
+        request.commandId = newCommandId(); // command_id 由 Qt 生成（可由调用方预生成）
+
+    // pending 软上限（超出拒绝发布——同设备并发闸门；UI 侧 SHOULD 已禁用入口）
+    if (m_book.pendingCount(request.deviceId) >= m_config.maxPendingPerDevice) {
+        emitError(5004,
+                  QStringLiteral("设备 %1 pending 命令已达上限 %2，拒绝发布")
+                      .arg(request.deviceId)
+                      .arg(m_config.maxPendingPerDevice),
+                  false);
+        return;
+    }
+
+    const QString messageId = newMessageId();
+    auto env = buildCommandEnvelope(request, now, messageId);
+    if (!env.isOk()) {
+        emitError(env.error().code(), env.error().message(), false, env.error().detail());
+        return;
+    }
+
+    // 先落 pending（不可发出未跟踪的命令），再发布（DB §4.4）
+    auto ins = m_commands.insertPending(request, env.value().requestJson, now);
+    if (!ins.isOk()) {
+        INFRA_LOG.error(QStringLiteral("pending 落库失败: %1").arg(ins.error().toString()));
+        emitError(ins.error().code(), QStringLiteral("命令 pending 落库失败"), true,
+                  ins.error().detail());
+        return;
+    }
+
+    const qint32 rc = m_client->publish(env.value().topic, env.value().json,
+                                        /*qos=*/1, /*retain=*/false);
+    if (rc == 0) {
+        // 发布立即失败：本地置 timeout 并按超时语义通知（与本地超时同一呈现路径）
+        auto to = m_commands.markTimeout(request.commandId, now);
+        if (!to.isOk())
+            INFRA_LOG.error(QStringLiteral("publish 失败后置 timeout 失败: %1")
+                                .arg(to.error().toString()));
+        CommandResponse resp;
+        resp.commandId = request.commandId;
+        resp.result = QStringLiteral("timeout");
+        resp.errorCode = 1006;
+        resp.message = QStringLiteral("本地发布失败（MQTT 未入队）");
+        emit commandResponseReceived(resp);
+        emitError(5004, QStringLiteral("命令发布失败（publish 返回 0）"), true);
+        return;
+    }
+
+    m_book.start(request, messageId, now);
+    INFRA_LOG.info(QStringLiteral("命令已发布 device=%1 command=%2 command_id=%3 "
+                                  "（超时 %4 ms）")
+                       .arg(request.deviceId, request.command, request.commandId)
+                       .arg(m_config.commandTimeoutMs));
+}
+
+void MqttWorker::tick()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    for (auto& hit : m_book.expire(now, m_config.commandTimeoutMs)) {
+        // Qt 本地超时判定（INTERFACE_CONTRACTS：自发布起算，> 5000ms 默认）
+        auto to = m_commands.markTimeout(hit.commandId, now);
+        if (!to.isOk())
+            INFRA_LOG.error(QStringLiteral("timeout 落库失败: %1").arg(to.error().toString()));
+        emit commandResponseReceived(hit.response); // UI 呈现 timeout 态
+        INFRA_LOG.info(QStringLiteral("命令本地超时 command_id=%1 device=%2")
+                           .arg(hit.commandId, hit.deviceId));
+    }
+}
+
+} // namespace sio

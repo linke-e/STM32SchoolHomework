@@ -1,6 +1,6 @@
 # TV-PAYLOAD — 六类 UART payload 向量组
 
-**向量集版本：** 1.0.0 | **依据：** UART_PROTOCOL.md v1.1 §4–§5、DATA_SCHEMA.md v1.1 | **模式：** SIMULATED
+**向量集版本：** 1.2.0 | **依据：** UART_PROTOCOL.md v1.2 §4–§5、DATA_SCHEMA.md v1.2 | **模式：** SIMULATED
 
 ## 清单
 

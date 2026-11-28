@@ -1,0 +1,19 @@
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 1: tst_migration
+1/7 Test #1: tst_migration ....................   Passed    0.59 sec
+    Start 2: tst_repository
+2/7 Test #2: tst_repository ...................   Passed    2.45 sec
+    Start 3: tst_protocol_validation
+3/7 Test #3: tst_protocol_validation ..........   Passed    0.21 sec
+    Start 4: tst_command_flow
+4/7 Test #4: tst_command_flow .................   Passed    0.55 sec
+    Start 5: tst_queryplans
+5/7 Test #5: tst_queryplans ...................   Passed    5.57 sec
+    Start 6: tst_wal_recovery
+6/7 Test #6: tst_wal_recovery .................   Passed    0.72 sec
+    Start 7: harness_tvdb_product
+7/7 Test #7: harness_tvdb_product .............   Passed    1.58 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =  11.70 sec

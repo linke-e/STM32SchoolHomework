@@ -1,6 +1,6 @@
 # 测试向量集（TV-*）— 格式规范与索引
 
-**向量集版本：** 1.0.0 | **维护者：** Agent 05 | **依据：** TEST_PLAN.md v1.1《测试向量 ID 规范》
+**向量集版本：** 1.2.0 | **维护者：** Agent 05 | **依据：** TEST_PLAN.md v1.2《测试向量 ID 规范》（向量集与协议基线同号，冻结规则）
 
 ## 目录
 
@@ -18,7 +18,7 @@
 ```json
 {
   "domain": "TV-CRC",
-  "vector_set_version": "1.0.0",
+  "vector_set_version": "1.2.0",
   "created": "2026-11-27",
   "owner": "Agent 05",
   "doc_basis": { "UART_PROTOCOL.md": "1.1.0" },
@@ -56,8 +56,8 @@
 ## 执行
 
 ```bash
-python tests/runners/run_vectors.py                    # 全量
-python tests/runners/run_vectors.py --domain TV-CRC    # 单域
+python -I -B tests/runners/run_vectors.py                    # 全量
+python -I -B tests/runners/run_vectors.py --domain TV-CRC    # 单域
 ```
 
 执行器：`tools/simulators/protocol/`（参考实现 / test oracle）。
@@ -65,11 +65,12 @@ TV-DB 当前对 `tests/db_fixture/migration_001_reference.sql`（Agent 05 维护
 **测试 fixture**，镜像 DATABASE_SCHEMA v1.1 §2–§3）执行；Agent 03 交付正式
 迁移脚本后应切换 `--impl product` 复跑同组向量。
 
-## 规则（引自 TEST_PLAN.md v1.1，重申约束力）
+## 规则（引自 TEST_PLAN.md v1.2，重申约束力）
 
 - 每条向量记录 ID、输入、预期输出、依据文档版本；协议升级时由 Agent 05 核对受影响向量并升版。
 - 向量与实现不符：先判定文档缺陷（ADR/报告 Agent 00）或实现缺陷（缺陷流程）；
   **禁止为通过测试私改向量或协议**。
-- 带 `interpretation` 的向量表示 v1.1 文档未完全冻结该细节，本向量集采用文中所述的
-  显式解释性约定，并已在测试报告"未解决问题"清单中提交 Agent 00 确认；确认结果
-  回填后向量随之升版。
+- 带 `interpretation` 的向量均为 **已裁决回填**（ADR-0003 J1–J7，2026-11-27）：
+  历史'待确认'字样已清除（REVIEW_T05-001 CR-05-19）；执行器自动检测残留并
+  列入报告。v1.2 升版明细见 REVIEW_T05-001 §6（TV-FRAME-021 起、
+  TV-PAYLOAD-034 起、TV-MQTT-027 起、TV-CMD-021 起、TV-DB-015 起）。
