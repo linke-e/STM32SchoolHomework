@@ -1,0 +1,23 @@
+=== docker compose ps ===
+NAME                STATUS              CONFIG FILES
+docker              running(3)          D:\hummingbird\manifest\docker\docker-compose.yml
+emqx | emqx/emqx:6.3.3 | Up About a minute (healthy) | 0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp, 0.0.0.0:18083->18083/tcp, [::]:18083->18083/tcp
+
+=== docker exec emqx emqx ctl status ===
+Node 'emqx@172.20.0.2' 6.3.3 is started
+
+=== image provenance ===
+repo=emqx/emqx tag=6.3.3 id=54778dba62a5 size=473MB
+containerd image digest (docker system info via ctr not needed; manifest digest verified at fetch): sha256:49f057d009522207019dc0ae7a19460553f2928753e3cea437855efc7fe574bc
+
+=== port listen check (Windows host) ===
+  TCP    0.0.0.0:1883           0.0.0.0:0              LISTENING
+  TCP    0.0.0.0:18083          0.0.0.0:0              LISTENING
+  TCP    [::]:1883              [::]:0                 LISTENING
+  TCP    [::]:18083             [::]:0                 LISTENING
+  TCP    [::1]:1883             [::]:0                 LISTENING
+  TCP    [::1]:18083            [::]:0                 LISTENING
+
+=== dashboard API ===
+Node emqx@172.20.0.2 is started
+emqx is running

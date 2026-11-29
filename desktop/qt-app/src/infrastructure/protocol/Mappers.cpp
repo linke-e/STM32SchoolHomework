@@ -4,6 +4,7 @@
 #include "infrastructure/protocol/Registries.h"
 
 #include <QDateTime>
+#include <QTimeZone>
 #include <QVariant>
 #include <QVariantList>
 #include <QVariantMap>
@@ -18,7 +19,7 @@ QDateTime tsFromMs(bool hasValue, qint64 ms)
 {
     if (!hasValue)
         return QDateTime(); // 无效 QDateTime（= 协议 timestamp_utc_ms=null）
-    return QDateTime::fromMSecsSinceEpoch(ms, Qt::UTC);
+    return QDateTime::fromMSecsSinceEpoch(ms, QTimeZone::utc());
 }
 
 QVariantMap objectToVariantMap(const json::Value& obj)
@@ -57,7 +58,7 @@ TelemetryMapping mapTelemetry(const ValidatedMessage& msg, qint64 receivedAtUtcM
     TelemetryMapping out;
     out.data.deviceId = msg.topicDeviceId;
     out.data.messageId = msg.messageId;
-    out.data.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAtUtcMs, Qt::UTC);
+    out.data.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAtUtcMs, QTimeZone::utc());
     out.data.deviceTimestampUtc =
         tsFromMs(msg.hasDeviceTimestamp, msg.deviceTimestampUtcMs);
 
@@ -83,7 +84,9 @@ TelemetryMapping mapTelemetry(const ValidatedMessage& msg, qint64 receivedAtUtcM
             const json::Value& em = s.key(QStringLiteral("error_message"));
             if (em.isString())
                 sd.errorMessage = em.toString();
-            // status≠ok：metrics 恒空；生成 sensor_error 事件候选（DB §4.3）
+            // status≠ok：metrics 恒空；生成 sensor_error 事件候选
+        // （口径 = ADR-0005 J7：事件由 status≠ok 或"ok 且存在越界 metric"触发；
+        // 未注册 metric 键仅 WARNING 不触发事件）
             out.data.sensors.append(sd);
             PlannedEvent ev;
             ev.deviceId = out.data.deviceId;
@@ -155,7 +158,7 @@ DeviceStatus mapStatus(const ValidatedMessage& msg, qint64 receivedAtUtcMs)
 {
     DeviceStatus st;
     st.deviceId = msg.topicDeviceId;
-    st.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAtUtcMs, Qt::UTC);
+    st.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAtUtcMs, QTimeZone::utc());
     const json::Value& data = msg.data();
     st.state = data.key(QStringLiteral("state")).toString();
     const json::Value& fw = data.key(QStringLiteral("firmware_version"));
@@ -177,7 +180,7 @@ DeviceEvent mapEvent(const ValidatedMessage& msg, qint64 receivedAtUtcMs)
     // occurred_at：设备时间戳有效用之；否则用接收时刻（NOT NULL 约束）
     const qint64 occurredMs =
         msg.hasDeviceTimestamp ? msg.deviceTimestampUtcMs : receivedAtUtcMs;
-    ev.occurredAtUtc = QDateTime::fromMSecsSinceEpoch(occurredMs, Qt::UTC);
+    ev.occurredAtUtc = QDateTime::fromMSecsSinceEpoch(occurredMs, QTimeZone::utc());
     return ev;
 }
 

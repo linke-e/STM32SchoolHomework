@@ -1,11 +1,13 @@
 # Qt Infrastructure → Business API 使用说明
 
-**版本：** 0.3.0 | **Owner：** Agent 03 | **对应实现：** `desktop/qt-app/src/`（M1 交付）
-**头文件状态：** `MqttService` 方法/信号集与领域模型结构 [FROZEN]（INTERFACE_CONTRACTS v1.2）；`Result/Page/AppError` 头文件与下述 PENDING 约定为 Agent 03 提交稿，**待 Agent 00 批准转 FROZEN**。
+**版本：** 0.3.1 | **Owner：** Agent 03 | **对应实现：** `desktop/qt-app/src/`（M1 交付；M1 审查后修订）
+**头文件状态：** `MqttService` 方法/信号集、`Result/Page/AppError`、`DomainModels.h` 及 Repository 方法集与查询语义（§2/§6）**全部 [FROZEN]**（ADR-0005 J4，INTERFACE_CONTRACTS 升 1.2.1）。错误码 5003/5004/5005 已经 ADR-0005 J3 注册（DATA_SCHEMA v1.2.1 §5）。
 
 ## 1. 构建与测试（复现命令）
 
 环境：VS2026 x64 开发提示符（或注入 `D:\BuildRequire\Qt\_src\msvc_env.sh` 所载 INCLUDE/LIB/PATH，工具集 14.52.36725）+ Qt kit `D:/BuildRequire/Qt/6.11.2/msvc2022_64`（已含自构建 Qt6Mqtt，见 O3 记录）。
+
+**配方 A（审查/复现；仓库内全新构建）**——Agent 00 已按此独立复现（configure 7.8 s + build 34.7 s + ctest 7/7）：
 
 ```bat
 cd /d E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app
@@ -14,10 +16,40 @@ cmake -G Ninja -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl ^
       -DCMAKE_PREFIX_PATH=D:/BuildRequire/Qt/6.11.2/msvc2022_64 ^
       -S . -B build
 cmake --build build --parallel 8
-ctest --output-on-failure          REM 7 个测试（含慢测，总计约 12 s）
+ctest --output-on-failure          REM 7 个测试（含慢测，总计约 6–12 s）
 ```
 
-坑位备忘（必读）：① 必须**先 cd 再用相对路径** `-S . -B build`（vcvars 环境 + 中文绝对路径参数会触发 cmake 启动崩溃）；② `-DCMAKE_C/CXX_COMPILER=cl` 必须显式；③ 工具集必须 14.52。详见 O3 记录 §3。
+**配方 B（日常增量开发；推荐）**——仓库内增量构建存在已知限制（见坑位④），
+经 ASCII junction 规避：
+
+```bat
+:: 一次性创建 junction（已存在则跳过）
+mklink /J D:\BuildRequire\qtapp_src ^
+    "E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app"
+
+:: 全 ASCII 路径下 configure/build（相对或绝对路径均安全，regen 不崩）
+cd /d D:\BuildRequire
+cmake -G Ninja -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl ^
+      -DCMAKE_BUILD_TYPE=Release ^
+      -DCMAKE_PREFIX_PATH=D:/BuildRequire/Qt/6.11.2/msvc2022_64 ^
+      -S qtapp_src -B Qt/_src/qtapp-build
+cmake --build Qt/_src/qtapp-build --parallel 8
+
+:: ctest：junction 构建必须先设置仓库根环境变量（见坑位⑤）
+set SIO_REPO_ROOT=E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统
+D:\BuildRequire\Qt\Tools\CMake_64\bin\ctest.exe --output-on-failure ^
+    --test-dir D:\BuildRequire\Qt\_src\qtapp-build
+```
+
+坑位备忘（必读）：
+① 必须**先 cd 再用相对路径**（vcvars 环境 + 中文绝对路径作 cmake `-S/-B` 参数会触发启动崩溃 0xC0000409——Agent 00 独立复现，CR-T03-1 勘误）；
+② `-DCMAKE_C/CXX_COMPILER=cl` 必须显式；
+③ 工具集必须 14.52；
+④ **仓库内增量构建限制**：CMake（重）生成后的 build 目录，一旦 ninja 触发 `--regenerate-during-build`（如 CMakeLists 变更），会以内嵌的中文绝对路径重跑 cmake → 同样崩溃。规避：删除 `build/` 重新全新 configure（配方 A），或改用配方 B；
+⑤ **junction 构建跑 ctest 须设 `SIO_REPO_ROOT` 环境变量**：测试以编译期宏推导仓库根（`tests/../../..`），跨 junction 根回溯会失效（且 cmake 的 `get_filename_component(... REALPATH)` 实测不解析 Windows junction）；测试进程运行时优先读该环境变量（`vectorPath()/repoRoot()`），in-repo 构建（配方 A）无需设置。
+详见 O3 记录 §3。
+
+> **告警基线（CR-T03-2，2026-11-28）**：产品与测试全量构建 **0 告警**（M1 审查记录的 18 条——C4267×6/C4834×5/C4996×6/C4100×1——已全部清理：qsizetype 显式窄化、[[nodiscard]] 显式弃置、QTimeZone::utc() 替换弃用重载、移除未用参数）。回归基线：新增告警须在合并前清零或在构建文档声明豁免。
 
 ## 2. 公共 API 一览（Business/Presentation 只允许使用这些入口）
 
@@ -93,16 +125,19 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
 - 样例：`desktop/qt-app/config/qt-app.ini.example`。**凭据不进 Git**（默认路径在仓库外；密码日志经 `maskSecret` 掩码）。
 - 关键默认值与校验：keepAlive 15–120 s；commandTimeoutMs 必须 >4200（默认 5000）；重连 1s×2 上限 60s；clientId 每次启动重新生成（`desktop_<8hex>`）。
 
-## 8. PENDING 项清单（随本包提交 Agent 00 批准）
+## 8. 提交审批项处置结果（ADR-0005 J2–J7，全部关闭）
 
-| 项 | 现状 | 批准后动作 |
-|---|---|---|
-| `common/AppError.h`、`common/Result.h`、`common/Page.h` | PENDING（结构见代码；错误码/游标分页/钳制常量如本文档） | 转 FROZEN |
-| `domain/DomainModels.h`（struct 形状 FROZEN） | 外加 namespace `sio`、metatype 声明、相等比较 | 确认打包方式 |
-| Repository 方法集与查询语义 | PENDING（§6） | 转 FROZEN |
-| 错误码 5003/5004/5005 | 未注册（按 DATA_SCHEMA §5 未注册码规则使用） | 经新 ADR 正式登记（编号顺延，ADR-0004 已被占用） |
-| `src/main.cpp`（最小引导）与 `desktop/qt-app/CMakeLists.txt`（qt-app 根构建文件） | Agent 03 临时创建 | 请 Agent 00 指派正式维护者 |
-| Qt 6.11.2 替代字面"Qt 6.0"基线 | O3 记录 §1 | 请 Agent 00 确认/ADR 追认 |
+| 原提交项 | 处置 |
+|---|---|
+| `common/AppError.h`、`Result.h`、`Page.h` | **转 FROZEN**（ADR-0005 J4） |
+| `domain/DomainModels.h` 打包方式（namespace sio + metatype + operator==） | **批准**（ADR-0005 J4） |
+| Repository 方法集与查询语义 | **按 §2/§6 冻结**（ADR-0005 J4；INTERFACE_CONTRACTS 升 1.2.1） |
+| 错误码 5003/5004/5005 | **已注册**（ADR-0005 J3 → DATA_SCHEMA v1.2.1 §5） |
+| `qt-app/CMakeLists.txt` 维护者 | **指派 Agent 03**（ADR-0005 J5） |
+| `src/main.cpp` 维护者 | **指派 Agent 04**（接管装配时起，ADR-0005 J5） |
+| Qt 6.11.2 替代字面"Qt 6.0"基线 | **追认**（ADR-0005 J2；安全补丁升版走 minor ADR） |
+| schema_version 主版本字符串比较 | **追认为裁决**（ADR-0005 J6） |
+| sensor_error 事件口径 | **确认现行实现正确**（ADR-0005 J7） |
 
 ## 9. 已知限制与风险
 

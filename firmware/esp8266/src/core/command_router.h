@@ -32,6 +32,14 @@ namespace gw {
 
 class CommandRouter {
 public:
+    // 缓存条目 data 状态（§11"最终 response 仍在缓存"的实现语义）
+    enum DataState : uint8_t {
+        DS_NONE = 0,   // 响应无 data（拒绝/超时/非查询）
+        DS_CACHED,     // data 在池中（可逐字节重发）
+        DS_DROPPED,    // data 曾有但已不可得（池逐出/超上限）→ 重复到达丢弃+记录
+    };
+
+public:
     typedef void (*SendUartFn)(void* ctx, const uint8_t* frame, uint16_t len);
     typedef void (*LogFn)(void* ctx, const char* line);
     typedef void (*MsgIdFn)(char out[37]);    // 生成 UUIDv4 形式 message_id
@@ -56,8 +64,9 @@ public:
 
     void tick(uint32_t now);
 
-    // 幂等缓存查询（测试辅助）
+    // 幂等缓存查询（测试/诊断辅助）
     bool cache_contains(const char* command_id) const;
+    uint8_t cache_size() const;
 
 private:
     enum PendingKind : uint8_t {
@@ -69,7 +78,9 @@ private:
 
     struct CacheEntry {
         bool used;
-        bool data_oversize;       // 查询响应 data 超缓存上限 → 条目不可重发
+        uint8_t data_state;       // DS_NONE / DS_CACHED / DS_DROPPED（见下）
+        int8_t data_slot;         // DS_CACHED：data 池槽号
+        uint16_t data_len;
         char command_id[33];
         char message_id[65];
         uint8_t result;
@@ -79,8 +90,6 @@ private:
         uint32_t applied_interval;
         int64_t ts;               // 原始响应的时间字段（重发逐字节一致）
         uint32_t uptime;
-        uint16_t data_len;
-        char data[GW_CMDCACHE_DATA_CAP];
         uint32_t last_used;       // LRU 序
     };
 
@@ -133,7 +142,15 @@ private:
     uint32_t now_last_; // 最近入口时刻（core 层不依赖 Arduino millis()）
 
     CacheEntry cache_[GW_CMDCACHE_DEPTH];
+    // 查询响应 data 池（4×512 B，独立 LRU；被重用/逐出后对应条目降级为
+    // DS_DROPPED——重复到达按 §11"否则丢弃并记录"，不再转发 UART）
+    uint8_t data_pool_[GW_CMDCACHE_DATA_SLOTS][GW_CMDCACHE_DATA_CAP];
+    int8_t pool_owner_[GW_CMDCACHE_DATA_SLOTS]; // 持有该槽的 cache 下标，-1=空
     uint32_t cache_clock_; // LRU 访问序
+
+    void pool_release(int8_t slot);
+    int8_t pool_assign(int cache_idx); // 为 cache 下标分配/偷取槽
+    const uint8_t* pool_get(int8_t slot) const { return data_pool_[slot]; }
 };
 
 // UART COMMAND 帧构造（亦供测试直接调用）：返回帧长度，0=失败

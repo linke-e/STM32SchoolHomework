@@ -43,7 +43,8 @@ public:
         return true;
     }
     quint64 duplicates() const { return m_duplicates; }
-    int size() const { return m_order.size(); }
+    // 容量有界（构造参数钳制 ≥64），size_t→int 显式窄化安全（C4267 告警清理）
+    int size() const { return static_cast<int>(m_order.size()); }
 
 private:
     void touch(const QString& k)

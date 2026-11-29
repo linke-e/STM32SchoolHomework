@@ -1,0 +1,28 @@
+[PASS] T1 gateway auth accepted ！ CONNACK rc=0
+[PASS] T2 gateway subscribe own command granted ！ SUBACK={'iot/v1/devices/stm32_001/command': 1}
+[PASS] T3 gateway wildcard subscribe denied (0x80) ！ SUBACK={'iot/v1/devices/stm32_001/command': 1, 'iot/v1/devices/+/telemetry': 128}
+[PASS] T4 desktop auth accepted ！ CONNACK rc=0
+[PASS] T5 desktop wildcard subscribes granted ！ SUBACK={'iot/v1/devices/+/telemetry': 1, 'iot/v1/devices/+/status': 1, 'iot/v1/devices/+/event': 1, 'iot/v1/devices/+/response': 1}
+[PASS] T6 telemetry routed to desktop subscriber ！ desktop received 1 matching/1 total
+[PASS] T7 gateway spoofed-device publish denied ！ desktop got 0 spoof pubs (deny_action=ignore: 床潮卿虹)
+[PASS] T8 command routed to gateway subscriber ！ gateway received 1 matching/1 total
+[PASS] T9 retained status delivered on (re)subscribe ！ retained status received=1 (retain flag=[1])
+[PASS] T10 wrong password rejected ！ CONNACK rc=4
+[PASS] T11 anonymous rejected ！ CONNACK rc=5
+[PASS] T12 unknown user rejected ！ CONNACK rc=5
+[PASS] T13 desktop subscribe $SYS denied (0x80) ！ SUBACK={'$SYS/#': 128}
+==============================================================
+SMOKE RESULT: PASS  (13 PASS / 0 FAIL)  broker=127.0.0.1:1883
+  PASS T1 gateway auth accepted
+  PASS T2 gateway subscribe own command granted
+  PASS T3 gateway wildcard subscribe denied (0x80)
+  PASS T4 desktop auth accepted
+  PASS T5 desktop wildcard subscribes granted
+  PASS T6 telemetry routed to desktop subscriber
+  PASS T7 gateway spoofed-device publish denied
+  PASS T8 command routed to gateway subscriber
+  PASS T9 retained status delivered on (re)subscribe
+  PASS T10 wrong password rejected
+  PASS T11 anonymous rejected
+  PASS T12 unknown user rejected
+  PASS T13 desktop subscribe $SYS denied (0x80)

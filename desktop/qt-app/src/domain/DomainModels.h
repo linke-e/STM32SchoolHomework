@@ -1,5 +1,5 @@
-// DomainModels.h — Qt 领域模型（头文件状态：结构 [FROZEN]（INTERFACE_CONTRACTS.md v1.2
-// 「Qt 领域模型」）/ 头文件本体 [PENDING] → Agent 00 批准）。
+// DomainModels.h — Qt 领域模型（头文件状态：[FROZEN]，ADR-0005 J4——结构与
+// namespace sio / Q_DECLARE_METATYPE / operator== 打包方式一并批准）。
 //
 // 结构体成员与语义逐字对应 INTERFACE_CONTRACTS v1.2，仅外加：
 //   - namespace sio（打包，不改变结构形状）；

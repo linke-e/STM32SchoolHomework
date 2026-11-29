@@ -1,7 +1,8 @@
 // MqttService.h — Infrastructure → Business 公共 MQTT 服务（INTERFACE_CONTRACTS
 // v1.2「Qt Infrastructure → Business API」：方法集与信号集 [FROZEN]）。
 //
-// 公共 API 形状（冻结，不得增删公共成员）：
+// 公共 API 形状（[FROZEN]：INTERFACE_CONTRACTS v1.2.1；三方法/六信号形状经
+// ADR-0005 J4 核验通过，构造器注入 DatabaseManager& 属实现细节）：
 //   void connectToBroker(const MqttConfig& config);
 //   void disconnectFromBroker();
 //   void publishCommand(const QString& deviceId, const CommandRequest& request);

@@ -86,7 +86,11 @@ static_assert(GW_STATUS_PERIOD_MS >= 10000UL && GW_STATUS_PERIOD_MS <= 3600000UL
 #define GW_TXQ_ENTRY_CAP 1024        // 单条目预算：最大 envelope ≈170+515=685 B，1.5× 余量
 #define GW_TXQ_TELEMETRY_SLOTS 6     // telemetry 可占槽数（保留 2 槽给关键类，ADR-0004）
 #define GW_CMDCACHE_DEPTH 16         // command_id 幂等缓存（MQTT §11，冻结 16 条）
-#define GW_CMDCACHE_DATA_CAP 256     // 缓存的查询响应 data 截断上限（R10，超出降级为不可重发）
+// 查询响应 data 缓存池（R10 修订，见 RPT-T02-003 §CR-T02-1）：元数据 16 条全缓存，
+// data 存入 4 槽独立 LRU 池——近期完成的查询可重发（TV-CMD-023 语义）；被逐出
+// 或超 512 B 的条目按 §11"否则丢弃并记录"处理（重复到达不再转发 UART）。
+#define GW_CMDCACHE_DATA_CAP 512     // 单条 data 上限
+#define GW_CMDCACHE_DATA_SLOTS 4     // data 池槽数（4×512=2048 B）
 #define GW_MQTT_BUF_SIZE 1280        // PubSubClient 缓冲（最大发布 ≈700 B + Topic/QoS 开销）
 #define GW_HEAP_WATERMARK_LOW 8000   // 堆水位闸门（ADR-0004 §3.3；按实测余量校准）
 #define GW_HEAP_WATERMARK_OK 10000

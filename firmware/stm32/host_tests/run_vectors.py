@@ -155,7 +155,17 @@ def emit_stream(cmds, vs, stream, pvalid_default=True):
             feed_bytes_at(cmds, data, op["at_ms"])
             first_feed_done = True
         elif kind == "feed":
-            feed_bytes_at(cmds, bytes.fromhex(op["hex"].replace(" ", "")), op["at_ms"])
+            hexs = op["hex"].replace(" ", "")
+            n = int(op.get("repeat", 1))
+            feed_bytes_at(cmds, bytes.fromhex(hexs) * n, op["at_ms"])
+            first_feed_done = True
+        elif kind == "feed_spliced":
+            # official 1.2.0 op: feed `frame` with the byte range
+            # cut = [lo, hi) removed (models an RX-overrun hole)
+            f = vs.frame(op["frame"])
+            lo, hi = op["cut"]
+            data = f[:lo] + f[hi:]
+            feed_bytes_at(cmds, data, op["at_ms"])
             first_feed_done = True
         elif kind == "feed_glued":
             blob = b"".join(vs.frame(n) for n in op["frames"])
@@ -301,8 +311,6 @@ def main():
     sets = [
         ("TV-CRC", os.path.join(REPO, "tests", "vectors", "TV-CRC", "tv-crc.json")),
         ("TV-FRAME", os.path.join(REPO, "tests", "vectors", "TV-FRAME", "tv-frame.json")),
-        ("TV-FRAME-v12e", os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                       "v12_frame_supplement.json")),
     ]
     loaded = {name: VectorSet(p) for name, p in sets}
     for vs in loaded.values():
@@ -368,93 +376,121 @@ def main():
     crc_ok("TV-CRC-008", ok8, "523-byte max frame, CRC literal 0x%02X%02X matched"
            % (got8[0], got8[1]))
 
-    # ---- TV-FRAME (all vectors of set 1.0.0, expectations per REVIEW section 6) ----
+    # ---- TV-FRAME (official vector set 1.2.0, 24 vectors, CR-T01-1) ----
     vsf = loaded["TV-FRAME"]
+    vs_version = vsf.data.get("vector_set_version", "?")
     for v in vsf.data["vectors"]:
         vid = v["id"]
         exp = dict(v["expected"])
+
+        # TV-FRAME-016 attribution mapping — SANCTIONED by ADR-0005 J1:
+        # the simulator model asserts its own transport-ring view
+        # (counters.buffer_overflow == 0); the product attributes the
+        # overflow episode on the receive ring per UART v1.2 §6.2, so the
+        # runner maps the product value 1 onto the model expectation.
         if vid == "TV-FRAME-016":
-            # product attribution per UART v1.2 section 6.2: one overflow
-            # episode counts buffer_overflow=1 (the simulator model keeps
-            # its own transport ring and expects 0)
             exp["counters"] = dict(exp["counters"])
             exp["counters"]["buffer_overflow"] = 1
+
+        # two-phase vector (first_stream / second_stream with SNAP between)
+        if "first_stream" in v["input"]:
+            cmds = []
+            cap = v["input"].get("ring", {}).get("capacity", 1024)
+            cmds.append("CAP %d" % cap)
+            cmds.append("PVALID 1")
+            emit_stream(cmds, vsf, v["input"]["first_stream"])
+            ff = exp.get("first_feed", {})
+            sf = exp.get("second_feed", {})
+            # phase 1: feed, then SNAP (SNAP also resets the event buffer)
+            pp = h.proc
+            for c in cmds:
+                pp.stdin.write(c + "\n")
+            pp.stdin.write("SNAP\n")
+            pp.stdin.flush()
+            snap_line = pp.stdout.readline().strip()
+            m = re.match(r"SNAP frames=(\S+) counters=(\d+) (\d+) (\d+) (\d+) (\d+)",
+                         snap_line)
+            ok1 = False
+            len_err1 = None
+            if m:
+                fr1 = m.group(1)
+                crc1, len1, unk1, drop1, bo1 = (int(m.group(i)) for i in range(2, 7))
+                len_err1 = len1
+                # first_feed assertions (§2.3 known limitation, frozen)
+                ok1 = True
+                if ff.get("no_frame") and fr1 != "-":
+                    ok1 = False
+                    notes.append("%s: first feed frames=%s" % (vid, fr1))
+                if "crc_errors" in ff and crc1 != ff["crc_errors"]:
+                    ok1 = False
+                    notes.append("%s: first crc_errors=%d" % (vid, crc1))
+                if "unknown_type" in ff and unk1 != ff["unknown_type"]:
+                    ok1 = False
+                    notes.append("%s: first unknown_type=%d" % (vid, unk1))
+                if "buffer_overflow" in ff and bo1 != ff["buffer_overflow"]:
+                    ok1 = False
+                    notes.append("%s: first buffer_overflow=%d" % (vid, bo1))
+                # length_errors: recorded only, never hard-asserted (§6)
+                notes.append("%s: first-feed length_errors=%d (reference %s)"
+                             % (vid, len1, ff.get("length_errors_reference", "?")))
+            else:
+                notes.append("%s: bad SNAP line: %r" % (vid, snap_line))
+
+            # phase 2: second stream at t=60000, then full END report
+            cmds2 = ["PVALID 1"]
+            emit_stream(cmds2, vsf, v["input"]["second_stream"])
+            for c in cmds2:
+                pp.stdin.write(c + "\n")
+            pp.stdin.write("END\n")
+            pp.stdin.flush()
+            res = {"TX": []}
+            txn = None
+            while True:
+                line_ = pp.stdout.readline().strip()
+                if not line_:
+                    raise RuntimeError("harness closed output early")
+                key, _, val = line_.partition(" ")
+                if key == "TX" and txn is not None:
+                    res["TX"].append(val)
+                    if len(res["TX"]) == txn:
+                        break
+                    continue
+                res[key] = val
+                if key == "TXN":
+                    txn = int(val)
+                    if txn == 0:
+                        break
+            ok2 = check_case(vid + "/second", res, sf, notes)
+            # dropped_frames_total is cumulative across both phases
+            if "dropped_frames_total" in sf:
+                drop_total = int(res["COUNTERS"].split()[3])
+                if drop_total != sf["dropped_frames_total"]:
+                    ok2 = False
+                    notes.append("%s: dropped_frames_total=%d != %d"
+                                 % (vid, drop_total, sf["dropped_frames_total"]))
+            results.append((vid, "PASS" if (ok1 and ok2) else "FAIL", ""))
+            continue
+
+        # regular single-stream vector
         cmds = []
         cap = v["input"].get("ring", {}).get("capacity", 1024)
         cmds.append("CAP %d" % cap)
         pvalid = v["input"].get("parser_config", {}).get("validate_payload_json", True)
         cmds.append("PVALID %d" % (1 if pvalid else 0))
-        noframe_probe = emit_stream(cmds, vsf, v["input"]["stream"])
+        emit_stream(cmds, vsf, v["input"]["stream"])
         res = h.case(cmds)
         ok = check_case(vid, res, exp, notes)
 
-        # special: 016 attribution note (product counts the episode)
         if vid == "TV-FRAME-016":
             bo = int(res["COUNTERS"].split()[4])
             lost = int(res["RING_LOST"])
             if lost != int(exp.get("ring_lost_bytes", 56)) or bo != 1:
                 ok = False
                 notes.append("%s: product ring lost=%d overflow=%d (expected lost 56, "
-                             "product buffer_overflow=1 per UART v1.2 section 6.2)" % (vid, lost, bo))
-            notes.append("%s: documented attribution difference — simulator model expects "
-                         "counters.buffer_overflow=0 (transport-ring model); product "
-                         "implementation counts 1 episode per v1.2 section 6.2." % vid)
-        if vid == "TV-FRAME-024e" or vid.endswith("-024e"):
-            pass
-        results.append((vid, "PASS" if ok else "FAIL", ""))
-
-    # ---- v1.2 supplement (021..024 equivalents) ----
-    vsx = loaded["TV-FRAME-v12e"]
-    for v in vsx.data["vectors"]:
-        vid = v["id"]
-        exp = dict(v["expected"])
-        cmds = ["CAP 1024", "PVALID 1"]
-        stream = v["input"]["stream"]
-        if vid == "TV-FRAME-024e":
-            # ONE continuous case: flood+frame feed, SNAP (assert no frame
-            # was accepted in the first feed), then the fresh frame at
-            # t=60000 — the byte-timeout must recover the stream.
-            cmds = ["CAP 1024", "PVALID 1"]
-            emit_stream(cmds, vsx, [stream[0]])
-            snap_at = len(cmds)
-            cmds.append("SNAP")
-            emit_stream(cmds, vsx, [stream[1]])
-            # feed commands to the harness manually so SNAP output is read
-            pp = h.proc
-            for c in cmds[:snap_at]:
-                pp.stdin.write(c + "\n")
-            pp.stdin.write("SNAP\n")
-            pp.stdin.flush()
-            snap_line = pp.stdout.readline().strip()
-            # remaining commands + END via case() would re-send; finish by hand
-            for c in cmds[snap_at + 1:]:
-                pp.stdin.write(c + "\n")
-            pp.stdin.write("END\n")
-            pp.stdin.flush()
-            res = {}
-            for _ in range(6):
-                line_ = pp.stdout.readline().strip()
-                key, _, val = line_.partition(" ")
-                res[key] = val
-            # parse SNAP
-            m = re.match(r"SNAP frames=(\S+) counters=(\d+ \d+ \d+ \d+ \d+)", snap_line)
-            ok = False
-            if m:
-                fr1 = m.group(1)
-                len_err1 = int(m.group(2).split()[1])
-                ok = (fr1 == "-") and len_err1 >= 1
-                if not ok:
-                    notes.append("%s: first feed frames=%s length_errors=%d" % (vid, fr1, len_err1))
-            else:
-                notes.append("%s: bad SNAP line: %r" % (vid, snap_line))
-            ok2 = check_case(vid + "/second", res, exp, notes)
-            ok = ok and ok2
-            results.append((vid, "PASS" if ok else "FAIL",
-                            "length_errors after flood = %d (reference ~37)" % len_err1 if m else ""))
-            continue
-        emit_stream(cmds, vsx, stream)
-        res = h.case(cmds)
-        ok = check_case(vid, res, exp, notes)
+                             "product buffer_overflow=1 per UART v1.2 §6.2)" % (vid, lost, bo))
+            notes.append("%s: ADR-0005 J1 sanctioned runner mapping — model asserts "
+                         "transport-ring view (buffer_overflow=0); product counts 1 "
+                         "overflow episode per UART v1.2 §6.2." % vid)
         results.append((vid, "PASS" if ok else "FAIL", ""))
 
     h.close()

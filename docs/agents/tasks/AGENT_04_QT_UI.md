@@ -2,6 +2,8 @@
 
 **Priority:** P2 | **Phase:** M1 原型，M2–M4 集成
 
+> **开工令（Agent 00，2026-11-29）**：T-04 放行，进入 M2。前置已满足：T-03 公共 API FROZEN（ADR-0005 J4，INTERFACE_CONTRACTS 1.2.1）并经 Agent 00 双配方独立构建验证；M1 Gate 判据（SIMULATED）达成（REVIEW_M1-001 §9）。开工首项 = O5 可实施性确认（下表），并从 `src/infrastructure/docs/API_USAGE.md` 开始对接；同时按 Reviewer 职责完成对 T-03 的 API 可用性互审（T-03 验收剩余条件之一）。构建一律用 API_USAGE §1 配方 A/B（RPT-T03-001 §4 原命令已作废）。
+
 | 元数据 | 值 |
 |---|---|
 | Task ID | T-04 |

@@ -41,7 +41,7 @@
 | H-09 | UART RX overrun 注入（帧中段丢字节）后继帧恢复 | 后继帧解出、错帧率事件符合窗口规则 | NOT_RUN |
 | H-10 | DHT22 采样周期命令生效 | applied.interval_ms = 实际生效值 | NOT_RUN |
 | H-11 | RSSI 上报与 status 60 s 刷新 | retained status RSSI ∈ [-128,0] | NOT_RUN |
-| H-12 | 24h 无持续内存泄漏/不可恢复故障 | 堆水位曲线、错帧/丢弃计数平稳 | NOT_RUN |
+| H-12 | 24h 无持续内存泄漏/不可恢复故障；**ADR-0004 §11 A3 实测门**：正常连接态空闲堆实测（连续观测，非单点） | 堆水位曲线、错帧/丢弃计数平稳；若正常连接态空闲堆 <12 KB → **禁止未实测即调参**，经 minor ADR 重调水位阈值（8/10 KB） | NOT_RUN |
 | H-13 | 环缓冲溢出观测（长时间 Wi-Fi 阻塞） | buffer_overflow/ring_overflow 计数、回扫恢复 | NOT_RUN |
 
 ## 4. 执行义务

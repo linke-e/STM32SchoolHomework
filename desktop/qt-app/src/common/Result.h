@@ -1,4 +1,4 @@
-// Result.h — Repository/服务层同步返回值封装（头文件状态：[PENDING] → Agent 00 批准）。
+// Result.h — Repository/服务层同步返回值封装（头文件状态：[FROZEN]，ADR-0005 J4）。
 //
 // 设计约束：
 //   - 错误必须携带 AppError（INTERFACE_CONTRACTS「错误语义」），不得以裸 bool 表达失败。

@@ -1,0 +1,10 @@
+[....] dashboard up: {"text": "Node emqx@172.20.0.2 is started\nemqx is running"}
+[PASS] dashboard login with configured password (already rotated)
+[PASS] authenticator present: password_based/built_in_database
+[PASS] user updated (already existed): stm32_001 (gateway (ESP8266))
+[PASS] user updated (already existed): desktop_app (desktop (Qt))
+[PASS] user stm32_001 is_superuser=false
+[PASS] user desktop_app is_superuser=false
+[PASS] authorization no_match=deny (deny_action=ignore)
+[PASS] file authorizer registered with conf/acl.conf rules (1962 rules bytes)
+[PASS] bootstrap complete ¡ª next: python scripts/mqtt_smoke_test.py

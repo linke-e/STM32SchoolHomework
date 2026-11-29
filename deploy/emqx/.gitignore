@@ -1,0 +1,9 @@
+# 凭据不入库（AGENTS.md：凭据放本地 .env 并加入 .gitignore）
+.env
+*.env
+!.env.example
+
+# 本地运行产物
+scripts/*.log
+scripts/*.out
+*.json.tmp

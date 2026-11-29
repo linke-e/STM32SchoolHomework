@@ -1,0 +1,16 @@
+== fetching 14 blobs, 144.7 MB total ==
+[OK] sha256:96ed6df9612314b734 0.0 MB in 9s (1 KB/s), sha256 verified
+[OK] sha256:63b1b91057225453fe 0.2 MB in 9s (19 KB/s), sha256 verified
+[OK] sha256:6725246ae04dadc050 12.4 MB in 17s (731 KB/s), sha256 verified
+[OK] sha256:8eb040e7998ca5e16f 0.0 MB in 9s (0 KB/s), sha256 verified
+[OK] sha256:3ffddca842b2b3bd33 0.0 MB in 8s (1 KB/s), sha256 verified
+[OK] sha256:8b1a76542a0da3f722 0.0 MB in 10s (1 KB/s), sha256 verified
+[OK] sha256:24be3ed923c75a1ab2 0.0 MB in 8s (0 KB/s), sha256 verified
+[OK] sha256:26d3c1078dddda2d46 4.2 MB in 13s (342 KB/s), sha256 verified
+[OK] sha256:8eb4eedd8648489666 14.5 MB in 17s (897 KB/s), sha256 verified
+[OK] sha256:5921475f5ae7e4b6fb 0.1 MB in 10s (11 KB/s), sha256 verified
+[OK] sha256:3f36e329052d5e1d2c 0.0 MB in 9s (0 KB/s), sha256 verified
+[OK] sha256:37b010be931c4189e7 113.3 MB in 59s (1959 KB/s), sha256 verified
+[OK] sha256:08e2104452157824c2 0.0 MB in 9s (0 KB/s), sha256 verified
+[OK] sha256:4f4fb700ef54461cfa 0.0 MB in 9s (0 KB/s), sha256 verified
+[OK] OCI layout assembled: C:\Users\lt\AppData\Local\Temp\agent06_o2\emqx-6.3.3-oci.tar (144.8 MB)

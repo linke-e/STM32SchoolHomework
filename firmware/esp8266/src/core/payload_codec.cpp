@@ -420,8 +420,15 @@ bool PayloadCodec::validate_telemetry(const uint8_t* p, uint16_t len) {
                 fail(last, "metric value not finite");
                 return false;
             }
+            // 精度检查（发送端约束，接收侧仅告警；CR-T02-2）：ArduinoJson 自研
+            // 数字解析器存在 1 ulp 偏差（实测 "62.3" → 0x404F266666666667，真值
+            // 0x...666），等值比较会误告警规范字面量。改用容差判定：r1 与 d 的
+            // 偏差在 1e-9（相对）内视为 1 位小数可表示；真实超精度（如 62.31，
+            // 偏差 0.01）仍告警。与判据（真双精度严格相等）的差异仅限 1 ulp 级
+            // 解析伪差，非规范通道，见 RPT-T02-003 §CR-T02-2。
             double r1 = ((double)(long long)(d * 10.0 + (d >= 0 ? 0.5 : -0.5))) / 10.0;
-            if (r1 != d)
+            double tol = 1e-9 * (fabs(d) > 1.0 ? fabs(d) : 1.0);
+            if (fabs(r1 - d) > tol)
                 last.warn("metric precision exceeds 1 decimal"); // 发送端约束
             if (strcmp(reg->sensor_type, stype) != 0)
                 last.warn("metric key mismatched with sensor_type");

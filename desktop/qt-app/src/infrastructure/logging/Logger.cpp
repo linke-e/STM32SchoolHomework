@@ -83,8 +83,9 @@ void Logger::init(const Options& options)
         if (!m->opt.filePath.isEmpty()) {
             QDir().mkpath(QFileInfo(m->opt.filePath).absolutePath());
             m->file.setFileName(m->opt.filePath);
-            m->file.open(QIODevice::WriteOnly | QIODevice::Append
-                         | QIODevice::Text);
+            // 打开失败时保持仅控制台输出（log() 内 isOpen 守卫会跳过写文件）
+            (void)m->file.open(QIODevice::WriteOnly | QIODevice::Append
+                               | QIODevice::Text);
         }
     }
 }
@@ -110,7 +111,7 @@ void Logger::rotateLocked()
     QFile::remove(base + QStringLiteral(".1"));
     QFile::rename(base, base + QStringLiteral(".1"));
     m->file.setFileName(base);
-    m->file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+    (void)m->file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
 }
 
 void Logger::log(LogLevel l, const QString& subsystem, const QString& message)
@@ -134,7 +135,8 @@ void Logger::log(LogLevel l, const QString& subsystem, const QString& message)
     if (!m->opt.filePath.isEmpty()) {
         if (!m->file.isOpen()) {
             m->file.setFileName(m->opt.filePath);
-            m->file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+            (void)m->file.open(QIODevice::WriteOnly | QIODevice::Append
+                               | QIODevice::Text);
         }
         if (m->file.isOpen()) {
             if (m->file.size() > m->opt.maxSizeBytes) {

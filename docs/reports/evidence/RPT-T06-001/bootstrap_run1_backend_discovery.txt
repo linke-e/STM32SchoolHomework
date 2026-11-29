@@ -1,0 +1,3 @@
+[....] dashboard up: {"text": "Node emqx@172.20.0.2 is started\nemqx is running"}
+[PASS] dashboard login with configured password (already rotated)
+[FAIL] cannot create authenticator: 400 {'code': 'BAD_REQUEST', 'message': '{"reason":"unsupported_mechanism","path":"root","mechanism":"password_based","kind":"validation_error","backend":"database"}'}

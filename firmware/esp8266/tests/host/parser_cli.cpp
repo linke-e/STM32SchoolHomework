@@ -77,6 +77,8 @@ int main() {
             g_ring_lost = 0;
             g_ring_cap = 1024;
             g_validate = true;
+            printf("RESETOK\n");
+            fflush(stdout);
         } else if (!strncmp(line, "CONFIG VALIDATE ", 16)) {
             g_validate = atoi(line + 16) != 0;
         } else if (!strncmp(line, "T ", 2)) {
@@ -111,6 +113,13 @@ int main() {
                 p += 2;
             }
             parser.feed(buf, (uint16_t)cnt, g_now);
+        } else if (!strncmp(line, "CNTQ", 4)) {
+            // 两相位向量（TV-FRAME-024）中途读取计数器，不结束进程
+            const UartCounters& c = parser.counters();
+            printf("CNT %lu %lu %lu %lu %lu\n", (unsigned long)c.crc_errors,
+                   (unsigned long)c.length_errors, (unsigned long)c.unknown_type,
+                   (unsigned long)c.dropped_frames, (unsigned long)c.buffer_overflow);
+            fflush(stdout);
         } else if (!strncmp(line, "END", 3)) {
             const UartCounters& c = parser.counters();
             printf("CNT %lu %lu %lu %lu %lu\n", (unsigned long)c.crc_errors,

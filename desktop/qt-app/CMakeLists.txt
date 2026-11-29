@@ -1,8 +1,7 @@
 # desktop/qt-app/CMakeLists.txt — Qt 上位机工程根构建文件
 #
-# 所有权说明：根构建文件按 AGENTS.md 应由 Agent 00 指定维护者。当前由 Agent 03
-# 创建（M1 门禁：基础设施独立构建），建议 Agent 03 为维护者（见 RPT-T03-001）。
-# Agent 04（presentation/business）在同一工程内追加自己的目标。
+# 所有权（ADR-0005 J5 指派）：本根构建文件维护者 = Agent 03；Agent 04
+# （presentation/business）在同一工程内追加自己的目标（变更走 ADR 流程）。
 #
 # 构建示例（MSVC x64 开发环境 / Ninja）：
 #   cmake -G Ninja -DCMAKE_BUILD_TYPE=Release ^
@@ -55,11 +54,17 @@ target_link_libraries(iot_infrastructure
     PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Mqtt)
 target_compile_definitions(iot_infrastructure PRIVATE QT_NO_CAST_FROM_ASCII)
 
-# ---- 应用可执行（最小引导；完整装配由 Agent 04 接管） ----
+# ---- 业务层静态库（Agent 04 所有权：src/business/**；ADR-0006 提案） ----
+add_subdirectory(src/business)
+
+# ---- 呈现层静态库（Agent 04 所有权：src/presentation/**；ADR-0006 提案） ----
+add_subdirectory(src/presentation)
+
+# ---- 应用可执行（完整装配；main.cpp → Agent 04，ADR-0005 J5 / ADR-0006） ----
 add_executable(qt_app
     src/main.cpp
 )
-target_link_libraries(qt_app PRIVATE iot_infrastructure Qt6::Widgets)
+target_link_libraries(qt_app PRIVATE iot_presentation Qt6::Widgets)
 
 option(QT_INFRA_BUILD_TESTS "Build infrastructure module tests" ON)
 if (QT_INFRA_BUILD_TESTS)

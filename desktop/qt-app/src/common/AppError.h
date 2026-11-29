@@ -1,6 +1,6 @@
-// AppError.h — 统一错误类型（INTERFACE_CONTRACTS.md v1.2「错误语义」）
+// AppError.h — 统一错误类型（INTERFACE_CONTRACTS.md v1.2.1「错误语义」）
 //
-// 头文件状态：[PENDING] — 由 Agent 03 按任务书提交，Agent 00 批准后转 FROZEN。
+// 头文件状态：[FROZEN]（ADR-0005 J4，2026-11-28）——结构、签名、枚举已冻结，变更必须经 ADR。
 // 结构约束（FROZEN 部分）：
 //   错误至少包含稳定 error code（DATA_SCHEMA §5 注册表）、人类可读 message、
 //   subsystem、是否可重试；不得只返回 bool 丢失诊断信息。
@@ -8,8 +8,7 @@
 // code 分配（DATA_SCHEMA §5，命名空间一致）：
 //   - 已注册：0=ok、1001–1006（命令/协议层）、4002=mqtt_disconnected、
 //             5001=db_open_failed、5002=db_write_failed。
-//   - Agent 03 在 5xxx 范围内新增（未注册码，待 ADR 正式登记；接收方按
-//     DATA_SCHEMA §5 规则"可记录，不得据此改变枚举判定"处理）：
+//   - 5003/5004/5005 已经 ADR-0005 J3 正式注册（DATA_SCHEMA.md v1.2.1 §5）：
 //       5003 = config_invalid        （本地配置非法/缺失必填项）
 //       5004 = mqtt_publish_failed   （本地发布拒绝/未入队，非 Broker 断链）
 //       5005 = migration_failed      （迁移失败；对外上报仍按 DATABASE_SCHEMA §6 记 db_write_failed/5002）
@@ -36,9 +35,9 @@ enum class ErrorCode : int {
     MqttDisconnected = 4002,        // Broker 连接断开
     DbOpenFailed = 5001,            // 数据库打开失败
     DbWriteFailed = 5002,           // 数据库写入失败
-    ConfigInvalid = 5003,           // （未注册，待 ADR）本地配置非法
-    MqttPublishFailed = 5004,       // （未注册，待 ADR）本地发布失败
-    MigrationFailed = 5005,         // （未注册，待 ADR）迁移失败（对外记 5002）
+    ConfigInvalid = 5003,           // config_invalid：本地配置非法/缺失必填项
+    MqttPublishFailed = 5004,       // mqtt_publish_failed：本地发布拒绝/未入队（非 Broker 断链）
+    MigrationFailed = 5005,         // migration_failed：迁移失败（对外事件仍记 5002）
 };
 
 // 统一错误对象：值类型，可跨线程传递（queued signal）。

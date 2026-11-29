@@ -24,6 +24,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -171,8 +172,14 @@ int main(int argc, char* argv[])
     lo.level = LogLevel::Warning;
     Logger::instance().init(lo);
 
+    // 仓库根：运行时环境变量 SIO_REPO_ROOT 优先（junction 构建下编译期宏失效）
+    QString repoRoot = qEnvironmentVariable("SIO_REPO_ROOT");
+    if (repoRoot.isEmpty()
+        || !QDir(QDir(repoRoot).filePath(QStringLiteral("tests/vectors"))).exists()) {
+        repoRoot = QStringLiteral(SIO_REPO_ROOT);
+    }
     const QString vectorFile =
-        QStringLiteral(SIO_REPO_ROOT) + QStringLiteral("/tests/vectors/TV-DB/tv-db.json");
+        repoRoot + QStringLiteral("/tests/vectors/TV-DB/tv-db.json");
     QString err;
     QJsonDocument doc = loadVectors(vectorFile, &err);
     if (doc.isNull()) {
@@ -860,7 +867,7 @@ int main(int argc, char* argv[])
 
     QDir().mkpath(outDir);
     QFile jsonOut(outDir + QStringLiteral("/report.json"));
-    jsonOut.open(QIODevice::WriteOnly | QIODevice::Text);
+    (void)jsonOut.open(QIODevice::WriteOnly | QIODevice::Text);
     jsonOut.write(QJsonDocument(report).toJson(QJsonDocument::Indented));
     jsonOut.close();
 
@@ -878,7 +885,7 @@ int main(int argc, char* argv[])
                   .arg(e.durationMs, 0, 'f', 1)
                   .arg(e.detail.left(160));
     QFile mdOut(outDir + QStringLiteral("/report.md"));
-    mdOut.open(QIODevice::WriteOnly | QIODevice::Text);
+    (void)mdOut.open(QIODevice::WriteOnly | QIODevice::Text);
     mdOut.write(md.toUtf8());
     mdOut.close();
 

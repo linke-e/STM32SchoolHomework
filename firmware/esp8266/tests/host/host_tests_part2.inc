@@ -881,4 +881,57 @@ static void test_queue_policy() {
     q3.set_heap_emergency(false);
     check(q3.push(QC_TELEMETRY, small, 8, 101), "telemetry evicts again after emergency off");
     check_eq((long)q3.counters.tx_dropped_telemetry, 4, "post-emergency eviction counted");
+
+    // A2（ADR-0004 §11）：满载且无既有 status → 新 status 丢弃计 tx_dropped_status
+    //（真实丢失），tx_dropped_status_replaced 保持 0
+    OutboundQueue q4;
+    q4.reset();
+    for (int i = 0; i < 6; ++i) q4.push(QC_TELEMETRY, small, 8, (uint32_t)i);
+    q4.push(QC_RESPONSE, "{\"r\":1}", 7, 100);
+    q4.push(QC_RESPONSE, "{\"r\":2}", 7, 101); // 满：6 tel + 2 rsp
+    check_eq((long)q4.count(), 8, "q4 full for status test");
+    check(!q4.push(QC_STATUS, "{\"s\":9}", 7, 102), "status dropped when full, no existing");
+    check_eq((long)q4.counters.tx_dropped_status, 1, "A2 status real-drop counter");
+    check_eq((long)q4.counters.tx_dropped_status_replaced, 0, "A2 replaced counter untouched");
+
+    // A1（ADR-0004 §11）：recovered 置换排队中的 lost（同类置换、位置保留、
+    // 不计丢失、计数 tx_recovered_replaces_lost）
+    OutboundQueue q5;
+    q5.reset();
+    const char* lost_env = "{\"event_type\":\"stm32_heartbeat_lost\"}";
+    const char* other_env = "{\"event_type\":\"wifi_connected\"}";
+    check(q5.push(QC_EVENT, lost_env, (uint16_t)strlen(lost_env), 0,
+                  (uint8_t)EV_TYPE_STM32_HEARTBEAT_LOST),
+          "lost event queued with meta");
+    check(q5.push(QC_EVENT, other_env, (uint16_t)strlen(other_env), 1,
+                  (uint8_t)EV_TYPE_WIFI_CONNECTED),
+          "other event queued");
+    check_eq((long)q5.count(), 2, "two events queued");
+    // 无损放弃路径
+    char* rs = q5.replace_event_begin((uint8_t)EV_TYPE_STM32_HEARTBEAT_LOST);
+    check(rs != 0, "replace begin finds queued lost");
+    q5.replace_event_abort();
+    check_eq((long)q5.count(), 2, "abort leaves queue intact");
+    check(strstr(q5.head()->payload, "heartbeat_lost") != 0, "abort preserves lost entry");
+    // 置换路径
+    rs = q5.replace_event_begin((uint8_t)EV_TYPE_STM32_HEARTBEAT_LOST);
+    check(rs != 0, "replace begin again");
+    const char* rec_env = "{\"event_type\":\"stm32_heartbeat_recovered\"}";
+    memcpy(rs, rec_env, strlen(rec_env));
+    check(q5.replace_event_commit((uint16_t)strlen(rec_env),
+                                  (uint8_t)EV_TYPE_STM32_HEARTBEAT_RECOVERED),
+          "replace commit");
+    check_eq((long)q5.count(), 2, "replace keeps count (in-place)");
+    check_eq((long)q5.counters.tx_recovered_replaces_lost, 1, "A1 replace counter");
+    check_eq((long)q5.counters.tx_dropped_event, 0, "A1 no loss counted");
+    check(strstr(q5.head()->payload, "heartbeat_recovered") != 0,
+          "replaced entry at original FIFO position");
+    // 置换后 meta 更新为 recovered 类型（同对二次置换不可再命中 lost）
+    check(q5.replace_event_begin((uint8_t)EV_TYPE_STM32_HEARTBEAT_LOST) == 0,
+          "no stale lost meta after replace");
+    // 无排队 lost → NULL（回退现行丢新路径）
+    OutboundQueue q6;
+    q6.reset();
+    check(q6.replace_event_begin((uint8_t)EV_TYPE_STM32_HEARTBEAT_LOST) == 0,
+          "replace begin returns NULL when absent");
 }

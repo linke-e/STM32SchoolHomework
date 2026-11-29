@@ -1,6 +1,6 @@
 # 跨模块接口契约
 
-**版本：** 1.2.1 | **修订日期：** 2026-11-28
+**版本：** 1.2.2 | **修订日期：** 2026-11-29
 
 ## 契约优先级
 已批准协议文档（DATA_SCHEMA.md 注册表为最高权威）> 本契约 > 公共头文件/API > 模块实现 > 示例代码/历史讨论。发生冲突立即报告 Agent 00。
@@ -129,7 +129,7 @@ public:
     Result<Page<TelemetryData>> queryTelemetry(const TelemetryQuery& query);
 };
 ```
-约束：`TelemetryQuery` 必须包含 device_id 与时间范围（可选 sensor_id + metric_key）；查询强制分页上限；曲线查询以 `telemetry_messages` 的时间范围驱动、按 `message_id` 连接（DATABASE_SCHEMA §3）；错误语义见下节。
+约束：查询必须包含 device_id 与时间范围并强制分页上限；按 sensor_id + metric_key 的曲线查询经 `querySeries`（参数含二者，曲线以 `telemetry_messages` 时间范围驱动、按 `message_id` 连接，DATABASE_SCHEMA §3）；`TelemetryQuery` 的冻结形状以 API_USAGE §2 为权威（不含 sensor/metric 参数，XR-T04-T03-001 F2 对齐）；错误语义见下节。
 
 ## 命令生命周期与 UI 状态 [FROZEN]
 - 命令状态机：`pending` → `success | rejected | error | timeout`（与 DATABASE_SCHEMA command_history.status 一致）。
@@ -147,6 +147,7 @@ UI 通过业务层接入；不创建 QMqttClient，不执行 SQL。命令 UI 显
 ## 变更记录
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.2.2 | 2026-11-29 | §Repository 约束措辞与冻结权威（API_USAGE §2）对齐：TelemetryQuery 不含 sensor/metric 参数，按指标查询经 querySeries（XR-T04-T03-001 F2，REVIEW_M2-001 R3） |
 | 1.2.1 | 2026-11-28 | Result/Page/AppError/DomainModels 头文件与 Repository 方法集转 FROZEN（ADR-0005 J4，提交稿批准）；sensor_error 事件口径措辞对齐（J7）；维护者指派：qt-app 根 CMakeLists=Agent 03、main.cpp=Agent 04（J5） |
 | 1.2.0 | 2026-11-27 | 引用基线升 v1.2；DeviceStatus 以 std::optional 表示未知 RSSI（替换 0 哨兵）；SensorData 新增 rejectedMetricCount 与解析期归一化规则；CommandResponse 明确 applied/data 条件；幂等范围明确排除 status；命令超时与 ESP 预算的数值关系、无法关联 response 的处理（Q6）、UI 并发/离线约束；TelemetryQuery 须含 device_id 与连接条件 | ADR-0003 |
 | 1.1.0 | 2026-11-27 | M0 冻结规范化 | ADR-0002 |

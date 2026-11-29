@@ -324,10 +324,26 @@ bool validateResponseFields(const Value& root, QString* err)
             return false;
         }
     }
-    // data：仅查询类 success 必填、结构校验在命令关联层（响应不含命令名）；
-    // 此处仅类型检查（存在时必须为 object）。
+    // data：success 且携带时必须匹配 §7.3 两套结构之一（TV-MQTT-025 case3
+    // 官方裁决：无命令上下文亦拒绝 garbage——OD-3 收紧）。响应不含命令名，
+    // 无法选结构 → 双结构试探：任一完全通过即放行；都不通过则报"不匹配"
+    // 并附两个结构的具体错误（官方判据要求错误文本含具体键名，如
+    // "capabilities"/"mcu_uptime_ms"）。命令级精确校验仍在关联层
+    // （validateResponseDataForCommand）。非 success 时 data 出现则忽略。
     const Value& data = root.key(QStringLiteral("data"));
-    if (!data.isNull() && !data.isObject()) {
+    if (result == QLatin1String("success") && data.isObject()) {
+        QString errInfo;
+        QString errStatus;
+        const bool okInfo = validateDeviceInfoData(data, &errInfo);
+        const bool okStatus = validateSensorStatusData(data, &errStatus);
+        if (!okInfo && !okStatus) {
+            *err = QStringLiteral("success 响应 data 与 §7.3 device_info/"
+                                  "sensor_status 结构不匹配（device_info: %1 | "
+                                  "sensor_status: %2）")
+                       .arg(errInfo, errStatus);
+            return false;
+        }
+    } else if (!data.isNull() && !data.isObject()) {
         *err = QStringLiteral("response data 必须为 object");
         return false;
     }
@@ -540,7 +556,7 @@ ValidateResult MessageValidator::validate(const QString& topic,
         return fail(5, "device_id_format", QStringLiteral("device_id 格式非法"));
     if (dev.toString() != topicDeviceId)
         return fail(5, "device_id_mismatch",
-                    QStringLiteral("envelope device_id(%1) ≠ Topic 段(%2)")
+                    QStringLiteral("envelope device_id(%1) 与 Topic 段(%2) 不一致")
                         .arg(dev.toString(), topicDeviceId));
 
     // ---- 步骤 6：type 枚举 + 与 Topic 末段一致 ----
@@ -560,35 +576,50 @@ ValidateResult MessageValidator::validate(const QString& topic,
     const bool isCommand = (type == MsgType::Command);
     {
         const Value* tsPtr = root.find(QStringLiteral("timestamp_utc_ms"));
-        if (!tsPtr)
-            return fail(7, "time_fields",
-                        isCommand
-                            ? QStringLiteral("command 的 timestamp_utc_ms 必填且为非 null 整数")
-                            : QStringLiteral("缺少必填键 timestamp_utc_ms"));
         bool nullTs = false;
         qint64 tsVal = 0;
-        if (tsPtr->isNull()) {
-            nullTs = true;
-            if (isCommand)
+        qint64 upVal = 0;
+        QStringList tfErrs;
+
+        if (isCommand) {
+            // command：timestamp_utc_ms 必填且非 null（§3.2）；gateway/data 出现则忽略
+            if (!tsPtr)
                 return fail(7, "time_fields",
                             QStringLiteral("command 的 timestamp_utc_ms 必填且为非 null 整数"));
-        } else if (tsPtr->isInt()) {
+            if (tsPtr->isNull())
+                return fail(7, "time_fields",
+                            QStringLiteral("command 的 timestamp_utc_ms 必填且为非 null 整数"));
+            if (!tsPtr->isInt())
+                return fail(7, "time_fields",
+                            QStringLiteral("command 的 timestamp_utc_ms 必填且为非 null 整数"));
             tsVal = tsPtr->toInt();
             if (tsVal < 0)
                 return fail(7, "time_fields", QStringLiteral("timestamp_utc_ms 必须 ≥0"));
         } else {
-            return fail(7, "time_fields",
-                        QStringLiteral("timestamp_utc_ms 必须为 JSON 整数字面量或 null"));
-        }
-        qint64 upVal = 0;
-        if (!isCommand) {
+            // 官方判据（TV-MQTT-028）：一条错误聚合全部时间字段问题
+            //（否则"两字段都缺"只报首个键，错过第二键的指名义务）
+            if (!tsPtr)
+                tfErrs << QStringLiteral("缺少必填键 timestamp_utc_ms");
+            else if (tsPtr->isNull())
+                nullTs = true; // 合法（未同步）
+            else if (!tsPtr->isInt())
+                tfErrs << QStringLiteral(
+                    "timestamp_utc_ms 必须为 JSON 整数字面量或 null");
+            else if (tsPtr->toInt() < 0)
+                tfErrs << QStringLiteral("timestamp_utc_ms 必须 ≥0");
+
             const Value* up = root.find(QStringLiteral("gateway_uptime_ms"));
             if (!up)
-                return fail(7, "time_fields", QStringLiteral("缺少必填键 gateway_uptime_ms"));
-            if (!up->isInt() || up->toInt() < 0 || up->toInt() > qint64(registry::kU32Max))
-                return fail(7, "time_fields",
-                            QStringLiteral("gateway_uptime_ms 必须为 uint32 整数字面量"));
-            upVal = up->toInt();
+                tfErrs << QStringLiteral("缺少必填键 gateway_uptime_ms");
+            else if (!up->isInt() || up->toInt() < 0
+                     || up->toInt() > qint64(registry::kU32Max))
+                tfErrs << QStringLiteral(
+                    "gateway_uptime_ms 必须为 uint32 整数字面量");
+            else
+                upVal = up->toInt();
+
+            if (!tfErrs.isEmpty())
+                return fail(7, "time_fields", tfErrs.join(QStringLiteral("; ")));
         }
         out.message.hasDeviceTimestamp = !nullTs;
         out.message.deviceTimestampUtcMs = tsVal;

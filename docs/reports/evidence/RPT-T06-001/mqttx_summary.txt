@@ -1,0 +1,20 @@
+== mqttx sub window ==
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/telemetry...
+- Subscribing to iot/v1/devices/+/status...
+✔ Subscribed to iot/v1/devices/+/telemetry
+✔ Subscribed to iot/v1/devices/+/status
+received_at: 2026-11-28T18:04:38.887Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 1, size: 370B
+{"schema_version": "1.0", "message_id": "smoke-tel-20261129-mqttx", "device_id": "stm32_001", "type": "telemetry", "timestamp_utc_ms": 1795750000000, "gateway_uptime_ms": 123456, "data": {"sequence": 1002, "mcu_uptime_ms": 1234567, "sensors": [{"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok", "values": {"temperature_c": 25.6, "humidity_rh": 62.3}}]}}
+
+
+== mqttx pub ==
+- Connecting...
+✔ Connected
+- Message publishing...
+✔ Message published
+
+== mqttx bad credential (exit code was 0 -- trap1 falsified) ==
+- Connecting...
+✖ Error: Connection refused: Bad User Name or Password

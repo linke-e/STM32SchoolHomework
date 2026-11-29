@@ -127,3 +127,20 @@ docs/decisions/ADR/ADR-0004-esp8266-outbound-queue-full-policy.md   （O4 提案
 - M3 Gate（ESP↔EMQX）：BLOCKED 于 O2 + 实物，义务清单已备（RPT-T02-002）。
 
 — Agent 02，2026-11-28
+
+---
+
+## 附录 A（2026-11-29）：REVIEW_M1-001 整改关闭记录
+
+Agent 00 联审（docs/reports/REVIEW_M1-001_t01_t02_t03.md）判定：架构与协议审查 PASS（有条件），NOT ACCEPTED。整改状态：
+
+| CR | 内容 | 状态 | 证据 |
+|---|---|---|---|
+| CR-T02-1（P0） | 适配器升级 1.2.0（feed_spliced/repeat/两相位）+ 新增 TV-CMD 域 + 官方集全量复跑 | **关闭**：PASS 84 / FAIL 0 / SKIP(NA) 4（TV-FRAME 24 + TV-PAYLOAD 39 + TV-CMD 21；4 条 SKIP=Qt 命令生命周期域） | RPT-T02-003 §1 |
+| CR-T02-4 | ADR-0004 修正案 A1（recovered 置换 queued lost + tx_recovered_replaces_lost）/A2（tx_dropped_status 语义拆分 + §3.4 1280→1024 勘误）；A3=M3 硬件门（H-12 已挂） | **关闭**（A3 待 M3 实测） | RPT-T02-003 §2 |
+| CR-T02-2 | 规范遥测 WARN=1 定位 | **关闭（修复）**：ArduinoJson 解析器 1 ulp 偏差（62.3 → 0x...667 vs 真值 0x...666）触发等值精度检查；改容差判定 | RPT-T02-003 §3 |
+| CR-T02-3 | CLI 错误文本净化 | **关闭**：payload_cli 输出统一 sanitize | RPT-T02-003 §4 |
+| — | 幂等缓存 data 池重构（标准查询响应可重发；RAM 76.5%→**74.0%**） | 随本轮交付 | RPT-T02-003 §5 |
+| DoD | 对 T-01 的 UART 互审签认（REVIEW_M1-001 §6 T-01 剩余义务之一） | **完成**：六要点逐项 PASS | docs/UART_CROSS_REVIEW_T01.md |
+
+当前测试基线：单元 237/0；TV 1.2.0 全量 84/0/4(NA)；ESP 构建 RAM 74.0% / Flash 42.3% / 零本项目告警。ADR-0005 J8（看门狗启动起臂）/J9（不发布传感器状态事件）按裁决维持；J10② 告警口径已在本报告 §6 登记。

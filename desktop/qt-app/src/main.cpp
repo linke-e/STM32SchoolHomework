@@ -1,18 +1,20 @@
-// main.cpp — 最小引导（基础设施冒烟入口）。
+// main.cpp — 应用入口（完整装配）。
 //
-// 所有权说明：main.cpp 位于 src/ 根（共享位置）。当前由 Agent 03 提供最小
-// 引导以完成"独立构建 + 空库初始化 + MQTT 服务启动"的门禁验证；应用主窗口
-// 与完整装配由 Agent 04（presentation/business）在 M2 接管扩展。
-// 该文件需 Agent 00 指定正式维护者（见交付报告 RPT-T03-001）。
+// 所有权（ADR-0005 J5 指派）：本文件 → Agent 04（自 M2 接管应用装配起，
+// 见 ADR-0006 §3.2）。
+//
+// 启动顺序：CLI → AppConfig::load → Logger → AppContext::initialize
+//（数据库 + 迁移 + 启动恢复 timeoutAllPending + MqttService + 用例互连 +
+// connectToBroker）→ MainWindow。退出路径保持 checkpointOnExit（WAL 收尾）。
+// 退出码：0 正常；2 配置错误；3 迁移失败（沿用 M1 语义）。
+#include "business/AppContext.h"
 #include "infrastructure/config/AppConfig.h"
-#include "infrastructure/database/DatabaseManager.h"
-#include "infrastructure/database/MigrationRunner.h"
 #include "infrastructure/logging/Logger.h"
-#include "infrastructure/mqtt/MqttService.h"
+#include "presentation/MainWindow.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
-#include <QTimer>
+#include <QMessageBox>
 
 #include <cstdio>
 
@@ -34,8 +36,9 @@ int main(int argc, char* argv[])
     // ---- 配置 ----
     auto cfg = AppConfig::load(cli.value(cfgOpt));
     if (!cfg.isOk()) {
-        std::fprintf(stderr, "配置错误：%s\n",
-                     qPrintable(cfg.error().toString()));
+        std::fprintf(stderr, "配置错误：%s\n", qPrintable(cfg.error().toString()));
+        QMessageBox::critical(nullptr, QStringLiteral("配置错误"),
+                              cfg.error().toString());
         return 2;
     }
 
@@ -52,41 +55,26 @@ int main(int argc, char* argv[])
                        .arg(QApplication::applicationName())
                        .arg(QString::fromLatin1(qVersion())));
 
-    // ---- 数据库 + 迁移（启动期、单线程窗口） ----
-    DatabaseManager db(cfg.value().databasePath);
-    MigrationRunner migration(db);
-    auto mig = migration.runToLatest();
-    if (!mig.isOk()) {
-        INFRA_LOG.error(QStringLiteral("迁移失败，启动中止：%1").arg(mig.error().toString()));
+    // ---- 业务装配（DB/迁移/启动恢复/MQTT/用例互连 + connectToBroker） ----
+    AppContext ctx;
+    auto init = ctx.initialize(cfg.value());
+    if (!init.ok) {
+        INFRA_LOG.error(QStringLiteral("装配失败：%1").arg(init.error));
+        QMessageBox::critical(nullptr, QStringLiteral("启动失败"), init.error);
         return 3;
     }
-    INFRA_LOG.info(QStringLiteral("数据库就绪：user_version=%1%2")
-                       .arg(mig.value().currentUserVersion)
-                       .arg(mig.value().skippedByGate ? QStringLiteral("（闸门跳过）")
-                                                      : QStringLiteral("（已迁移）")));
 
-    // ---- MQTT 服务 ----
-    MqttService service(db);
-    QObject::connect(&service, &MqttService::connectionStateChanged,
-                     [](bool up) {
-                         INFRA_LOG.info(up ? QStringLiteral("连接状态：已连接")
-                                           : QStringLiteral("连接状态：已断开"));
-                     });
-    QObject::connect(&service, &MqttService::errorOccurred,
-                     [](const AppError& e) {
-                         INFRA_LOG.warn(QStringLiteral("errorOccurred: %1").arg(e.toString()));
-                     });
-    QObject::connect(&service, &MqttService::telemetryReceived,
-                     [](const TelemetryData& t) {
-                         INFRA_LOG.info(QStringLiteral("telemetry device=%1 sensors=%2")
-                                            .arg(t.deviceId)
-                                            .arg(t.sensors.size()));
-                     });
-    service.connectToBroker(cfg.value().mqtt);
+    // ---- 主窗口 ----
+    MainWindow window(ctx);
+    window.show();
 
-    QObject::connect(&app, &QCoreApplication::aboutToQuit, [&db]() {
-        db.checkpointOnExit();
-    });
+    const int rc = app.exec();
 
-    return app.exec();
+    // ---- 退出收尾 ----
+    // 先停 MQTT 工作线程与查询/导出线程（连接随线程退出清理），再做 WAL
+    // checkpoint（DatabaseManager::checkpointOnExit 的调用前提）。
+    ctx.shutdownForExit();
+
+    INFRA_LOG.info(QStringLiteral("退出（rc=%1）").arg(rc));
+    return rc;
 }

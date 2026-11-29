@@ -21,6 +21,7 @@
 #include "infrastructure/protocol/Mappers.h"
 #include "infrastructure/protocol/MessageValidator.h"
 
+#include <QTimeZone>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -70,8 +71,8 @@ TelemetryData makeTelemetry(const QString& messageId, const QString& deviceId,
     d.sequence = seq;
     d.mcuUptimeMs = 1234567;
     if (deviceTs.has_value())
-        d.deviceTimestampUtc = QDateTime::fromMSecsSinceEpoch(*deviceTs, Qt::UTC);
-    d.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAt, Qt::UTC);
+        d.deviceTimestampUtc = QDateTime::fromMSecsSinceEpoch(*deviceTs, QTimeZone::utc());
+    d.receivedAtUtc = QDateTime::fromMSecsSinceEpoch(receivedAt, QTimeZone::utc());
     d.sensors = std::move(sensors);
     return d;
 }
@@ -111,8 +112,7 @@ MetricValue metric(const QString& key, double v, const QString& unit)
 
 // 归一化一条合法 telemetry envelope 的完整产品管线（校验→映射→限频→入库）
 // 返回 insertTelemetry 结果；events 参数模拟 worker 的限频后事件。
-Result<TelemetryInsertOutcome> pipeline(test::TestDb& t,
-                                        TelemetryRepository& repo,
+Result<TelemetryInsertOutcome> pipeline(TelemetryRepository& repo,
                                         const QString& topic,
                                         const QByteArray& envelope,
                                         QList<PlannedEvent>* allEvents = nullptr)
@@ -173,11 +173,11 @@ void TestRepository::tvdb005_message_id_idempotent()
     const QString env = envelopeOf("tel-dup-1", "stm32_001", 100, QStringLiteral(
         "[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\","
         "\"values\":{\"temperature_c\":25.6,\"humidity_rh\":62.3}}]"));
-    auto first = pipeline(t, repo, "iot/v1/devices/stm32_001/telemetry",
+    auto first = pipeline(repo, "iot/v1/devices/stm32_001/telemetry",
                           env.toUtf8());
     QVERIFY(first.isOk());
     QVERIFY(first.value().inserted);
-    auto second = pipeline(t, repo, "iot/v1/devices/stm32_001/telemetry",
+    auto second = pipeline(repo, "iot/v1/devices/stm32_001/telemetry",
                            env.toUtf8());
     QVERIFY(second.isOk());
     QVERIFY(second.value().duplicate);
@@ -210,7 +210,7 @@ void TestRepository::tvdb006_upsert_auto_register()
         "[{\"sensor_id\":\"sensor_099\",\"sensor_type\":\"BH1750\",\"status\":\"ok\","
         "\"values\":{\"illuminance_lux\":420.0}}]"),
         "1795750000000");
-    QVERIFY(pipeline(t, repo, "iot/v1/devices/stm32_042/telemetry",
+    QVERIFY(pipeline(repo, "iot/v1/devices/stm32_042/telemetry",
                      env1.toUtf8())
                 .isOk());
     QCOMPARE(scalar(conn.value(), QStringLiteral("SELECT COUNT(*) FROM devices")), 1);
@@ -223,7 +223,7 @@ void TestRepository::tvdb006_upsert_auto_register()
         "[{\"sensor_id\":\"sensor_099\",\"sensor_type\":\"BH1750\",\"status\":\"ok\","
         "\"values\":{\"illuminance_lux\":415.5}}]"),
         "1795750005000");
-    QVERIFY(pipeline(t, repo, "iot/v1/devices/stm32_042/telemetry",
+    QVERIFY(pipeline(repo, "iot/v1/devices/stm32_042/telemetry",
                      env2.toUtf8())
                 .isOk());
     QCOMPARE(scalar(conn.value(), QStringLiteral("SELECT COUNT(*) FROM devices")), 1);
@@ -520,7 +520,7 @@ void TestRepository::tvdb015_two_devices_same_sensor()
                 "[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\","
                 "\"values\":{\"temperature_c\":%1}}]")
                 .arg(dev == QLatin1String("stm32_001") ? 25.0 : 30.0));
-        QVERIFY(pipeline(t, repo,
+        QVERIFY(pipeline(repo,
                          QStringLiteral("iot/v1/devices/%1/telemetry").arg(dev),
                          env.toUtf8())
                     .isOk());
@@ -591,7 +591,7 @@ void TestRepository::tvdb018_sensor_error_event_rate_limited()
         "[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\","
         "\"values\":{\"temperature_c\":85.0}}]"));
     QList<PlannedEvent> candidates;
-    QVERIFY(pipeline(t, repo, "iot/v1/devices/stm32_001/telemetry", env.toUtf8(),
+    QVERIFY(pipeline(repo, "iot/v1/devices/stm32_001/telemetry", env.toUtf8(),
                      &candidates)
                 .isOk());
     QCOMPARE(candidates.size(), 1);
@@ -602,7 +602,7 @@ void TestRepository::tvdb018_sensor_error_event_rate_limited()
         "[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\",\"status\":\"ok\","
         "\"values\":{\"temperature_c\":90.0}}]"));
     QList<PlannedEvent> candidates2;
-    QVERIFY(pipeline(t, repo, "iot/v1/devices/stm32_001/telemetry", env2.toUtf8(),
+    QVERIFY(pipeline(repo, "iot/v1/devices/stm32_001/telemetry", env2.toUtf8(),
                      &candidates2)
                 .isOk());
     QCOMPARE(candidates2.size(), 1);

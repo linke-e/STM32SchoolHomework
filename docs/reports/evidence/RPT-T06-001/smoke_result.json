@@ -1,0 +1,74 @@
+{
+  "script": "mqtt_smoke_test.py",
+  "broker": "127.0.0.1:1883",
+  "overall": "PASS",
+  "pass": 13,
+  "fail": 0,
+  "cases": [
+    {
+      "case": "T1 gateway auth accepted",
+      "status": "PASS",
+      "detail": "CONNACK rc=0"
+    },
+    {
+      "case": "T2 gateway subscribe own command granted",
+      "status": "PASS",
+      "detail": "SUBACK={'iot/v1/devices/stm32_001/command': 1}"
+    },
+    {
+      "case": "T3 gateway wildcard subscribe denied (0x80)",
+      "status": "PASS",
+      "detail": "SUBACK={'iot/v1/devices/stm32_001/command': 1, 'iot/v1/devices/+/telemetry': 128}"
+    },
+    {
+      "case": "T4 desktop auth accepted",
+      "status": "PASS",
+      "detail": "CONNACK rc=0"
+    },
+    {
+      "case": "T5 desktop wildcard subscribes granted",
+      "status": "PASS",
+      "detail": "SUBACK={'iot/v1/devices/+/telemetry': 1, 'iot/v1/devices/+/status': 1, 'iot/v1/devices/+/event': 1, 'iot/v1/devices/+/response': 1}"
+    },
+    {
+      "case": "T6 telemetry routed to desktop subscriber",
+      "status": "PASS",
+      "detail": "desktop received 1 matching/1 total"
+    },
+    {
+      "case": "T7 gateway spoofed-device publish denied",
+      "status": "PASS",
+      "detail": "desktop got 0 spoof pubs (deny_action=ignore: \u9759\u9ed8\u4e22\u5f03)"
+    },
+    {
+      "case": "T8 command routed to gateway subscriber",
+      "status": "PASS",
+      "detail": "gateway received 1 matching/1 total"
+    },
+    {
+      "case": "T9 retained status delivered on (re)subscribe",
+      "status": "PASS",
+      "detail": "retained status received=1 (retain flag=[1])"
+    },
+    {
+      "case": "T10 wrong password rejected",
+      "status": "PASS",
+      "detail": "CONNACK rc=4"
+    },
+    {
+      "case": "T11 anonymous rejected",
+      "status": "PASS",
+      "detail": "CONNACK rc=5"
+    },
+    {
+      "case": "T12 unknown user rejected",
+      "status": "PASS",
+      "detail": "CONNACK rc=5"
+    },
+    {
+      "case": "T13 desktop subscribe $SYS denied (0x80)",
+      "status": "PASS",
+      "detail": "SUBACK={'$SYS/#': 128}"
+    }
+  ]
+}

@@ -1,0 +1,413 @@
+UpdateCTestConfiguration  from :E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/DartConfiguration.tcl
+UpdateCTestConfiguration  from :E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/DartConfiguration.tcl
+Test project E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: tst_migration
+
+1: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_migration.exe
+1: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+1: Environment variable modifications: 
+1:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+1: Test timeout computed to be: 10000000
+1: ********* Start testing of TestMigration *********
+1: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+1: PASS   : TestMigration::initTestCase()
+1: 2026-11-28T18:51:30.947Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-eoRPeL/t.db.backup-20261128T185130Z-v0.sqlite
+1: 2026-11-28T18:51:30.951Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: 2026-11-28T18:51:30.952Z INFO  [c2e4] infra: db connection opened: conn_1_test_Qt mainThread-   1898276665648 (thread Qt mainThread-   1898276665648)
+1: PASS   : TestMigration::tvdb001_init_from_empty()
+1: 2026-11-28T18:51:30.973Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-JbcTot/t.db.backup-20261128T185130Z-v0.sqlite
+1: 2026-11-28T18:51:30.977Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: 2026-11-28T18:51:30.978Z INFO  [c2e4] infra: db connection opened: conn_2_test_Qt mainThread-   1898276665648 (thread Qt mainThread-   1898276665648)
+1: PASS   : TestMigration::tvdb002_pragmas()
+1: 2026-11-28T18:51:30.997Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-sdQZrG/t.db.backup-20261128T185130Z-v0.sqlite
+1: 2026-11-28T18:51:31.002Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: 2026-11-28T18:51:31.003Z INFO  [c2e4] infra: db connection opened: conn_3_test_Qt mainThread-   1898276665648 (thread Qt mainThread-   1898276665648)
+1: 2026-11-28T18:51:31.003Z INFO  [c2e4] infra: Ǩ��բ�ţ�user_version=1 �� Ŀ�� 1������
+1: PASS   : TestMigration::tvdb003_gate_idempotent()
+1: 2026-11-28T18:51:31.023Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-HDijwM/t.db.backup-20261128T185131Z-v0.sqlite
+1: 2026-11-28T18:51:31.027Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: 2026-11-28T18:51:31.028Z INFO  [c2e4] infra: db connection opened: conn_4_test_Qt mainThread-   1898276665648 (thread Qt mainThread-   1898276665648)
+1: 2026-11-28T18:51:31.035Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-HDijwM/t.db.backup-20261128T185131Z-v1.sqlite
+1: 2026-11-28T18:51:31.035Z ERROR [c2e4] infra: Ǩ�� 2 �����ִ��ʧ�ܣ��ѻع���user_version ���� 1��: no such table: devices_not_exist | ���: INSERT INTO devices_not_exist VALUES (1)
+1: PASS   : TestMigration::tvdb004_failing_migration_rolls_back()
+1: 2026-11-28T18:51:31.056Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-lLedtl/t.db.backup-20261128T185131Z-v0.sqlite
+1: 2026-11-28T18:51:31.060Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: PASS   : TestMigration::backup_created_before_migration()
+1: 2026-11-28T18:51:31.079Z INFO  [c2e4] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_migration-WSigla/t.db.backup-20261128T185131Z-v0.sqlite
+1: 2026-11-28T18:51:31.083Z INFO  [c2e4] infra: Ǩ�� 0 �� 1 ���
+1: 2026-11-28T18:51:31.085Z INFO  [c2e4] infra: Ǩ��բ�ţ�user_version=1 �� Ŀ�� 1������
+1: PASS   : TestMigration::reopen_with_gate()
+1: PASS   : TestMigration::cleanupTestCase()
+1: Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 188ms
+1: ********* Finished testing of TestMigration *********
+ 1/11 Test  #1: tst_migration ....................   Passed    0.33 sec
+test 2
+      Start  2: tst_repository
+
+2: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_repository.exe
+2: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+2: Environment variable modifications: 
+2:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+2: Test timeout computed to be: 10000000
+2: ********* Start testing of TestRepository *********
+2: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+2: PASS   : TestRepository::initTestCase()
+2: 2026-11-28T18:51:31.176Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-Bmvuto/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.180Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.182Z INFO  [2a30] infra: db connection opened: conn_1_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb005_message_id_idempotent()
+2: 2026-11-28T18:51:31.204Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-rRnBpn/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.208Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.210Z INFO  [2a30] infra: db connection opened: conn_2_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb006_upsert_auto_register()
+2: 2026-11-28T18:51:31.231Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-ksEVgc/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.235Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.237Z INFO  [2a30] infra: db connection opened: conn_3_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb007_only_ok_values()
+2: 2026-11-28T18:51:31.258Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-sbMlcT/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.262Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.264Z INFO  [2a30] infra: db connection opened: conn_4_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb008_out_of_range_rejected_per_metric()
+2: 2026-11-28T18:51:31.285Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-EEEkHA/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.289Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.291Z INFO  [2a30] infra: db connection opened: conn_5_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb009_null_timestamp()
+2: 2026-11-28T18:51:31.312Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-RARKSG/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.317Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.318Z INFO  [2a30] infra: db connection opened: conn_6_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb010_transaction_atomicity()
+2: 2026-11-28T18:51:31.338Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-SPCDtw/t.db.backup-20261128T185131Z-v0.sqlite
+2: 2026-11-28T18:51:31.343Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:31.344Z INFO  [2a30] infra: db connection opened: conn_7_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb011_forced_limit()
+2: 2026-11-28T18:51:32.248Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-OHQbdk/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.251Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.252Z INFO  [2a30] infra: db connection opened: conn_8_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb013_command_lifecycle()
+2: 2026-11-28T18:51:32.277Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-gzeqsp/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.281Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.281Z INFO  [2a30] infra: db connection opened: conn_9_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb014_event_severity_closed_enum()
+2: 2026-11-28T18:51:32.303Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-RDECKL/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.307Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.308Z INFO  [2a30] infra: db connection opened: conn_10_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb015_two_devices_same_sensor()
+2: 2026-11-28T18:51:32.330Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-mttDqv/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.334Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.335Z INFO  [2a30] infra: db connection opened: conn_11_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb017_status_not_deduplicated()
+2: 2026-11-28T18:51:32.356Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-rlrqjP/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.361Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.362Z INFO  [2a30] infra: db connection opened: conn_12_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb018_sensor_error_event_rate_limited()
+2: 2026-11-28T18:51:32.383Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-etxWNl/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.387Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.389Z INFO  [2a30] infra: db connection opened: conn_13_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::tvdb019_value_device_fk_enforced()
+2: 2026-11-28T18:51:32.409Z INFO  [2a30] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_repository-sTdDnr/t.db.backup-20261128T185132Z-v0.sqlite
+2: 2026-11-28T18:51:32.414Z INFO  [2a30] infra: Ǩ�� 0 �� 1 ���
+2: 2026-11-28T18:51:32.415Z INFO  [2a30] infra: db connection opened: conn_14_test_Qt mainThread-   1833856086144 (thread Qt mainThread-   1833856086144)
+2: PASS   : TestRepository::last_seen_updated_by_response_path()
+2: PASS   : TestRepository::cleanupTestCase()
+2: Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 1289ms
+2: ********* Finished testing of TestRepository *********
+ 2/11 Test  #2: tst_repository ...................   Passed    1.33 sec
+test 3
+      Start  3: tst_protocol_validation
+
+3: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_protocol_validation.exe
+3: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+3: Environment variable modifications: 
+3:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+3: Test timeout computed to be: 10000000
+3: ********* Start testing of TestProtocolValidation *********
+3: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+3: PASS   : TestProtocolValidation::initTestCase()
+3: PASS   : TestProtocolValidation::strict_json_integer_literals()
+3: PASS   : TestProtocolValidation::strict_json_rejects()
+3: PASS   : TestProtocolValidation::strict_json_utf8_and_depth()
+3: PASS   : TestProtocolValidation::id_and_message_id_exact_match()
+3: PASS   : TestProtocolValidation::schema_version_rules()
+3: PASS   : TestProtocolValidation::telemetry_error_code_symmetry()
+3: PASS   : TestProtocolValidation::status_firmware_and_rssi_keys_required()
+3: PASS   : TestProtocolValidation::event_severity_must_equal_registry()
+3: PASS   : TestProtocolValidation::uint32_width_enforced()
+3: QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-018" NOT_APPLICABLE to Qt layer (ESP-side)
+3: QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-020" NOT_APPLICABLE to Qt layer (ESP-side)
+3: QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-037" NOT_APPLICABLE to Qt layer (ESP-side)
+3: QDEBUG : TestProtocolValidation::replay_tv_mqtt() TV-MQTT 1.2.0 replay: vectors= 37 replayed= 57 not_applicable= 4
+3: PASS   : TestProtocolValidation::replay_tv_mqtt()
+3: PASS   : TestProtocolValidation::query_response_data_structure()
+3: PASS   : TestProtocolValidation::dedup_device_scoped()
+3: PASS   : TestProtocolValidation::rate_limiter_window_boundary()
+3: PASS   : TestProtocolValidation::sequence_wrap_and_gaps()
+3: PASS   : TestProtocolValidation::command_envelope_build_and_mirror()
+3: PASS   : TestProtocolValidation::topic_manager_parse_and_filters()
+3: PASS   : TestProtocolValidation::cleanupTestCase()
+3: Totals: 18 passed, 0 failed, 0 skipped, 0 blacklisted, 32ms
+3: ********* Finished testing of TestProtocolValidation *********
+ 3/11 Test  #3: tst_protocol_validation ..........   Passed    0.07 sec
+test 4
+      Start  4: tst_command_flow
+
+4: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_command_flow.exe
+4: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+4: Environment variable modifications: 
+4:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+4: Test timeout computed to be: 10000000
+4: ********* Start testing of TestCommandFlow *********
+4: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+4: PASS   : TestCommandFlow::initTestCase()
+4: 2026-11-28T18:51:32.577Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-kXJMut/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.581Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.583Z INFO  [6b40] infra: db connection opened: conn_1_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::normal_success_path()
+4: 2026-11-28T18:51:32.603Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-KpVpNW/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.608Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.609Z INFO  [6b40] infra: db connection opened: conn_2_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::late_response_keeps_timeout()
+4: PASS   : TestCommandFlow::local_timeout_produces_synthetic_response()
+4: 2026-11-28T18:51:32.669Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-DHfWGI/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.672Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.673Z INFO  [6b40] infra: db connection opened: conn_3_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::orphan_response_recorded_only()
+4: 2026-11-28T18:51:32.694Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-oslEYR/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.698Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.699Z INFO  [6b40] infra: db connection opened: conn_4_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::append_late_response_json_array()
+4: 2026-11-28T18:51:32.721Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-VysGmS/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.725Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.726Z INFO  [6b40] infra: db connection opened: conn_5_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::startup_recovers_stale_pending()
+4: 2026-11-28T18:51:32.748Z INFO  [6b40] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_command_flow-IYbnGG/t.db.backup-20261128T185132Z-v0.sqlite
+4: 2026-11-28T18:51:32.752Z INFO  [6b40] infra: Ǩ�� 0 �� 1 ���
+4: 2026-11-28T18:51:32.754Z INFO  [6b40] infra: db connection opened: conn_6_test_Qt mainThread-   2457842574368 (thread Qt mainThread-   2457842574368)
+4: PASS   : TestCommandFlow::complete_is_one_shot()
+4: PASS   : TestCommandFlow::cleanupTestCase()
+4: Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 226ms
+4: ********* Finished testing of TestCommandFlow *********
+ 4/11 Test  #4: tst_command_flow .................   Passed    0.26 sec
+test 5
+      Start  5: tst_queryplans
+
+5: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_queryplans.exe
+5: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+5: Environment variable modifications: 
+5:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+5: Test timeout computed to be: 10000000
+5: ********* Start testing of TestQueryPlans *********
+5: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+5: PASS   : TestQueryPlans::initTestCase()
+5: 2026-11-28T18:51:32.842Z INFO  [7d18] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_queryplans-UnMkxz/t.db.backup-20261128T185132Z-v0.sqlite
+5: 2026-11-28T18:51:32.847Z INFO  [7d18] infra: Ǩ�� 0 �� 1 ���
+5: 2026-11-28T18:51:32.848Z INFO  [7d18] infra: db connection opened: conn_1_test_Qt mainThread-   2075908480240 (thread Qt mainThread-   2075908480240)
+5: QDEBUG : TestQueryPlans::no_scan_on_pagination_and_series() PAGE plan: QList("SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)", "USE TEMP B-TREE FOR LAST TERM OF ORDER BY")
+5: QDEBUG : TestQueryPlans::no_scan_on_pagination_and_series() PAGE 1000 rows in 2 ms������¼������Ӳ���ԣ�
+5: QDEBUG : TestQueryPlans::no_scan_on_pagination_and_series() SERIES plan: QList("SEARCH m USING INDEX idx_telemetry_messages_dev_recv (device_id=? AND received_at_utc_ms>? AND received_at_utc_ms<?)", "SEARCH v USING INDEX idx_telemetry_values_message (message_id=?)", "USE TEMP B-TREE FOR LAST TERM OF ORDER BY")
+5: QDEBUG : TestQueryPlans::no_scan_on_pagination_and_series() SERIES 1h rows= 3601 in 17 ms������¼��
+5: PASS   : TestQueryPlans::no_scan_on_pagination_and_series()
+5: 2026-11-28T18:51:36.381Z INFO  [7d18] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_queryplans-JVEpju/t.db.backup-20261128T185136Z-v0.sqlite
+5: 2026-11-28T18:51:36.385Z INFO  [7d18] infra: Ǩ�� 0 �� 1 ���
+5: 2026-11-28T18:51:36.386Z INFO  [7d18] infra: db connection opened: conn_2_test_Qt mainThread-   2075908480240 (thread Qt mainThread-   2075908480240)
+5: QDEBUG : TestQueryPlans::no_scan_on_event_and_command_pages() EVENTS plan: QList("SEARCH device_events USING COVERING INDEX idx_device_events_dev_occurred (device_id=? AND occurred_at_utc_ms>? AND occurred_at_utc_ms<?)", "USE TEMP B-TREE FOR LAST TERM OF ORDER BY")
+5: QDEBUG : TestQueryPlans::no_scan_on_event_and_command_pages() COMMANDS plan: QList("SEARCH device_events USING COVERING INDEX idx_device_events_dev_occurred (device_id=? AND occurred_at_utc_ms>? AND occurred_at_utc_ms<?)", "USE TEMP B-TREE FOR LAST TERM OF ORDER BY", "SEARCH command_history USING INDEX idx_command_history_dev_created (device_id=? AND created_at_utc_ms>? AND created_at_utc_ms<?)", "USE TEMP B-TREE FOR LAST TERM OF ORDER BY")
+5: PASS   : TestQueryPlans::no_scan_on_event_and_command_pages()
+5: PASS   : TestQueryPlans::cleanupTestCase()
+5: Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 4589ms
+5: ********* Finished testing of TestQueryPlans *********
+ 5/11 Test  #5: tst_queryplans ...................   Passed    4.62 sec
+test 6
+      Start  6: tst_wal_recovery
+
+6: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_wal_recovery.exe
+6: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+6: Environment variable modifications: 
+6:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+6: Test timeout computed to be: 10000000
+6: ********* Start testing of TestWalRecovery *********
+6: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+6: PASS   : TestWalRecovery::initTestCase()
+6: QDEBUG : TestWalRecovery::kill_during_write_recovers() killed child after 30 commits
+6: QDEBUG : TestWalRecovery::kill_during_write_recovers() rows after recovery: 31
+6: QWARN  : TestWalRecovery::kill_during_write_recovers() qt.sql.qsqldatabase: QSqlDatabasePrivate::removeDatabase: connection 'parent-47100' is still in use, all queries will cease to work.
+6: PASS   : TestWalRecovery::kill_during_write_recovers()
+6: PASS   : TestWalRecovery::cleanupTestCase()
+6: Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 596ms
+6: ********* Finished testing of TestWalRecovery *********
+ 6/11 Test  #6: tst_wal_recovery .................   Passed    0.63 sec
+test 7
+      Start  7: tst_business_commands
+
+7: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_business_commands.exe
+7: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+7: Environment variable modifications: 
+7:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+7: Test timeout computed to be: 10000000
+7: ********* Start testing of sio::TstBusinessCommands *********
+7: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+7: PASS   : sio::TstBusinessCommands::initTestCase()
+7: PASS   : sio::TstBusinessCommands::idFormatValidation()
+7: PASS   : sio::TstBusinessCommands::intervalRangeValidation()
+7: PASS   : sio::TstBusinessCommands::sendGates()
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 �ѷ��� set_sampling_interval device=stm32_001 command_id=b793f9a82e0145cc8a4fa7490e3c30ff interval=5000ms
+7: PASS   : sio::TstBusinessCommands::sendGeneratesValidCommandId()
+7: PASS   : sio::TstBusinessCommands::publishGatePreventsInvalidSend()
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 �ѷ��� set_sampling_interval device=stm32_001 command_id=e9cf3714511c4118bf3adf1f4ccef2fa interval=5000ms
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 ������̬ command_id=e9cf3714511c4118bf3adf1f4ccef2fa result=success code=0
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 �ѷ��� set_sampling_interval device=stm32_001 command_id=c03b585592ea43fd8af949a272ef4ba9 interval=10000ms
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 ������̬ command_id=c03b585592ea43fd8af949a272ef4ba9 result=rejected code=1003
+7: 2026-11-28T18:51:38.133Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.133 �ٵ���Ӧ����̬���� rejected��command_id=c03b585592ea43fd8af949a272ef4ba9
+7: 2026-11-28T18:51:38.134Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.134 �ѷ��� set_sampling_interval device=stm32_001 command_id=f157d1bb428e49dbaca084ac31ce3ab5 interval=20000ms
+7: 2026-11-28T18:51:38.134Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.134 ������̬ command_id=f157d1bb428e49dbaca084ac31ce3ab5 result=error code=1005
+7: 2026-11-28T18:51:38.134Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.134 �ѷ��� set_sampling_interval device=stm32_001 command_id=b249e5ef9ec74e178aebd82499c2c808 interval=30000ms
+7: 2026-11-28T18:51:38.134Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.134 ������̬ command_id=b249e5ef9ec74e178aebd82499c2c808 result=timeout code=1006
+7: PASS   : sio::TstBusinessCommands::stateTransitions()
+7: PASS   : sio::TstBusinessCommands::unknownResponseIgnored()
+7: 2026-11-28T18:51:38.134Z INFO  [5b98] biz.command: 2026-11-28 18:51:38.134 �ٵ���Ӧ����̬���� success��command_id=hist0001
+7: PASS   : sio::TstBusinessCommands::applyHistoryAndLateHint()
+7: PASS   : sio::TstBusinessCommands::cleanupTestCase()
+7: Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 5ms
+7: ********* Finished testing of sio::TstBusinessCommands *********
+ 7/11 Test  #7: tst_business_commands ............   Passed    0.12 sec
+test 8
+      Start  8: tst_business_telemetry
+
+8: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_business_telemetry.exe
+8: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+8: Environment variable modifications: 
+8:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+8: Test timeout computed to be: 10000000
+8: ********* Start testing of sio::TstBusinessTelemetry *********
+8: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+8: PASS   : sio::TstBusinessTelemetry::initTestCase()
+8: PASS   : sio::TstBusinessTelemetry::metricCatalogRegistry()
+8: PASS   : sio::TstBusinessTelemetry::latestMetricAndBoundedSeries()
+8: PASS   : sio::TstBusinessTelemetry::invalidSamplePresentation()
+8: PASS   : sio::TstBusinessTelemetry::nullTimestampStaysInvalid()
+8: PASS   : sio::TstBusinessTelemetry::deviceStateFromStatusOnly()
+8: PASS   : sio::TstBusinessTelemetry::deviceRegistryMerge()
+8: PASS   : sio::TstBusinessTelemetry::cleanupTestCase()
+8: Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 36ms
+8: ********* Finished testing of sio::TstBusinessTelemetry *********
+ 8/11 Test  #8: tst_business_telemetry ...........   Passed    0.15 sec
+test 9
+      Start  9: tst_business_history
+
+9: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_business_history.exe
+9: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+9: Environment variable modifications: 
+9:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+9: Test timeout computed to be: 10000000
+9: ********* Start testing of sio::TstBusinessHistory *********
+9: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+9: PASS   : sio::TstBusinessHistory::initTestCase()
+9: 2026-11-28T18:51:38.440Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-kdlhdO/t.db.backup-20261128T185138Z-v0.sqlite
+9: 2026-11-28T18:51:38.445Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:38.447Z INFO  [3580] infra: db connection opened: conn_1_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:40.198Z INFO  [433c] infra: db connection opened: conn_1_ui-query_ui-query-   2262802654848 (thread ui-query-   2262802654848)
+9: PASS   : sio::TstBusinessHistory::paginationCursor()
+9: 2026-11-28T18:51:40.261Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-mYBuKQ/t.db.backup-20261128T185140Z-v0.sqlite
+9: 2026-11-28T18:51:40.264Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:40.266Z INFO  [3580] infra: db connection opened: conn_2_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:40.477Z INFO  [9ef0] infra: db connection opened: conn_2_ui-query_ui-query-   2262802492208 (thread ui-query-   2262802492208)
+9: PASS   : sio::TstBusinessHistory::seriesQueryWindow()
+9: 2026-11-28T18:51:40.503Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-AANhOP/t.db.backup-20261128T185140Z-v0.sqlite
+9: 2026-11-28T18:51:40.507Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:40.509Z INFO  [3580] infra: db connection opened: conn_3_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:40.516Z INFO  [b17c] infra: db connection opened: conn_3_ui-query_ui-query-   2262846861248 (thread ui-query-   2262846861248)
+9: PASS   : sio::TstBusinessHistory::devicesAndSensors()
+9: 2026-11-28T18:51:40.539Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-iqsSWs/t.db.backup-20261128T185140Z-v0.sqlite
+9: 2026-11-28T18:51:40.543Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:40.544Z INFO  [3580] infra: db connection opened: conn_4_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:40.550Z INFO  [6138] infra: db connection opened: conn_4_ui-query_ui-query-   2262847707328 (thread ui-query-   2262847707328)
+9: PASS   : sio::TstBusinessHistory::eventsQueryFilter()
+9: 2026-11-28T18:51:40.572Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-EFRiHK/t.db.backup-20261128T185140Z-v0.sqlite
+9: 2026-11-28T18:51:40.576Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:40.577Z INFO  [3580] infra: db connection opened: conn_5_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:40.584Z INFO  [8f54] infra: db connection opened: conn_5_ui-query_ui-query-   2262802653136 (thread ui-query-   2262802653136)
+9: PASS   : sio::TstBusinessHistory::commandsQueryFilter()
+9: 2026-11-28T18:51:40.607Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-BcLPWU/t.db.backup-20261128T185140Z-v0.sqlite
+9: 2026-11-28T18:51:40.611Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:40.612Z INFO  [3580] infra: db connection opened: conn_6_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:41.429Z INFO  [8350] infra: db connection opened: conn_6_ui-export_ui-export-   2262802101760 (thread ui-export-   2262802101760)
+9: PASS   : sio::TstBusinessHistory::csvExportContent()
+9: 2026-11-28T18:51:41.515Z INFO  [3580] infra: Ǩ��ǰ�������: C:/Windows/Temp/tst_business_history-cXagIF/t.db.backup-20261128T185141Z-v0.sqlite
+9: 2026-11-28T18:51:41.519Z INFO  [3580] infra: Ǩ�� 0 �� 1 ���
+9: 2026-11-28T18:51:41.521Z INFO  [3580] infra: db connection opened: conn_7_test_Qt mainThread-   2262802006576 (thread Qt mainThread-   2262802006576)
+9: 2026-11-28T18:51:41.606Z INFO  [b864] infra: db connection opened: conn_7_ui-export_ui-export-   2262802492464 (thread ui-export-   2262802492464)
+9: PASS   : sio::TstBusinessHistory::csvBusyAndCancel()
+9: PASS   : sio::TstBusinessHistory::cleanupTestCase()
+9: Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 3266ms
+9: ********* Finished testing of sio::TstBusinessHistory *********
+ 9/11 Test  #9: tst_business_history .............   Passed    3.41 sec
+test 10
+      Start 10: tst_presentation_widgets
+
+10: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\tst_presentation_widgets.exe
+10: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+10: Environment variable modifications: 
+10:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+10: Test timeout computed to be: 10000000
+10: ********* Start testing of sio::TstPresentationWidgets *********
+10: Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+10: PASS   : sio::TstPresentationWidgets::initTestCase()
+10: PASS   : sio::TstPresentationWidgets::offscreenReady()
+10: PASS   : sio::TstPresentationWidgets::buildSegmentsGapSemantics()
+10: PASS   : sio::TstPresentationWidgets::yRangeIgnoresInvalid()
+10: PASS   : sio::TstPresentationWidgets::decimatePreservesExtremesAndGaps()
+10: QDEBUG : sio::TstPresentationWidgets::renderSmoke() FT_New_Face failed with index 0 : 2
+10: PASS   : sio::TstPresentationWidgets::renderSmoke()
+10: PASS   : sio::TstPresentationWidgets::feedbackHelpers()
+10: PASS   : sio::TstPresentationWidgets::cleanupTestCase()
+10: Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 258ms
+10: ********* Finished testing of sio::TstPresentationWidgets *********
+10/11 Test #10: tst_presentation_widgets .........   Passed    0.35 sec
+test 11
+      Start 11: harness_tvdb_product
+
+11: Test command: E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build-a05\tests\harness_tvdb_product.exe "--out" "E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests/tvdb_product_report"
+11: Working Directory: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build-a05/tests
+11: Environment variable modifications: 
+11:  PATH=path_list_prepend:D:/BuildRequire/Qt/6.11.2/msvc2022_64/bin
+11: Test timeout computed to be: 10000000
+11: 2026-11-28T18:51:42.248Z ERROR [9a30] infra: Ǩ�� 2 �����ִ��ʧ�ܣ��ѻع���user_version ���� 1��: no such table: devices_not_exist | ���: INSERT INTO devices_not_exist VALUES (1)
+11: # TV-DB ????????��??��Agent 03 / --impl product ???
+11: 
+11: - ???????? 19 = PASS 19 / FAIL 0
+11: - ?????? 1.2.0 + v1.2 ?t??????REVIEW_T05-001 ??6???????? 1.2.0 ??????????????????????? Agent 05 ?????��???
+11: - Qt 6.11.2 / SQLite 3.53.4 / Windows 10 Version 22H2
+11: 
+11: | ID | ?? | ???(ms) | ?????? |
+11: |---|---|---|---|
+11: | TV-DB-001 | PASS | 19.0 |  |
+11: | TV-DB-002 | PASS | 19.0 |  |
+11: | TV-DB-003 | PASS | 20.0 |  |
+11: | TV-DB-004 | PASS | 26.0 |  |
+11: | TV-DB-005 | PASS | 20.0 |  |
+11: | TV-DB-006 | PASS | 21.0 |  |
+11: | TV-DB-007 | PASS | 20.0 |  |
+11: | TV-DB-008 | PASS | 20.0 |  |
+11: | TV-DB-009 | PASS | 20.0 |  |
+11: | TV-DB-010 | PASS | 19.0 |  |
+11: | TV-DB-011 | PASS | 806.0 |  |
+11: | TV-DB-012 | PASS | 35.0 |  |
+11: | TV-DB-013 | PASS | 23.0 |  |
+11: | TV-DB-014 | PASS | 21.0 |  |
+11: | TV-DB-015 | PASS | 21.0 |  |
+11: | TV-DB-016 | PASS | 176.0 |  |
+11: | TV-DB-017 | PASS | 21.0 |  |
+11: | TV-DB-018 | PASS | 22.0 |  |
+11: | TV-DB-019 | PASS | 21.0 |  |
+11: 
+11/11 Test #11: harness_tvdb_product .............   Passed    1.56 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =  12.87 sec

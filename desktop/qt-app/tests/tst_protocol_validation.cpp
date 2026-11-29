@@ -1,17 +1,20 @@
 // tst_protocol_validation.cpp — 协议层：StrictJson、八步校验、幂等/限频/序列、
 // 查询响应 data 结构校验、命令 envelope 镜像。
 //
-// 向量重放原则（tests/qt/README：不重新发明断言）：从 tests/vectors/TV-MQTT/
-// tv-mqtt.json 机器可读向量重放"可映射到 Qt 产品层"的用例。向量集为 1.0.0
-// （v1.1 基线），依据 REVIEW_T05-001 §3.1（OD-1~OD-8）与 ADR-0003 的裁决，
-// 产品实现按 v1.2 语义执行：
-//   - ID/message_id/schema_version 精确整串匹配（OD-1）；
-//   - telemetry error_code=0 ⇔ status=ok 为硬错误（OD-2）；
-//   - severity 必须等于注册表值（OD-8）。
-// 不可映射到 Qt 层的向量（UART 帧层、ESP 限频器、QoS/retain 常量、事件限频
-// 状态机）仍由 Agent 05 的 fixture 执行器覆盖。
+// 向量重放原则（tests/qt/README：不重新发明断言）：对官方向量集 1.2.0
+// （tests/vectors/TV-MQTT/tv-mqtt.json，REVIEW_T05-001 整改后 ACCEPTED，
+// 2026-11-28）做**文件驱动**重放——期望值一律取自向量文件 expected 字段，
+// 本测试不硬编码任何向量期望。向量到 Qt 产品层的映射：
+//   message / cases(message|value 探针) → MessageValidator / Registries；
+//   deliveries → Hygiene::MessageIdDedup（status 类型按协议不做去重）；
+//   sequence(TV-MQTT-035) → Hygiene::RateLimiter（60 s 窗口边界）；
+//   policy(026/036) → MqttConfig 默认值与常量；
+//   topic 探针(031) → TopicManager::parse。
+// NOT_APPLICABLE 到 Qt 层（ESP 侧语义，由 Agent 05 参考实现覆盖）：017/018/
+// 020/037（事件限频状态机与心跳看门狗）、036 的 STATUS_REFRESH_* 常量。
 #include <QtTest>
 
+#include "infrastructure/mqtt/MqttConfig.h"
 #include "infrastructure/mqtt/TopicManager.h"
 #include "infrastructure/protocol/Hygiene.h"
 #include "infrastructure/protocol/Mappers.h"
@@ -19,7 +22,9 @@
 #include "infrastructure/protocol/Registries.h"
 #include "infrastructure/protocol/StrictJson.h"
 
+#include <QDir>
 #include <QFile>
+#include <QSet>
 
 using namespace sio;
 
@@ -27,9 +32,21 @@ namespace {
 
 MessageValidator validator;
 
+// 仓库根解析：运行时环境变量 SIO_REPO_ROOT 优先（junction/外部构建目录的
+// 编译期宏无法跨越 junction 根回溯到真实仓库），否则退回编译期宏。
+QString repoRoot()
+{
+    const QString env = qEnvironmentVariable("SIO_REPO_ROOT");
+    if (!env.isEmpty() && QDir(QDir(env).filePath(QStringLiteral("tests/vectors")))
+                              .exists()) {
+        return env;
+    }
+    return QStringLiteral(SIO_REPO_ROOT);
+}
+
 QString vectorPath(const QString& rel)
 {
-    return QStringLiteral(SIO_REPO_ROOT) + QStringLiteral("/tests/vectors/") + rel;
+    return repoRoot() + QStringLiteral("/tests/vectors/") + rel;
 }
 
 // 严格 JSON 写出器：整数不带小数点（QJson 存储把 1 与 1.0 统一为 double；
@@ -467,82 +484,261 @@ void TestProtocolValidation::uint32_width_enforced()
                  .ok);
 }
 
-// TV-MQTT 可映射子集重放（1.0.0 向量；期望按 v1.2 裁决调整处已注明）
+// TV-MQTT 全量文件驱动重放（官方向量集 1.2.0；期望取自文件，不硬编码）
 void TestProtocolValidation::replay_tv_mqtt()
 {
-    struct Case {
-        const char* id;
-        bool expectValid;
-        const char* note;
-    };
-    const Case cases[] = {
-        { "TV-MQTT-001", true, "telemetry 全量（timestamp null）" },
-        { "TV-MQTT-002", false, "type↔Topic 不一致" },
-        { "TV-MQTT-003", false, "device_id↔Topic 不一致" },
-        { "TV-MQTT-004", false, "缺 schema_version（schema_mismatch）" },
-        { "TV-MQTT-005", false, "主版本不同 2.0" },
-        { "TV-MQTT-006", true, "次版本更高 1.1 → 接受" },
-        { "TV-MQTT-007", false, "message_id 65 字符" },
-        { "TV-MQTT-008", false, "message_id 空串/非 ASCII" },
-        { "TV-MQTT-009", false, "timestamp 字符串类型" },
-        { "TV-MQTT-010", false, "gateway_uptime_ms 缺失" },
-        { "TV-MQTT-011", false, "data 缺失/非对象" },
-        { "TV-MQTT-012", true, "envelope 未知键忽略" },
-        { "TV-MQTT-013", true, "status online" },
-        { "TV-MQTT-014", true, "LWT offline（null 字段）" },
-        { "TV-MQTT-015", false, "state 大小写违规" },
-        { "TV-MQTT-016", true, "event 合法 + severity 一致" },
-        { "TV-MQTT-019", false, "event_type 未注册" },
-        { "TV-MQTT-022", false, "非法 Topic 根" },
-        // v1.2 必填矩阵（§6 TV-MQTT-028 计划预期）：response/command 缺时间字段
-        // → 拒。1.0.0 向量的 response/command envelope 未携带时间字段，期望翻转。
-        { "TV-MQTT-023", false, "response timeout/1006：v1.2 缺时间字段 → 拒（翻转）" },
-        { "TV-MQTT-024", false, "command 合法：v1.2 缺 timestamp_utc_ms → 拒（翻转）" },
-        { "TV-MQTT-025", false, "get_device_info data：v1.2 缺时间字段 → 拒（翻转）" },
-    };
-    int replayed = 0;
-    for (const Case& c : cases) {
-        bool found = false;
-        const QJsonObject vec = loadVector(QStringLiteral("TV-MQTT/tv-mqtt.json"),
-                                           QLatin1String(c.id), &found);
-        QVERIFY2(found, c.id);
-        const QByteArray bytes = StrictWriter::obj(msgOf(vec));
-        const ValidateResult r = validator.validate(topicOf(vec), bytes);
-        QVERIFY2(r.ok == c.expectValid,
-                 QStringLiteral("%1 (%2): got ok=%3 step=%4 %5")
-                     .arg(c.id, c.note)
-                     .arg(r.ok)
-                     .arg(r.failure.step)
-                     .arg(r.failure.detail)
-                     .toUtf8()
-                     .constData());
-        // schema_mismatch 义务：第 3 步失败必须带 schemaMismatch 标记
-        if (!c.expectValid && r.failure.step == 3)
-            QVERIFY2(r.failure.schemaMismatch, c.id);
-        replayed++;
-    }
-    QVERIFY(replayed >= 20);
+    QFile f(vectorPath(QStringLiteral("TV-MQTT/tv-mqtt.json")));
+    QVERIFY2(f.open(QIODevice::ReadOnly), "向量文件可读");
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    QVERIFY2(doc.isObject(), "向量文件为 JSON object");
+    QCOMPARE(doc.object().value(QStringLiteral("vector_set_version"))
+                 .toString(),
+             QLatin1String("1.2.0"));
+    const QJsonArray vectors =
+        doc.object().value(QStringLiteral("vectors")).toArray();
+    QCOMPARE(int(vectors.size()), 37); // 官方 1.2.0 集合（升版时同步更新）
 
-    // TV-MQTT-021（幂等 device 作用域）
-    bool found = false;
-    const QJsonObject dup = loadVector(QStringLiteral("TV-MQTT/tv-mqtt.json"),
-                                       QStringLiteral("TV-MQTT-021"), &found);
-    QVERIFY(found);
-    const QJsonArray deliveries = dup.value(QStringLiteral("input")).toObject()
-                                      .value(QStringLiteral("deliveries")).toArray();
-    const QJsonArray expectFirst = dup.value(QStringLiteral("expected"))
-                                       .toObject()
-                                       .value(QStringLiteral("first_time"))
-                                       .toArray();
-    MessageIdDedup dedup;
-    for (int i = 0; i < deliveries.size(); ++i) {
-        const QJsonObject d = deliveries.at(i).toObject();
-        const bool got = dedup.firstTime(
-            d.value(QStringLiteral("device_id")).toString(),
-            d.value(QStringLiteral("message_id")).toString());
-        QCOMPARE(got, expectFirst.at(i).toBool());
+    int replayed = 0;
+    int notApplicable = 0;
+    for (const QJsonValue& vv : vectors) {
+        const QJsonObject vec = vv.toObject();
+        const QString vid = vec.value(QStringLiteral("id")).toString();
+        const QJsonObject inp = vec.value(QStringLiteral("input")).toObject();
+        const QJsonObject exp = vec.value(QStringLiteral("expected")).toObject();
+        const QString topic =
+            inp.contains(QStringLiteral("topic"))
+                ? inp.value(QStringLiteral("topic")).toString()
+                : QString();
+
+        // ---- topic-only 探针（031）：精确整串匹配必须拒收尾随换行 ----
+        const bool hasMsg = inp.contains(QStringLiteral("message"));
+        const bool hasCases = inp.contains(QStringLiteral("cases"));
+        const bool hasDeliv = inp.contains(QStringLiteral("deliveries"));
+        const bool hasSeq = inp.contains(QStringLiteral("sequence"));
+        const bool hasMatrix = inp.contains(QStringLiteral("matrix"));
+        const bool hasPolicy = inp.contains(QStringLiteral("policy"));
+        if (!hasMsg && !hasCases && !hasDeliv && !hasSeq && !hasMatrix
+            && !hasPolicy && !topic.isEmpty()) {
+            ParsedTopic parsed;
+            const bool okParse = TopicManager::parse(topic, &parsed);
+            const ValidateResult r = validator.validate(topic, QByteArray("{}"));
+            QVERIFY2(!okParse && !r.ok,
+                     qPrintable(QStringLiteral("%1: 非法 Topic 必须被拒收").arg(vid)));
+            replayed++;
+            continue;
+        }
+
+        // ---- 单消息向量 ----
+        if (hasMsg) {
+            const QByteArray bytes = StrictWriter::obj(msgOf(vec));
+            const ValidateResult r = validator.validate(topic, bytes);
+            QVERIFY2(r.ok == exp.value(QStringLiteral("valid")).toBool(),
+                     qPrintable(QStringLiteral("%1: got ok=%2 step=%3 %4")
+                                    .arg(vid)
+                                    .arg(r.ok)
+                                    .arg(r.failure.step)
+                                    .arg(r.failure.detail)));
+            for (const QJsonValue& sub :
+                 exp.value(QStringLiteral("error_must_include")).toArray()) {
+                QVERIFY2(!r.ok && r.failure.detail.contains(sub.toString()),
+                         qPrintable(QStringLiteral("%1: 错误须含 '%2'，实际 '%3'")
+                                        .arg(vid, sub.toString(),
+                                             r.failure.detail)));
+            }
+            if (!r.ok && r.failure.step == 3)
+                QVERIFY2(r.failure.schemaMismatch, qPrintable(vid));
+            replayed++;
+            continue;
+        }
+
+        // ---- cases 向量（逐用例；期望取自每个 case 的 expected） ----
+        if (hasCases) {
+            // 纯值探针映射（case 无 message 字段时）：按向量 id 绑定校验函数
+            const int probeKind =
+                vid == QLatin1String("TV-MQTT-029") ? 0 : -1;
+            const QJsonArray cases = inp.value(QStringLiteral("cases")).toArray();
+            int probed = 0;
+            for (const QJsonValue& cv : cases) {
+                const QJsonObject c = cv.toObject();
+                // 官方两种形态：case 顶层 valid（值探针 029）或 expected.valid
+                //（完整消息用例 008/025/027/030/033/034）
+                const bool cValid =
+                    c.contains(QStringLiteral("expected"))
+                        ? c.value(QStringLiteral("expected")).toObject()
+                              .value(QStringLiteral("valid")).toBool()
+                        : c.value(QStringLiteral("valid")).toBool();
+                if (c.contains(QStringLiteral("message"))) {
+                    const QString cTopic =
+                        c.contains(QStringLiteral("topic"))
+                            ? c.value(QStringLiteral("topic")).toString()
+                            : topic;
+                    const QByteArray bytes =
+                        StrictWriter::obj(
+                            c.value(QStringLiteral("message")).toObject());
+                    const ValidateResult r = validator.validate(cTopic, bytes);
+                    const QString name =
+                        c.value(QStringLiteral("name")).toString();
+                    QVERIFY2(r.ok == cValid,
+                             qPrintable(QStringLiteral("%1 case '%2': got ok=%3"
+                                                        " step=%4 %5")
+                                            .arg(vid, name)
+                                            .arg(r.ok)
+                                            .arg(r.failure.step)
+                                            .arg(r.failure.detail)));
+                    const QJsonObject cExp =
+                        c.contains(QStringLiteral("expected"))
+                            ? c.value(QStringLiteral("expected")).toObject()
+                            : c;
+                    for (const QJsonValue& sub :
+                         cExp.value(QStringLiteral("error_must_include"))
+                             .toArray()) {
+                        QVERIFY2(
+                            !r.ok
+                                && r.failure.detail.contains(sub.toString()),
+                            qPrintable(QStringLiteral(
+                                           "%1 case '%2': 错误须含 '%3'，实际 '%4'")
+                                           .arg(vid, name, sub.toString(),
+                                                r.failure.detail)));
+                    }
+                    if (!r.ok && r.failure.step == 3)
+                        QVERIFY2(r.failure.schemaMismatch, qPrintable(vid));
+                    replayed++;
+                } else if (c.contains(QStringLiteral("value"))) {
+                    QVERIFY2(probeKind >= 0,
+                             qPrintable(vid + QStringLiteral(": 未登记的纯值探针向量")));
+                    const QString value =
+                        c.value(QStringLiteral("value")).toString();
+                    const bool got =
+                        probeKind == 0
+                            ? registry::isCompatibleSchemaVersion(value)
+                            : registry::isValidMessageId(value);
+                    QVERIFY2(got == cValid,
+                             qPrintable(QStringLiteral("%1 value '%2': got %3 expect %4")
+                                            .arg(vid, value)
+                                            .arg(got)
+                                            .arg(cValid)));
+                    probed++;
+                } else {
+                    QFAIL(qPrintable(vid + QStringLiteral(": 未知 case 形态")));
+                }
+            }
+            QVERIFY2(probeKind < 0 || probed > 0,
+                     qPrintable(vid + QStringLiteral(": 值探针未执行")));
+            replayed++; // cases 向量整体计 1（用例已逐条断言）
+            continue;
+        }
+
+        // ---- deliveries 向量（幂等；status 不做去重） ----
+        if (hasDeliv) {
+            const QJsonArray deliveries =
+                inp.value(QStringLiteral("deliveries")).toArray();
+            const QJsonArray expectFirst =
+                exp.value(QStringLiteral("first_time")).toArray();
+            MessageIdDedup dedup;
+            for (int i = 0; i < deliveries.size(); ++i) {
+                const QJsonObject d = deliveries.at(i).toObject();
+                const QString dev =
+                    d.value(QStringLiteral("device_id")).toString();
+                const QString mid =
+                    d.value(QStringLiteral("message_id")).toString();
+                const QString type = d.value(QStringLiteral("type")).toString();
+                // Qt 产品策略（MQTT §5/§10）：status 不去重；其余三类去重
+                const bool isStatus = type == QLatin1String("status");
+                const bool got = isStatus ? true : dedup.firstTime(dev, mid);
+                QVERIFY2(got == expectFirst.at(i).toBool(),
+                         qPrintable(QStringLiteral("%1 delivery#%2 (%3): got %4")
+                                        .arg(vid)
+                                        .arg(i)
+                                        .arg(type)
+                                        .arg(got)));
+            }
+            QCOMPARE(int(dedup.duplicates()),
+                     exp.value(QStringLiteral("duplicate_count")).toInt());
+            replayed++;
+            continue;
+        }
+
+        // ---- sequence 向量：仅窗口边界类（035）映射到 Qt 限频器 ----
+        if (hasSeq) {
+            if (vid == QLatin1String("TV-MQTT-035")) {
+                const QJsonArray seq =
+                    inp.value(QStringLiteral("sequence")).toArray();
+                const QJsonArray expectAllowed =
+                    exp.value(QStringLiteral("allowed")).toArray();
+                // §6.2 限频适用集（冻结）：仅三类受限频；其余 event_type
+                //（如 gateway_started）无条件放行——035 step#4/#5 断言此点
+                static const QSet<QString> kRateLimited = {
+                    QStringLiteral("stm32_heartbeat_lost"),
+                    QStringLiteral("uart_error_rate_high"),
+                    QStringLiteral("publish_failed"),
+                };
+                RateLimiter lim(60000);
+                for (int i = 0; i < seq.size(); ++i) {
+                    const QJsonObject s = seq.at(i).toObject();
+                    const QString et =
+                        s.value(QStringLiteral("event_type")).toString();
+                    const qint64 now = s.value(QStringLiteral("now_ms"))
+                                           .toVariant()
+                                           .toLongLong();
+                    const bool got =
+                        kRateLimited.contains(et) ? lim.allow(et, now) : true;
+                    QVERIFY2(got == expectAllowed.at(i).toBool(),
+                             qPrintable(QStringLiteral("%1 step#%2 (%3): got %4")
+                                            .arg(vid)
+                                            .arg(i)
+                                            .arg(et)
+                                            .arg(got)));
+                }
+                replayed++;
+            } else {
+                // 018/020（ESP 事件限频状态机，含 recovered 复位）、037（ESP
+                // 心跳看门狗）：Qt 产品层不实现，由 Agent 05 参考实现覆盖。
+                notApplicable++;
+                qDebug() << vid << "NOT_APPLICABLE to Qt layer (ESP-side)";
+            }
+            continue;
+        }
+
+        // ---- matrix（017 QoS/retain 常量）：oracle 常量表。Qt 侧由
+        // MqttWorker 的订阅 QoS1 / 发布 QoS1+retain=false 落实（代码冻结点 +
+        // 集成测试覆盖）→ NOT_APPLICABLE to validator ----
+        if (hasMatrix) {
+            notApplicable++;
+            continue;
+        }
+
+        // ---- policy（026/036）：Qt 侧连接常量断言 ----
+        if (hasPolicy) {
+            const MqttConfig cfg;
+            QCOMPARE(int(cfg.keepAliveSec), 30); // 默认 30 s（MQTT §1）
+            QVERIFY(cfg.keepAliveSec >= 15 && cfg.keepAliveSec <= 120);
+            QCOMPARE(cfg.reconnectInitialMs, 1000);
+            QCOMPARE(cfg.reconnectMultiplier, 2);
+            QCOMPARE(cfg.reconnectMaxMs, 60000);
+            QCOMPARE(cfg.commandTimeoutMs, 5000); // 必须 > ESP 最坏预算 4200
+            const QString cid = cfg.generateClientId();
+            QVERIFY2(cid.startsWith(QLatin1String("desktop_")), qPrintable(cid));
+            const QString suffix = cid.mid(8);
+            QVERIFY2(suffix.size() >= 6,
+                     qPrintable(QStringLiteral("随机后缀 ≥6：%1").arg(cid)));
+            for (const QChar ch : suffix) {
+                QVERIFY2((ch >= u'0' && ch <= u'9') || (ch >= u'a' && ch <= u'f'),
+                         qPrintable(cid));
+            }
+            // CLEAN_SESSION=true 在 MqttWorker 构造中强制（代码冻结点）；
+            // STATUS_REFRESH_* 为 ESP 侧职责（NOT_APPLICABLE to Qt）。
+            replayed++;
+            continue;
+        }
+
+        QFAIL(qPrintable(vid + QStringLiteral(": 未实现的向量形态")));
     }
-    QCOMPARE(dedup.duplicates(), quint64(2));
+
+    qDebug() << "TV-MQTT 1.2.0 replay: vectors=" << vectors.size()
+             << "replayed=" << replayed
+             << "not_applicable=" << notApplicable;
+    QVERIFY2(replayed >= 30, "重放覆盖必须 ≥30/37");
+    QVERIFY2(notApplicable <= 4, "ESP 侧语义豁免必须 ≤4（017/018/020/037）");
 }
 
 // OD-3：查询响应 data 按 §7.3 结构校验（命令关联层入口）

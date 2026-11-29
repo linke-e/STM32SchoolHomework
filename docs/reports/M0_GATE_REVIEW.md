@@ -7,7 +7,7 @@
 | **初审日期** | 2026-11-27（协议 v1.1） |
 | **复审日期** | 2026-11-27（协议 v1.2；触发事件：Agent 05 O1 交付审查，见 REVIEW_T05-001 / ADR-0003） |
 | **审查对象** | M0 Gate 判据（TASK_DEPENDENCIES.md §M0）：UART、MQTT、数据库接口冻结；工具链风险记录完成 |
-| **总体结论** | **Agent 00 架构域：PASS（v1.2）**；**M0 Gate 整体：BLOCKED（仅余 O2）**——O1′/O3/O4 已于 M1 交付审查关闭（REVIEW_M1-001，2026-11-28） |
+| **总体结论** | **M0 Gate：CLOSED（2026-11-29）**——全部遗留项关闭（O2 经 Agent 00 亲自复跑冒烟 13/13 验证；宣告见 §8）；架构域 PASS（v1.2） |
 | **状态词汇** | 仅使用 AGENTS.md 规定的 NOT_RUN / PASS / FAIL / BLOCKED / NOT_APPLICABLE |
 
 ---
@@ -55,7 +55,7 @@
 | G7 | 模块所有权唯一、任务书具备输入/输出/依赖/测试/验收 | PASS | **PASS** | AGENT_ROLES.md；任务书元数据块 |
 | G8 | 工具链风险记录完成 | PASS | **PASS（记录）** | §5 风险登记册 R1–R11；记录完成 ≠ 风险消除 |
 | G9 | Agent 05：测试骨架与协议测试向量 | NOT_RUN | **PASS（向量集 1.2.0，152/152 独立复现）** | RPT-T05-002 + REVIEW_M1-001 §1/§5；O1 ACCEPTED |
-| G10 | Agent 06：EMQX 部署路径验证（实测固定版本） | NOT_RUN | **NOT_RUN** | 非 Agent 00 域 |
+| G10 | Agent 06：EMQX 部署路径验证（实测固定版本） | NOT_RUN | **PASS** | RPT-T06-001 + Agent 00 亲自复跑冒烟 13/13（live 容器；REVIEW_M2-001 §1） |
 | G11 | Agent 03：Qt MQTT/SQLite driver 兼容性构建 | NOT_RUN | **PASS** | REC-T03-O3-001；Agent 00 修正配方从零构建 + ctest 7/7 复现（REVIEW_M1-001 §1） |
 | G12 | 架构设计有可运行实证支撑（复审新增判据） | — | **PASS** | REVIEW_T05-001 附录 A：E1/E2 索引实验、重同步 A/B 对照 |
 
@@ -115,8 +115,8 @@
 | ID | 风险 | 等级 | 影响 | Owner | 缓解/验证义务 | 状态 |
 |---|---|---|---|---|---|---|
 | R1 | Qt MQTT（qtmqtt）非 Qt 6.0 随附模块，目标环境可能缺失或需自构建 | 高 | Agent 03 阻塞 | Agent 03 | M0 兼容性构建验证（G11）；失败经 ADR 决策替代方案 | **CLOSED（缓解）**：自构建 6.11.2 入 kit + Agent 00 复现 |
-| R2 | Keil MDK-Lite 32 KB 代码上限 vs 完整固件规模 | 中 | Agent 01 构建失败 | Agent 01 | 首个 CubeMX 工程即做 Clean Build 验证；超限经 ADR | NOT_RUN |
-| R3 | EMQX 版本未实测固定 | 中 | Agent 06 部署漂移 | Agent 06 | 实测选定版本并回填 deploy 文档 | NOT_RUN |
+| R2 | Keil MDK-Lite 32 KB 代码上限 vs 完整固件规模 | 中 | Agent 01 构建失败 | Agent 01 | 首个 CubeMX 工程即做 Clean Build 验证；超限经 ADR | **CLOSED**：Clean Build 25,360 B < 32 KB（含 RW 映像口径），经 Agent 00 复现 |
+| R3 | EMQX 版本未实测固定 | 中 | Agent 06 部署漂移 | Agent 06 | 实测选定版本并回填 deploy 文档 | **CLOSED**：6.3.3 实测固定（镜像 digest 链 + 4 次冒烟 + Agent 00 复跑，RPT-T06-001） |
 | R4 | ESP-01S 转接板稳压/电平能力因版本而异；射频峰值需约 500 mA 供电余量 | 中 | 硬件联调失败 | Agent 01/02 | 实物核对；独立 3.3V 供电验证 | NOT_RUN |
 | R5 | WAL 在目标文件系统/异常退出下的恢复行为未实测 | 中 | 数据损坏风险 | Agent 03 | TEST_PLAN SQLite 场景实测；不可用经 ADR 降级 | NOT_RUN |
 | R6 | ESP8266 Arduino Core 3.1.2 + PlatformIO 与 ESP-01S（1 MB Flash）参数组合 | 低 | 烧录布局错误 | Agent 02 | platformio.ini 板型/Flash 参数核对 | **CLOSED（构建级）**：版本锁定 + Agent 00 从零构建复现；烧录级并入 H-01 |
@@ -133,16 +133,32 @@
 |---|---|---|---|---|
 | O1 | 协议测试向量集（TV-*）与模拟器骨架 | Agent 05 | 覆盖 TEST_PLAN 全部 TV 组；TV-CRC-001 验签通过 | **CLOSED → ACCEPTED（1.2.0）** |
 | **O1′** | 向量集升版 1.2.0 + 判据缺陷整改（REVIEW_T05-001 CR-05） | Agent 05 | P0/P1 项完成；RPT-T05-002 提交；Agent 00 复核后标记 ACCEPTED。**M1 Gate 前置条件**（不阻塞 M1 开工） | **CLOSED**：152/152 独立复现，CR-05 全项完成，**O1 交付 ACCEPTED（2026-11-28，Agent 00）** |
-| O2 | EMQX 实测版本固定与部署路径验证 | Agent 06 | 版本号回填 deploy 文档；认证+ACL 冒烟通过 | NOT_RUN |
+| O2 | EMQX 实测版本固定与部署路径验证 | Agent 06 | 版本号回填 deploy 文档；认证+ACL 冒烟通过 | **CLOSED（2026-11-29）**：RPT-T06-001 + Agent 00 亲自复跑 13/13（REVIEW_M2-001 §1） |
 | O3 | Qt 6.0 + Qt MQTT + SQLite driver 兼容性构建 | Agent 03 | 构建产物+驱动版本记录 | **CLOSED**：REC-T03-O3-001 + Agent 00 复现（ctest 7/7） |
 | O4 | ESP8266 队列满载策略 ADR（风险 R8） | Agent 02 | ADR 提交并 Accepted 后回填文档引用 | **CLOSED**：ADR-0004 Accepted（有修正 A1–A3，落地随 CR-T02-4） |
 | O5 | 开工确认：Agent 01/02/03/04 核对 v1.2 可实施性（ADR-0003 §7） | Agent 01/02/03/04 | 各自在任务书开工记录中确认或提 ADR | **01/02/03 完成**（RPT-T01-001 / KICKOFF_CONFIRMATION / REC-T03-O5-001）；04 待开工（M2 前） |
-| O6 | T-01/T-02 测试 runner 适配向量集 1.2.0 并全量复跑（REVIEW_M1-001 CR-T01-1 / CR-T02-1） | Agent 01 / Agent 02 | 官方 1.2.0 全量复跑报告（**M1 Gate 判据缺口**） | NOT_RUN |
+| O6 | T-01/T-02 测试 runner 适配向量集 1.2.0 并全量复跑（REVIEW_M1-001 CR-T01-1 / CR-T02-1） | Agent 01 / Agent 02 | 官方 1.2.0 全量复跑报告（**M1 Gate 判据缺口**） | **CLOSED（2026-11-29）**：32/32 与 84/0/4 均经 Agent 00 独立复现（REVIEW_M1-001 §9）；**M1 Gate 判据（SIMULATED）达成** |
 
-- **M0 Gate 关闭条件**：仅余 **O2**（Agent 06 EMQX 实测部署）→ PASS 后 Agent 00 宣布 **M0 Gate CLOSED**。
-- **M1 Gate 复核条件**：向量集 1.2.0 已 ACCEPTED ✓；余项 = O6（T-01/T-02 官方集复跑）+ 各模块验收条件（REVIEW_M1-001 §6）。
+- **M0 Gate 关闭条件**：~~仅余 **O2**~~ → **已满足（2026-11-29）**，宣告见 §8。
+- **M1 Gate 复核条件**：向量集 1.2.0 已 ACCEPTED ✓；余项 = O6（已 CLOSED）+ 各模块验收条件（REVIEW_M1-001 §9、REVIEW_M2-001 §5）。
 
 ## 7. 声明
 - 本报告为 Agent 00 架构域审查记录，**不构成**对任何模块实现的验收（AGENTS.md：模块验收由指定 Reviewer + Agent 00 标记 ACCEPTED）。
 - 对冻结资产的任何修改必须走 ADR 流程（docs/decisions/ADR/README.md）。
 - ADR-0003 由 Agent 00 裁决；受影响实现方（Agent 01–04）尚未开工、未参与审查，其开工确认义务见 O5。Project Owner 可推翻 ADR-0003 的任何条款。
+
+## 8. M0 Gate 关闭宣告（Agent 00，2026-11-29）
+
+**M0 Gate CLOSED。** 全部判据与遗留项终态：
+
+| 项 | 终态 |
+|---|---|
+| G1–G8、G12（架构域） | PASS（v1.2，ADR-0002/0003） |
+| G9 / O1（向量集+骨架） | ACCEPTED（1.2.0，152/152 复现） |
+| G10 / O2（EMQX 实测固定） | PASS（RPT-T06-001 + Agent 00 亲自复跑冒烟 13/13，live 容器 6.3.3） |
+| G11 / O3（Qt 模块验证） | PASS（REC-T03-O3-001 + Agent 00 复现） |
+| O4（队列策略 ADR） | CLOSED（ADR-0004 Accepted 有修正 A1–A3） |
+| O5（开工确认 01–04） | 全部完成（各自记录归档） |
+| O6（官方集复跑） | CLOSED（REVIEW_M1-001 §9） |
+
+风险台账终态：R1/R2/R3/R6/R8/R10/R11 **CLOSED**；R4/R5（OS 崩溃级）/R7/R9/R12 维持 **OPEN**（硬件/联调窗口，M3/M4）。自本宣告起，项目进入 M3 硬件联调准备期（前置全部就绪：EMQX live、三家 SIMULATED 全绿、上位机完整应用可构建）。

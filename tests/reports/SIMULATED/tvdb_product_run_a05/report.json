@@ -1,0 +1,228 @@
+{
+    "environment": {
+        "platform": "Windows 10 Version 22H2 / x86_64",
+        "qt": "6.11.2",
+        "sqlite": "3.53.4"
+    },
+    "generated_at_utc": "2026-11-28T18:51:43Z",
+    "impl": "product",
+    "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+    "report_id": "RPT-T03-TVDB-PRODUCT-20261128T185143Z",
+    "results": [
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §2/§3/§8（sensors 复合主键；idx_telemetry_values_message 取代有害的 sensor_metric 索引）",
+            "detail": "",
+            "duration_ms": 19,
+            "id": "TV-DB-001",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "空库初始化：迁移 001 → user_version=1，v1.2 结构（复合主键/新索引集）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §5（冻结决策 DB4）",
+            "detail": "",
+            "duration_ms": 19,
+            "id": "TV-DB-002",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "连接 PRAGMA 决策：WAL + NORMAL + FK + busy_timeout"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §6（user_version 管理版本；迁移器闸门）",
+            "detail": "",
+            "duration_ms": 20,
+            "id": "TV-DB-003",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "迁移 001 重放：闸门跳过（user_version≥1），对象数不变"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §6（迁移事务内执行，失败回滚）",
+            "detail": "",
+            "duration_ms": 26,
+            "id": "TV-DB-004",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "迁移回滚：002 失败 → user_version 保持 1、无残留对象"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.2（主键冲突视为重复：整条跳过不更新任何行）",
+            "detail": "",
+            "duration_ms": 20,
+            "id": "TV-DB-005",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "message_id 幂等跳过：QoS 1 重复投递整条跳过"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.1（按 (device_id, sensor_id) 自动注册；J15）",
+            "detail": "",
+            "duration_ms": 21,
+            "id": "TV-DB-006",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "UPSERT 自动注册：未知 device/sensor 与首条遥测同事务"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3（status≠ok sensor 不产生 values 行；生成 sensor_error 事件，同 device+sensor 60 s 限频）",
+            "detail": "",
+            "duration_ms": 20,
+            "id": "TV-DB-007",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "仅 ok 入库：error sensor 不产生 values 行、信息留 raw_json"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.2 + DATA_SCHEMA.md v1.2 §2（范围判定规则）",
+            "detail": "",
+            "duration_ms": 20,
+            "id": "TV-DB-008",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "越界值不入库：status=ok 但读数超范围"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §2；DATA_SCHEMA.md v1.2 §4",
+            "detail": "",
+            "duration_ms": 20,
+            "id": "TV-DB-009",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "timestamp_utc_ms=null 入库为 NULL（非 epoch 0）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.2（同一事务）",
+            "detail": "",
+            "duration_ms": 19,
+            "id": "TV-DB-010",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "事务原子性：values 写入中途失败 → 整条遥测回滚"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §7（禁止无界查询进入 UI 线程）",
+            "detail": "",
+            "duration_ms": 806,
+            "id": "TV-DB-011",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "大范围查询强制 LIMIT（默认 1000 行/页）"
+        },
+        {
+            "basis": "TEST_PLAN.md v1.2 SQLite 场景；DATABASE_SCHEMA.md v1.2 §4.3（db_write_failed）",
+            "detail": "",
+            "duration_ms": 35,
+            "id": "TV-DB-012",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "磁盘满模拟：写入失败、无半写、恢复后可用"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §2（status 枚举 DB1）",
+            "detail": "",
+            "duration_ms": 23,
+            "id": "TV-DB-013",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "command_history 五态生命周期与 completed_at"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.3（event_type 注册表）",
+            "detail": "",
+            "duration_ms": 21,
+            "id": "TV-DB-014",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "device_events 写入与 severity 闭枚举"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §2（sensors 复合主键）/§4.1；ADR-0003 附录 A.1（E1/E3）",
+            "detail": "",
+            "duration_ms": 21,
+            "id": "TV-DB-015",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "两设备同名 sensor_001：sensors 两行、读数各归其主（J15 实证回归）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §3（v1.2 索引集；E2/E4 实证）；TEST_PLAN v1.2",
+            "detail": "",
+            "duration_ms": 176,
+            "id": "TV-DB-016",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "查询计划：分页与单指标曲线 EXPLAIN QUERY PLAN 无 SCAN（J16）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.4 / MQTT_PROTOCOL.md v1.2 §5（最后到达者为准）",
+            "detail": "",
+            "duration_ms": 21,
+            "id": "TV-DB-017",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "status 不做 message_id 去重：同一 message_id 二次到达仍更新（J9 实证回归）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §4.2/§4.3；DATA_SCHEMA.md v1.2 §2（入库侧强制）",
+            "detail": "",
+            "duration_ms": 22,
+            "id": "TV-DB-018",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "越界 metric 逐项拒收并生成 sensor_error 事件（60 s 限频）（J2）"
+        },
+        {
+            "basis": "DATABASE_SCHEMA.md v1.2 §2（FOREIGN KEY (device_id, sensor_id) REFERENCES sensors）",
+            "detail": "",
+            "duration_ms": 21,
+            "id": "TV-DB-019",
+            "impl": "product",
+            "mode": "SIMULATED",
+            "overlay_basis": "REVIEW_T05-001 §6（向量集 1.2.0 预期）；正式向量集交付后由 Agent 05 复跑切换",
+            "status": "PASS",
+            "title": "telemetry_values.device_id 复合外键：归属不一致被拒（J15）"
+        }
+    ],
+    "summary": {
+        "fail": 0,
+        "pass": 19,
+        "total": 19
+    },
+    "vector_set_version": "1.2.0"
+}

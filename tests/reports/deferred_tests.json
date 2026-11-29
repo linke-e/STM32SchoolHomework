@@ -17,18 +17,19 @@
       "id": "T-QT-002",
       "title": "tst_repository — Repository 写入规则重放 TV-DB 向量（--impl product）",
       "status": "NOT_RUN",
-      "reason": "产品迁移与 Repository 未交付（Agent 03）；当前仅 fixture 可执行",
+      "reason": "产品迁移与 Repository 已由 Agent 03 交付；TV-DB 19/19 已于 2026-11-29 经 harness_tvdb_product 桥归档（impl=product，RPT-T05-003 §4）——本条目转为'已由桥接复跑覆盖'的记录，run_vectors.py --impl product 的直连复跑保留为 M3 增强",
       "depends_on": [
         "Agent 03 迁移 001 + TelemetryRepository"
       ],
       "vectors": "tests/vectors/TV-DB/tv-db.json",
-      "mode": "SIMULATED"
+      "mode": "SIMULATED",
+      "fulfilled_by": "tests/reports/SIMULATED/tvdb_product_run_a05/"
     },
     {
       "id": "T-QT-003",
       "title": "tst_command_ui_states — UI 四态与迟到响应",
       "status": "NOT_RUN",
-      "reason": "Agent 04 UI 未开始（M2）",
+      "reason": "Agent 04 已交付 4 个 UI 测试目标（30 用例），Agent 05 已独立复跑 35/0（RPT-T05-003）——本条目原规划的 Agent 05 自研 tst_command_ui_states/tst_dashboard_invalid_values 由 Agent 04 实现覆盖同名契约点，独立复跑已闭环；补强项（并发离线信号丢失/启动恢复端到端）仍 NOT_RUN，待 M3 集成批",
       "depends_on": [
         "Agent 04 presentation 层"
       ],

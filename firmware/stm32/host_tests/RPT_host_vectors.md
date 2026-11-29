@@ -31,10 +31,11 @@ TV-FRAME-017     PASS
 TV-FRAME-018     PASS  
 TV-FRAME-019     PASS  
 TV-FRAME-020     PASS  
-TV-FRAME-021e    PASS  
-TV-FRAME-022e    PASS  
-TV-FRAME-023e    PASS  
-TV-FRAME-024e    PASS  length_errors after flood = 37 (reference ~37)
+TV-FRAME-021     PASS  
+TV-FRAME-022     PASS  
+TV-FRAME-023     PASS  
+TV-FRAME-024     PASS  
 
 ## Notes
-- TV-FRAME-016: documented attribution difference — simulator model expects counters.buffer_overflow=0 (transport-ring model); product implementation counts 1 episode per v1.2 section 6.2.
+- TV-FRAME-016: ADR-0005 J1 sanctioned runner mapping — model asserts transport-ring view (buffer_overflow=0); product counts 1 overflow episode per UART v1.2 §6.2.
+- TV-FRAME-024: first-feed length_errors=37 (reference 37)

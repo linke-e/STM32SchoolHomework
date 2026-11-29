@@ -81,10 +81,13 @@ void CommandRouter::begin(SendUartFn send_uart, void* uart_ctx,
     cache_clock_ = 0;
     for (int i = 0; i < GW_CMDCACHE_DEPTH; ++i) {
         cache_[i].used = false;
-        cache_[i].data_oversize = false;
+        cache_[i].data_state = DS_NONE;
+        cache_[i].data_slot = -1;
         cache_[i].data_len = 0;
         cache_[i].last_used = 0;
     }
+    for (int i = 0; i < GW_CMDCACHE_DATA_SLOTS; ++i)
+        pool_owner_[i] = -1;
 }
 
 // ---- 幂等缓存（§11：最近 16 条，LRU）---------------------------------------
@@ -101,6 +104,50 @@ bool CommandRouter::cache_contains(const char* command_id) const {
     return false;
 }
 
+uint8_t CommandRouter::cache_size() const {
+    uint8_t n = 0;
+    for (int i = 0; i < GW_CMDCACHE_DEPTH; ++i)
+        if (cache_[i].used) ++n;
+    return n;
+}
+
+// ---- data 池（4 槽独立 LRU；见 gw_config.h R10 修订注记）-------------------
+void CommandRouter::pool_release(int8_t slot) {
+    if (slot < 0 || slot >= GW_CMDCACHE_DATA_SLOTS) return;
+    int owner = pool_owner_[slot];
+    if (owner >= 0 && owner < GW_CMDCACHE_DEPTH &&
+        cache_[owner].data_slot == slot) {
+        cache_[owner].data_slot = -1;
+        if (cache_[owner].data_state == DS_CACHED)
+            cache_[owner].data_state = DS_DROPPED; // data 失去 → §11 丢弃路径
+    }
+    pool_owner_[slot] = -1;
+}
+
+int8_t CommandRouter::pool_assign(int cache_idx) {
+    // 空槽优先；否则偷取"持有者中 last_used 最旧"的槽（当前条目必然更新）
+    for (int s = 0; s < GW_CMDCACHE_DATA_SLOTS; ++s)
+        if (pool_owner_[s] < 0) {
+            pool_owner_[s] = (int8_t)cache_idx;
+            return (int8_t)s;
+        }
+    int victim_slot = 0;
+    uint32_t victim_lru = 0xFFFFFFFFu;
+    for (int s = 0; s < GW_CMDCACHE_DATA_SLOTS; ++s) {
+        int owner = pool_owner_[s];
+        uint32_t lru = (owner >= 0 && owner < GW_CMDCACHE_DEPTH)
+                           ? cache_[owner].last_used
+                           : 0;
+        if (lru < victim_lru) {
+            victim_lru = lru;
+            victim_slot = s;
+        }
+    }
+    pool_release((int8_t)victim_slot);
+    pool_owner_[victim_slot] = (int8_t)cache_idx;
+    return (int8_t)victim_slot;
+}
+
 void CommandRouter::cache_put(const char* command_id, const char* message_id,
                               uint8_t result, int32_t error_code, const char* message,
                               bool has_applied, uint32_t applied_interval,
@@ -114,8 +161,15 @@ void CommandRouter::cache_put(const char* command_id, const char* message_id,
             if (cache_[i].last_used < e->last_used) e = &cache_[i];
         }
     }
+    // 释放该条目旧 data 槽（若被其他条目偷走则 pool_owner 已不指向它）
+    if (e->data_slot >= 0 && pool_owner_[e->data_slot] ==
+                                 (int)(e - cache_)) {
+        pool_owner_[e->data_slot] = -1;
+    }
     memset(e, 0, sizeof(*e));
     e->used = true;
+    e->data_slot = -1;
+    e->data_state = DS_NONE;
     strncpy(e->command_id, command_id, sizeof(e->command_id) - 1);
     strncpy(e->message_id, message_id, sizeof(e->message_id) - 1);
     e->result = result;
@@ -126,11 +180,19 @@ void CommandRouter::cache_put(const char* command_id, const char* message_id,
     e->ts = ts;
     e->uptime = uptime;
     if (data && data_len > GW_CMDCACHE_DATA_CAP) {
-        e->data_len = 0;
-        e->data_oversize = true; // R10 截断降级：条目存在但不可重发
-    } else if (data && data_len > 0) {
-        memcpy(e->data, data, data_len);
+        e->data_state = DS_DROPPED; // 超 512 B：§11"否则丢弃并记录"路径
         e->data_len = data_len;
+    } else if (data && data_len > 0) {
+        int8_t slot = pool_assign((int)(e - cache_));
+        if (slot >= 0) {
+            memcpy(data_pool_[slot], data, data_len);
+            e->data_slot = slot;
+            e->data_len = data_len;
+            e->data_state = DS_CACHED;
+        } else {
+            e->data_state = DS_DROPPED;
+            e->data_len = data_len;
+        }
     }
     e->last_used = ++cache_clock_;
 }
@@ -149,7 +211,7 @@ bool CommandRouter::publish_small(const char* device_id, const char* message_id,
     return queue_->push(QC_RESPONSE, buf, (uint16_t)strlen(buf), now_last_);
 }
 
-// 重发缓存命中：带 data 的逐字节一致重发（槽内拼装：prefix + cached data）
+// 重发缓存命中：带 data 的逐字节一致重发（槽内拼装：prefix + 池中 cached data）
 void CommandRouter::republish_cached(const CacheEntry& e) {
     char* slot = queue_->push_begin(QC_RESPONSE, now_last_);
     if (!slot) return;
@@ -165,7 +227,10 @@ void CommandRouter::republish_cached(const CacheEntry& e) {
     uint16_t pn = (uint16_t)strlen(prefix);
     if (pn > 0 && prefix[pn - 1] == '}') pn--; // 去闭合，追加 data
     uint16_t dlen = 0;
-    if (e.data_len > 0) {
+    const uint8_t* pool_data = 0;
+    if (e.data_state == DS_CACHED && e.data_slot >= 0 && e.data_len > 0)
+        pool_data = pool_get(e.data_slot);
+    if (pool_data) {
         if ((uint16_t)(pn + 8 + e.data_len + 1) > GW_TXQ_ENTRY_CAP) {
             queue_->push_abort();
             return;
@@ -176,9 +241,9 @@ void CommandRouter::republish_cached(const CacheEntry& e) {
         return;
     }
     memcpy(slot, prefix, pn); // 前缀就位（此前仅构建在栈上，槽内是空缓冲）
-    if (e.data_len > 0) {
+    if (pool_data) {
         memcpy(slot + pn, ",\"data\":", 8);
-        memcpy(slot + pn + 8, e.data, e.data_len);
+        memcpy(slot + pn + 8, pool_data, e.data_len);
         dlen = (uint16_t)(8 + e.data_len);
     }
     slot[pn + dlen] = '}';
@@ -266,15 +331,16 @@ void CommandRouter::submit(const CommandValidation& cv, const uint8_t* payload,
         return;
     }
 
-    // command_id 幂等（§11）：任何情况不得为同一 command_id 再次转发 UART
+    // command_id 幂等（§11）：任何情况不得为同一 command_id 再次转发 UART。
+    // data_state==DS_DROPPED（池逐出/超上限）→ §11"否则丢弃并记录"路径。
     CacheEntry* ce = cache_get(cv.command_id);
     if (ce) {
-        if (ce->data_oversize) {
+        if (ce->data_state == DS_DROPPED) {
             stats_->dedup_unusable++;
             if (log_)
                 log_(log_ctx_,
-                     "[cmd] WARNING duplicate command_id: cached response unusable "
-                     "(data truncated), discarded");
+                     "[cmd] WARNING duplicate command_id: cached response no longer "
+                     "fully cached (data evicted/oversize), discarded");
         } else {
             stats_->dedup_replays++;
             republish_cached(*ce);
@@ -564,7 +630,7 @@ void CommandRouter::complete_query_from_frame(uint8_t type, const uint8_t* paylo
     const char* data_ptr = slot + pn; // 槽内存稳定，提交后仍可读
     if (queue_->push_commit((uint16_t)(pn + dlen + 1)))
         cache_put(done_id, mid, RES_SUCCESS, 0, "ok", false, 0, ts, up, data_ptr,
-                  dlen); // dlen 超缓存上限时 cache_put 置 data_oversize（R10 降级）
+                  dlen); // data 入池（4 槽 LRU）；超上限置 DS_DROPPED（§11 丢弃路径）
     busy_ = false;
     pending_kind_ = PK_NONE;
     stats_->query_completed++;

@@ -1,4 +1,4 @@
-// Page.h — 分页返回封装（头文件状态：[PENDING] → Agent 00 批准）。
+// Page.h — 分页返回封装（头文件状态：[FROZEN]，ADR-0005 J4）。
 //
 // 约束来源：
 //   - DATABASE_SCHEMA §7：历史查询必须限定 device_id 与时间范围，并强制
@@ -21,7 +21,7 @@
 
 namespace sio {
 
-// 强制分页上限（属 PENDING 头文件的一部分，随包提交 Agent 00 确认）：
+// 强制分页上限（冻结值，ADR-0005 J4 明确认可 1000/10000 钳制）：
 //   默认每页 1000 行（DATABASE_SCHEMA §3「已知范围限制」）；调用方可显式请求
 //   更多，但仓储层将其钳制到 kMaxPageLimit，防止无界查询。
 inline constexpr int kDefaultPageLimit = 1000;

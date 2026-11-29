@@ -108,6 +108,7 @@ def main():
     build(cl, env, "gw_host_tests.exe", host_srcs)
     build(cl, env, "parser_cli.exe", CORE_SOURCES[:4] + ["parser_cli.cpp"])
     build(cl, env, "payload_cli.exe", CORE_SOURCES[:4] + ["payload_cli.cpp"])
+    build(cl, env, "cmd_cli.exe", CORE_SOURCES + ["cmd_cli.cpp"])
     if os.path.exists(os.path.join(HERE, "debug_repro.cpp")):
         build(cl, env, "debug_repro.exe", CORE_SOURCES + ["debug_repro.cpp"])
     print("[OK] all host binaries built")

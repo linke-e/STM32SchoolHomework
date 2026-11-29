@@ -59,7 +59,7 @@ bool isCompatibleSchemaVersion(const QString& v)
         return false;
     const int dot = v.indexOf(u'.');
     const QString major = v.left(dot);
-    // 主版本号按字符串精确比较："01" ≠ "1"（见头文件说明）。
+    // 主版本号按字符串精确比较："01" ≠ "1"（ADR-0005 J6 追认为裁决）。
     return major == QLatin1String(kSchemaVersionMajor);
 }
 

@@ -36,6 +36,7 @@ Accepted → Superseded(by ADR-YYYY)（被新 ADR 取代，原文不得删除）
 | [ADR-0003](ADR-0003-o1-review-adjudication-v12.md) | O1 审查裁决与协议基线 v1.2（[影响分析](../IMPACT_ANALYSIS_ADR-0003.md)） | Accepted（受影响实现方待开工确认，O5） | 2026-11-27 | Agent 00 |
 | [ADR-0004](ADR-0004-esp8266-outbound-queue-full-policy.md) | ESP8266 出站队列深度与满载丢弃策略 | **Accepted（有修正 A1–A3）** | 2026-11-28 | Agent 00（提案：Agent 02） |
 | [ADR-0005](ADR-0005-m1-review-adjudications.md) | M1 交付审查裁决（T-01/T-02/T-03/向量集 1.2.0） | Accepted | 2026-11-28 | Agent 00 |
+| [ADR-0006](ADR-0006-t04-m2-build-and-main-takeover.md) | T-04 M2 装配（构建集成 + main.cpp 接管）（[影响分析](../IMPACT_ANALYSIS_ADR-0006.md)） | Accepted | 2026-11-29 | Agent 00（提案：Agent 04） |
 
 ## 6. 审查教训（v1.2 起）
 首轮 M0 审查仅做文档间交叉核对，未做可运行实证，导致数据库主键/索引与遗嘱幂等等缺陷被冻结。自此：

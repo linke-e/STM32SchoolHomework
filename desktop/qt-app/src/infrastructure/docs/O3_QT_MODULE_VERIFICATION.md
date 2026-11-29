@@ -43,7 +43,8 @@
 3. **工具集必须用 14.52**：vcvars 默认 14.51 会让 Qt 6.11 的 `qtmochelpers.h` 模板报上百个 constexpr 错误；14.52.36725 与 Qt 构建同代，全部正常。
 4. **MSVC 19.52（preview）解析缺陷**：一行式 `QFile f(QLatin1String(<constexpr const char*>))` 误判对象类型（C2228）；字面量或两步构造正常。MigrationRunner 已用两步写法规避并注释。
 5. **静态库 qrc**：资源挂在 `iot_infrastructure` 上时必须 `Q_INIT_RESOURCE(infra_migrations)`（MigrationRunner 内），否则链接器裁剪资源对象，测试可执行报"迁移脚本不存在"。
-6. 构建/测试完整命令见 `docs/API_USAGE.md` §构建与测试。
+6. **增量构建 regen 崩溃**：仓库内 build 目录一旦触发 ninja `--regenerate-during-build`（CMakeLists 变更等），会以内嵌中文绝对路径重跑 cmake → 崩溃 0xC0000409（同①）。规避：ASCII junction（`mklink /J D:\BuildRequire\qtapp_src <qt-app 目录>`）后经 junction configure/build；junction 构建跑 ctest 前须设 `SIO_REPO_ROOT` 环境变量指向真实仓库根——**cmake 的 `get_filename_component(... REALPATH)` 实测不解析 Windows junction**（`..` 先被词法归一越过 junction 根），故编译期宏与 cmake 侧解析均不可用，只有测试进程的运行时环境变量生效（`tests/CMakeLists.txt` 有注释说明）。
+7. 构建/测试完整命令见 `docs/API_USAGE.md` §构建与测试（配方 A=审查复现 / 配方 B=增量开发）。
 
 ## 4. 对 M0 Gate 的输入
 

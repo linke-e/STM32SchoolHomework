@@ -1,0 +1,97 @@
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.0
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+[1/92] Automatic MOC for target iot_infrastructure
+[2/92] Automatic RCC for resources/infra_migrations.qrc
+[3/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\protocol\StrictJson.cpp.obj
+[4/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\SqlUtil.cpp.obj
+[5/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\protocol\Registries.cpp.obj
+[6/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\MigrationRunner.cpp.obj
+[7/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\protocol\MessageValidator.cpp.obj
+[8/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\DatabaseManager.cpp.obj
+[9/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\protocol\Mappers.cpp.obj
+[10/92] Building CXX object CMakeFiles\iot_infrastructure.dir\iot_infrastructure_autogen\mocs_compilation.cpp.obj
+[11/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\DeviceRepository.cpp.obj
+[12/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\EventRepository.cpp.obj
+[13/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\mqtt\MqttConfig.cpp.obj
+[14/92] Building CXX object CMakeFiles\iot_infrastructure.dir\iot_infrastructure_autogen\3YJK5W5UP7\qrc_infra_migrations.cpp.obj
+[15/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\mqtt\TopicManager.cpp.obj
+[16/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\TelemetryRepository.cpp.obj
+[17/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\database\CommandRepository.cpp.obj
+[18/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\mqtt\MqttService.cpp.obj
+[19/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\mqtt\MqttWorker.cpp.obj
+[20/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\logging\Logger.cpp.obj
+[21/92] Building CXX object CMakeFiles\iot_infrastructure.dir\src\infrastructure\config\AppConfig.cpp.obj
+[22/92] Linking CXX static library iot_infrastructure.lib
+[23/92] Automatic MOC for target harness_tvdb_product
+[24/92] Building CXX object tests\CMakeFiles\harness_tvdb_product.dir\harness_tvdb_product_autogen\mocs_compilation.cpp.obj
+[25/92] Automatic MOC for target iot_business
+[26/92] Automatic MOC for target tst_migration
+[27/92] Automatic MOC for target tst_repository
+[28/92] Automatic MOC for target tst_protocol_validation
+[29/92] Automatic MOC for target tst_command_flow
+[30/92] Automatic MOC for target tst_queryplans
+[31/92] Automatic MOC for target tst_wal_recovery
+[32/92] Building CXX object src\business\CMakeFiles\iot_business.dir\MetricCatalog.cpp.obj
+[33/92] Building CXX object src\business\CMakeFiles\iot_business.dir\Validation.cpp.obj
+[34/92] Building CXX object tests\CMakeFiles\tst_migration.dir\tst_migration_autogen\mocs_compilation.cpp.obj
+[35/92] Building CXX object src\business\CMakeFiles\iot_business.dir\TelemetryMonitor.cpp.obj
+[36/92] Building CXX object tests\CMakeFiles\tst_repository.dir\tst_repository_autogen\mocs_compilation.cpp.obj
+[37/92] Building CXX object src\business\CMakeFiles\iot_business.dir\DeviceRegistry.cpp.obj
+[38/92] Building CXX object tests\CMakeFiles\tst_protocol_validation.dir\tst_protocol_validation_autogen\mocs_compilation.cpp.obj
+[39/92] Building CXX object src\business\CMakeFiles\iot_business.dir\CommandService.cpp.obj
+[40/92] Building CXX object tests\CMakeFiles\tst_command_flow.dir\tst_command_flow_autogen\mocs_compilation.cpp.obj
+[41/92] Building CXX object src\business\CMakeFiles\iot_business.dir\iot_business_autogen\mocs_compilation.cpp.obj
+[42/92] Building CXX object tests\CMakeFiles\tst_queryplans.dir\tst_queryplans_autogen\mocs_compilation.cpp.obj
+[43/92] Building CXX object src\business\CMakeFiles\iot_business.dir\HistoryService.cpp.obj
+[44/92] Building CXX object tests\CMakeFiles\tst_wal_recovery.dir\tst_wal_recovery_autogen\mocs_compilation.cpp.obj
+[45/92] Building CXX object src\business\CMakeFiles\iot_business.dir\AppContext.cpp.obj
+[46/92] Linking CXX static library src\business\iot_business.lib
+[47/92] Building CXX object tests\CMakeFiles\harness_tvdb_product.dir\harness_tvdb_product\main.cpp.obj
+[48/92] Linking CXX executable tests\harness_tvdb_product.exe
+[49/92] Automatic MOC for target iot_presentation
+[50/92] Building CXX object tests\CMakeFiles\tst_migration.dir\tst_migration.cpp.obj
+[51/92] Building CXX object tests\CMakeFiles\tst_command_flow.dir\tst_command_flow.cpp.obj
+[52/92] Building CXX object tests\CMakeFiles\tst_wal_recovery.dir\tst_wal_recovery.cpp.obj
+[53/92] Building CXX object tests\CMakeFiles\tst_queryplans.dir\tst_queryplans.cpp.obj
+[54/92] Building CXX object tests\CMakeFiles\tst_repository.dir\tst_repository.cpp.obj
+[55/92] Building CXX object tests\CMakeFiles\tst_protocol_validation.dir\tst_protocol_validation.cpp.obj
+[56/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\iot_presentation_autogen\mocs_compilation.cpp.obj
+[57/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\MainWindow.cpp.obj
+[58/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\widgets\LineChartWidget.cpp.obj
+[59/92] Linking CXX executable tests\tst_migration.exe
+[60/92] Linking CXX executable tests\tst_repository.exe
+[61/92] Linking CXX executable tests\tst_protocol_validation.exe
+[62/92] Linking CXX executable tests\tst_command_flow.exe
+[63/92] Linking CXX executable tests\tst_queryplans.exe
+[64/92] Linking CXX executable tests\tst_wal_recovery.exe
+[65/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\widgets\PageFeedback.cpp.obj
+[66/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\DevicesPage.cpp.obj
+[67/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\DashboardPage.cpp.obj
+[68/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\HistoryPage.cpp.obj
+[69/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\SettingsPage.cpp.obj
+[70/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\EventsPage.cpp.obj
+[71/92] Building CXX object src\presentation\CMakeFiles\iot_presentation.dir\pages\CommandsPage.cpp.obj
+[72/92] Linking CXX static library src\presentation\iot_presentation.lib
+[73/92] Automatic MOC for target qt_app
+[74/92] Building CXX object CMakeFiles\qt_app.dir\qt_app_autogen\mocs_compilation.cpp.obj
+[75/92] Automatic MOC for target tst_business_commands
+[76/92] Automatic MOC for target tst_business_telemetry
+[77/92] Automatic MOC for target tst_business_history
+[78/92] Building CXX object tests\CMakeFiles\tst_business_commands.dir\tst_business_commands_autogen\mocs_compilation.cpp.obj
+[79/92] Automatic MOC for target tst_presentation_widgets
+[80/92] Building CXX object tests\CMakeFiles\tst_business_telemetry.dir\tst_business_telemetry_autogen\mocs_compilation.cpp.obj
+[81/92] Building CXX object tests\CMakeFiles\tst_business_history.dir\tst_business_history_autogen\mocs_compilation.cpp.obj
+[82/92] Building CXX object tests\CMakeFiles\tst_presentation_widgets.dir\tst_presentation_widgets_autogen\mocs_compilation.cpp.obj
+[83/92] Building CXX object CMakeFiles\qt_app.dir\src\main.cpp.obj
+[84/92] Linking CXX executable qt_app.exe
+[85/92] Building CXX object tests\CMakeFiles\tst_presentation_widgets.dir\tst_presentation_widgets.cpp.obj
+[86/92] Linking CXX executable tests\tst_presentation_widgets.exe
+[87/92] Building CXX object tests\CMakeFiles\tst_business_commands.dir\tst_business_commands.cpp.obj
+[88/92] Building CXX object tests\CMakeFiles\tst_business_telemetry.dir\tst_business_telemetry.cpp.obj
+[89/92] Linking CXX executable tests\tst_business_commands.exe
+[90/92] Linking CXX executable tests\tst_business_telemetry.exe
+[91/92] Building CXX object tests\CMakeFiles\tst_business_history.dir\tst_business_history.cpp.obj
+[92/92] Linking CXX executable tests\tst_business_history.exe

@@ -1,0 +1,54 @@
+# =====================================================================
+# EMQX Broker — 项目部署配置（Agent 06 / T-06 O2）
+# 版本固定：emqx/emqx:6.3.3（2026-11-29 实测，见 docs/reports/RPT-T06-001_emqx_o2.md）
+# 变更镜像标签 = 接口环境变更：必须重新执行 O2 验证（认证+ACL 冒烟）并更新报告。
+#
+# 使用：
+#   1. cp .env.example .env 并填入真实凭据（.env 不入库）。
+#   2. docker compose up -d
+#   3. python scripts/bootstrap_emqx.py        # 首次部署/凭据轮换后执行
+#   4. python scripts/mqtt_smoke_test.py       # 认证+ACL 冒烟（O2 判据）
+#
+# 仅暴露必需端口：1883（MQTT TCP）、18083（Dashboard 管理）。
+# 8083/8084（WS/WSS）与 8883（TLS）V1.0 不启用；跨不可信网络的 TLS 规划见 README §TLS。
+# =====================================================================
+
+services:
+  emqx:
+    image: emqx/emqx:6.3.3          # 固定标签，禁止 latest（deploy/emqx/README.md 部署规则）
+    container_name: emqx
+    restart: unless-stopped
+    ports:
+      - "1883:1883"                 # MQTT TCP —— ESP8266 与 Qt 连接此端口
+      - "18083:18083"               # Dashboard（仅本机管理用；不要映射到公网）
+    environment:
+      # 首次启动创建的 Dashboard 初始管理员密码（admin）。仅影响首次 boot；
+      # 已存在的实例由 scripts/bootstrap_emqx.py 校验/轮换。
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASS:-public}
+      # 授权兜底策略（冻结）：无规则命中 = 拒绝。EMQX 默认 allow，必须显式覆盖。
+      # 键名 authorization.no_match（EMQX 6.x 配置树；实测记录见 RPT-T06-001）。
+      EMQX_AUTHORIZATION__NO_MATCH: deny
+      # 拒绝动作：ignore（丢弃消息，不断开）。ESP 配错 ACL 时连接保持，
+      # 便于日志定位；由接收端超时暴露缺包（MQTT §10 重试策略）。
+      EMQX_AUTHORIZATION__DENY_ACTION: ignore
+      # 匿名连接：EMQX 5/6 无独立 allow_anonymous 开关——一旦存在认证器
+      # （bootstrap 脚本创建 built-in database 认证器），未匹配用户即被拒绝；
+      # 冒烟测试脚本对匿名/错误凭据/未知用户三条路径做实证断言。
+    volumes:
+      - emqx_data:/opt/emqx/data    # 认证用户库/授权器注册等持久化（deploy README：持久化数据目录）
+      - emqx_log:/opt/emqx/log
+      # ACL 规则不通过容器挂载注入：EMQX 6.3.3 file 授权器为内联 rules（无 path 字段），
+      # 由 scripts/bootstrap_emqx.py 读取 conf/acl.conf 注册并持久化。
+      # 修改 ACL：改 conf/acl.conf → 重跑 bootstrap（无需重启容器）。
+    healthcheck:
+      # EMQX 自带 ctl；start_period 覆盖冷启动（首次创建目录/初始化约 10–40 s）
+      test: ["CMD", "emqx", "ctl", "status"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+    stop_grace_period: 30s
+
+volumes:
+  emqx_data:
+  emqx_log:

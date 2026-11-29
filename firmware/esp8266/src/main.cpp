@@ -147,6 +147,26 @@ static void router_log_bridge(void* /*ctx*/, const char* line) {
 }
 
 static void bus_publish_bridge(void* /*ctx*/, EventTypeId type, const char* message) {
+    const EventRegEntry& reg = event_registry(type);
+    // A1（ADR-0004 §11）：成对 recovered 优先置换排队中的 lost 条目（同类置换、
+    // 不计丢失）；无排队 lost → 按现行关键类路径入队。
+    if (reg.is_recovered) {
+        EventTypeId lost;
+        if (event_recovery_reset(type, &lost)) {
+            char* slot = g_txq.replace_event_begin((uint8_t)lost);
+            if (slot) {
+                char mid[37];
+                msgid_bridge(mid);
+                if (build_event_envelope(slot, GW_TXQ_ENTRY_CAP, GW_DEVICE_ID, mid,
+                                         ts_bridge(), uptime_bridge(), type,
+                                         message) &&
+                    g_txq.replace_event_commit((uint16_t)strlen(slot),
+                                               (uint8_t)type))
+                    return; // 置换成功
+                g_txq.replace_event_abort(); // 构造失败 → 回退正常入队
+            }
+        }
+    }
     char mid[37];
     msgid_bridge(mid);
     char envelope[512];
@@ -155,7 +175,8 @@ static void bus_publish_bridge(void* /*ctx*/, EventTypeId type, const char* mess
         logport::line("[evt] WARNING event envelope build failed");
         return;
     }
-    g_txq.push(QC_EVENT, envelope, (uint16_t)strlen(envelope), millis());
+    g_txq.push(QC_EVENT, envelope, (uint16_t)strlen(envelope), millis(),
+               (uint8_t)type); // event_meta：A1 置换定位用
 }
 
 static void mqtt_pub_event_bridge(void* /*ctx*/, EventTypeId type, const char* message) {
@@ -405,5 +426,22 @@ void loop() {
                  (unsigned long)c.buffer_overflow,
                  (unsigned long)g_uart.ring_overflow_events());
         logport::line(ctr);
+        // ADR-0004 §3.4：队列丢弃/失败计数经诊断行上报
+        const TxQueueCounters& q = g_txq.counters;
+        char qc[224];
+        snprintf(qc, sizeof(qc),
+                 "[txq] pub=%lu tel=%lu evt=%lu rsp=%lu stat=%lu statrep=%lu "
+                 "rec_rep=%lu oversize=%lu exhaust=%lu depth=%u",
+                 (unsigned long)q.tx_published,
+                 (unsigned long)q.tx_dropped_telemetry,
+                 (unsigned long)q.tx_dropped_event,
+                 (unsigned long)q.tx_dropped_response,
+                 (unsigned long)q.tx_dropped_status,
+                 (unsigned long)q.tx_dropped_status_replaced,
+                 (unsigned long)q.tx_recovered_replaces_lost,
+                 (unsigned long)q.tx_dropped_oversize,
+                 (unsigned long)q.tx_publish_failed_exhausted,
+                 (unsigned)g_txq.count());
+        logport::line(qc);
     }
 }
