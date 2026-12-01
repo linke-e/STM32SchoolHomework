@@ -99,8 +99,9 @@
 | CR-05-11 | P2 | OD-12：卫生项（临时文件清理、弃用 API、未定义名兜底、`wait()`） | — |
 
 ### 5.2 对齐 v1.2 基线（因 ADR-0003 升版产生的返工，非 Agent 05 过失）
+
 | CR | 优先级 | 内容 | 验收 |
-|---|---|---|
+|---|---|---|---|
 | CR-05-12 | **P0** | `UartFrameParser` 实现 v1.2 重同步规则：CRC 失败/长度超限 → 从错帧 SOF 之后回扫（必须有界迭代）；version 错误/未知类型/payload 失败 → 跳整帧；超时 → 不回扫。参考实现思路见附录 A.5 | TV-FRAME-021～024；现有 TV-FRAME 期望不变 |
 | CR-05-13 | P0 | 整数字段位宽（uint32）与整数字面量规则；字符串/数组上限（sensors ≤8）；RESPONSE `message` 必填；`unavailable ⇔ 2003` | TV-PAYLOAD-033～039 |
 | CR-05-14 | P0 | fixture 重建为 DATABASE_SCHEMA v1.2 §8 的规范 DDL（sensors 复合主键、`telemetry_values.device_id`、索引集）；`FixtureRepo` 相应调整 | TV-DB-001/006/007 修订、TV-DB-015/016/019 |
