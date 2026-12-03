@@ -1,0 +1,30 @@
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.0
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+crc16.c
+frame_decoder.c
+frame_encoder.c
+json_lite.c
+utf8_check.c
+payload_writer.c
+messages.c
+sensor.c
+uart_link.c
+app_tx.c
+command_handler.c
+harness.c
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(144): warning C4100: 'st': 未引用的参数
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(190): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(245): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(296): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(315): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(327): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(342): warning C4210: 使用了非标准扩展: 函数给定文件范围
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(343): warning C4210: 使用了非标准扩展: 函数给定文件范围
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(344): warning C4210: 使用了非标准扩展: 函数给定文件范围
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(188): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\stm32\host_tests\harness.c(325): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+stub_target.c
+正在生成代码...

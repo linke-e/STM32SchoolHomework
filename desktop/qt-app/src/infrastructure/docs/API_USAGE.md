@@ -75,7 +75,7 @@ signals:
 class TelemetryRepository { /* insertTelemetry / queryTelemetry / querySeries / queryValueRows */ };
 class DeviceRepository    { /* touchFromGateway / registerIfMissing / applyStatus / listDevices / sensorsOf / find */ };
 class EventRepository     { /* insert / insertMqttEvent / query */ };
-class CommandRepository   { /* insertPending / completePending / markTimeout / timeoutAllPending / appendLateResponse / find / query / pendingCount */ };
+class CommandRepository   { /* insertPending / completePending / markTimeout / timeoutAllPending / appendLateResponse / find / query / pendingCount；timeoutAllPending 由应用装配层在启动迁移后调用一次（启动恢复，XR-T04-T03-001 F1）*/ };
 class DatabaseManager     { /* connection(purpose) / openStandalone / checkpointOnExit / setBackupDir */ };
 class MigrationRunner     { /* runToLatest */ };
 class AppConfig           { /* load(explicitIniPath) → Result<AppConfig> */ };
@@ -97,6 +97,8 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
   - code 取 DATA_SCHEMA §5 注册码：`1001/1002/1003`（命令校验拒绝）、`4002`（MQTT 连接类错误，具体 ClientError 进 detail）、`5001`（打开失败）、`5002`（写入失败/迁移失败）。
   - 本地新增未注册码（5xxx 段，Agent 03，**待 ADR 登记**）：`5003` config_invalid、`5004` mqtt_publish_failed、`5005` migration_failed（对外事件仍按 §6 记 db_write_failed）。接收方按 DATA_SCHEMA §5 规则处理未注册码（记录、不改变枚举判定）。
 - 异步错误经 `errorOccurred(AppError)` 上报；错误同时进分级日志（subsystem 前缀 `infra.*`）。
+  - **顺序注（XR-T04-T03-001 F3，R4 裁决）**：`publishCommand` 内先做 pending 软上限检查（超限 → 5004，不做参数校验），后做白名单/键集/范围校验（1001/1002/1003）。语义：5004 是"不允许发布"的本地闸门，先于一切命令归因；UI 侧发送闸门（1 条/设备）使该顺序实际不可达。
+  - **detail 关联（F4 裁量，已落地）**：上述异步发布类错误（5004/1001/1002/1003）的 `AppError.detail` 附带 `command_id`（及 device_id/command 或 topic），UI 可据此关联命令卡片。
 - MQTT 收包校验失败**不产生 AppError**：按 MQTT §3.3 丢弃 + WARNING 日志 + 计数；仅 schema_version 失败额外落一条 `schema_mismatch` 事件（device 取 Topic 段，Topic 亦不合法时仅日志）。
 
 ## 5. 数据流与时序（Business 视角）
@@ -105,6 +107,8 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
 2. **遥测**：worker 管线 = 八步校验 → message_id 幂等（telemetry/event/response；**status 不去重**）→ 归一化 → 单事务入库（设备/传感器自动注册 + messages + values + 已限频事件）→ 发 `telemetryReceived`。**信号先落库后发**；落库失败仍发实时信号并另发 `errorOccurred(5002)`。
 3. **状态**：`deviceStatusChanged`；设备行 upsert + `device_status_changed` 事件（状态变化时）。
 4. **命令**：`publishCommand(deviceId, request)`——deviceId 以参数为准；`commandId` 为空时基础设施生成（32 位十六进制，DATA_SCHEMA §1）；先校验（ID/白名单/键集精确匹配 → 失败经 `errorOccurred` 1001/1002/1003，**不发布**）→ 落 `pending` → QoS1 发布。同设备 pending 超过软上限（默认 16）→ `errorOccurred(5004)` 拒发。
+   - 顺序注：pending 软上限（5004）检查先于参数校验（1001/1002/1003）——见 §4 顺序注；两路径的 `errorOccurred.detail` 均附 command_id。
+
 5. **命令状态机**（UI 呈现契约）：
    - response 到达且可关联 → `commandResponseReceived(result=success|rejected|error)` + 库内终态迁移；
    - 本地超时（默认 5000 ms，自发布起算，配置必须 >4200）→ 合成 `commandResponseReceived(result=timeout, error_code=1006)` + 库内置 timeout；

@@ -1,5 +1,7 @@
 # 硬件架构与接口
 
+> **M3 接线与装配总表**：端到端 pin-to-pin 接线、供电/共地、烧录期差异、实物核对清单见 [M3_WIRING_ASSEMBLY.md](M3_WIRING_ASSEMBLY.md)（2026-12-02 起为接线文档入口；引脚权威 = `firmware/stm32/stm32_iot_node.ioc`）。
+
 ## 1. 组成
 STM32F103C8T6、ESP8266 ESP-01S + 转接底板、DHT22、BH1750FVI、ST-Link、稳定 3.3V 电源。
 

@@ -1,0 +1,96 @@
+=== gw_host_tests.exe (unit suite) ===
+  [info] TV-FRAME-024 first-feed length_errors=37 (judgement: >0, reference 37)
+
+==== host tests: PASS=237 FAIL=0 ====
+
+=== run_tv_adapter.py (vector set 1.2.0) ===
+TV-FRAME-001  PASS  as expected
+TV-FRAME-002  PASS  as expected
+TV-FRAME-003  PASS  as expected
+TV-FRAME-004  PASS  as expected
+TV-FRAME-005  PASS  as expected
+TV-FRAME-006  PASS  as expected
+TV-FRAME-007  PASS  as expected
+TV-FRAME-008  PASS  as expected
+TV-FRAME-009  PASS  as expected
+TV-FRAME-010  PASS  as expected
+TV-FRAME-011  PASS  as expected
+TV-FRAME-012  PASS  as expected
+TV-FRAME-013  PASS  as expected
+TV-FRAME-014  PASS  as expected
+TV-FRAME-015  PASS  as expected
+TV-FRAME-016  PASS  as expected
+TV-FRAME-017  PASS  as expected
+TV-FRAME-018  PASS  as expected
+TV-FRAME-019  PASS  as expected
+TV-FRAME-020  PASS  as expected
+TV-FRAME-021  PASS  as expected
+TV-FRAME-022  PASS  as expected
+TV-FRAME-023  PASS  as expected
+TV-FRAME-024  PASS  first length_errors=37 (reference 37, recorded-only)
+TV-PAYLOAD-001  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-002  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-003  PASS  valid=0 warn=0 err=device_id missing or bad format
+TV-PAYLOAD-004  PASS  valid=0 warn=0 err=sequence missing or not uint32
+TV-PAYLOAD-005  PASS  valid=0 warn=0 err=integer literal required@36
+TV-PAYLOAD-006  PASS  valid=0 warn=0 err=sensors missing or not array
+TV-PAYLOAD-007  PASS  valid=0 warn=0 err=sensors[i].values missing or not object
+TV-PAYLOAD-008  PASS  valid=0 warn=0 err=status!=ok requires error_code
+TV-PAYLOAD-009  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-010  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-011  PASS  valid=0 warn=0 err=invalid token@152
+TV-PAYLOAD-012  PASS  valid=1 warn=1 err=- [warn mapped:超出有效范围->out of range]
+TV-PAYLOAD-013  PASS  valid=0 warn=0 err=device_id missing or bad format
+TV-PAYLOAD-014  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-015  PASS  valid=0 warn=0 err=capabilities missing or not object
+TV-PAYLOAD-016  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-017  PASS  valid=0 warn=0 err=stats must contain all five counters (all-or-nothing)
+TV-PAYLOAD-018  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-019  PASS  valid=0 warn=0 err=parameters required (no-arg command carries {})
+TV-PAYLOAD-020  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-021  PASS  valid=0 warn=0 err=result=accepted is deprecated
+TV-PAYLOAD-022  PASS  valid=0 warn=0 err=result/error_code pair violates DATA_SCHEMA 5 mapping
+TV-PAYLOAD-023  PASS  valid=0 warn=0 err=result/error_code pair violates DATA_SCHEMA 5 mapping
+TV-PAYLOAD-024  PASS  valid=0 warn=0 err=result=timeout not allowed at UART layer
+TV-PAYLOAD-025  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-026  PASS  valid=1 warn=0 err=-
+TV-PAYLOAD-027  PASS  valid=0 warn=0 err=sensors[i].status not in ok|error|unavailable
+TV-PAYLOAD-028  PASS  valid=0 warn=0 err=error_code must be 0 when status=ok
+TV-PAYLOAD-029  PASS  valid=1 warn=2 err=- [warn direct]
+TV-PAYLOAD-030  PASS  valid=0 warn=0 err=payload has NUL byte
+TV-PAYLOAD-031  PASS  valid=0 warn=0 err=payload has UTF-8 BOM
+TV-PAYLOAD-032  PASS  valid=0 warn=0 err=payload not valid UTF-8
+TV-PAYLOAD-033  PASS  valid=0 warn=0 err=message required (1..128 printable ASCII)
+TV-PAYLOAD-034  PASS  valid=0 warn=0 err=error_code must be non-zero when status!=ok
+TV-PAYLOAD-035  PASS  valid=0 warn=0 err=unavailable requires error_code=2003
+TV-PAYLOAD-036  PASS  device_id 尾随换行: valid=0 warn=0 err=device_id missing or bad format | command_id 尾随换行: valid=0 warn=0 err=command_id missing or bad format
+TV-PAYLOAD-037  PASS  sequence=2^32 超出 uint32: valid=0 warn=0 err=uint32 range exceeded@46 | uptime_ms=1.0 浮点字面量: valid=0 warn=0 err=integer literal required@53 | sequence=4294967295 上边界接受: valid=1 warn=0 err=-
+TV-PAYLOAD-038  PASS  valid=0 warn=0 err=payload empty or oversize
+TV-PAYLOAD-039  PASS  缺 command_id: valid=0 warn=0 err=command_id missing or bad format | 缺 command: valid=0 warn=0 err=command missing or not string
+TV-CMD-001  PASS  decision as expected
+TV-CMD-002  PASS  decision as expected
+TV-CMD-003  PASS  decision as expected
+TV-CMD-004  PASS  decision as expected
+TV-CMD-005  PASS  decision as expected
+TV-CMD-006  PASS  decision as expected
+TV-CMD-007  PASS  decision as expected
+TV-CMD-008  PASS  decision as expected
+TV-CMD-009  PASS  decision as expected
+TV-CMD-010  PASS  decision as expected
+TV-CMD-011  PASS  decision as expected
+TV-CMD-012  PASS  decision as expected
+TV-CMD-013  PASS  decision as expected
+TV-CMD-014  PASS  continue_retry [T,T,F] verified via resend timeline; timeout/1006 published by ESP on self topic
+TV-CMD-015  SKIP  SKIP: Qt 命令生命周期域（INTERFACE_CONTRACTS，Agent 03/04）——ESP 网关无此对象
+TV-CMD-016  SKIP  SKIP: Qt 命令生命周期域（INTERFACE_CONTRACTS，Agent 03/04）——ESP 网关无此对象
+TV-CMD-017  SKIP  SKIP: Qt 命令生命周期域（INTERFACE_CONTRACTS，Agent 03/04）——ESP 网关无此对象
+TV-CMD-018  SKIP  SKIP: Qt 命令生命周期域（INTERFACE_CONTRACTS，Agent 03/04）——ESP 网关无此对象
+TV-CMD-019  PASS  passthrough result=error code=1005 msg_ok=True
+TV-CMD-020  PASS  result×code matrix ok
+TV-CMD-021  PASS  decision as expected
+TV-CMD-022  PASS  envelope 失败（缺 message_id）→ 不响应: ok | command_id 非法 ID 格式 → 不响应: ok | device 不匹配 → 1004，响应发布在网关自身 Topic: ok
+TV-CMD-023  PASS  命中缓存重发同一响应: ok | LRU 16：最旧条目淘汰后重提交重新转发: ok
+TV-CMD-024  PASS  worst=4200 ms (constants {'attempt_wait': 1200, 'resend_gap': 300, 'max_attempts': 3, 'interval_min': 2000, 'interval_max': 3600000})
+TV-CMD-025  PASS  busy 期间到达 → 丢弃不响应: ok
+
+==== TV adapter (vector set 1.2.0): PASS=84 FAIL=0 SKIP(NA)=4 ====

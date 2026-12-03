@@ -53,3 +53,15 @@ Agent 06 组织端到端、异常恢复、24h 稳定性和发布；Agent 05 独�
 
 ## 阻塞规则
 依赖未通过 Gate 不得验收；公共接口变化时受影响任务转 BLOCKED；并行任务用独立分支/Worktree；Agent 06 不得私改模块内部实现绕过缺陷。
+
+## Gate 状态（Agent 00 维护；2026-12-02）
+
+| Gate | 状态 | 宣告依据 |
+|---|---|---|
+| M0 | **CLOSED（2026-11-29）** | M0_GATE_REVIEW §8（O1–O6 全关；EMQX 6.3.3 实测固定 + Agent 00 复跑冒烟 13/13） |
+| M1 | **CLOSED（2026-12-02）** | REVIEW_M2-002 §4：模块 01/02/03/05 全 ACCEPTED，官方向量集 1.2.0 四方同判据 |
+| M2 | **CLOSED（2026-12-02）** | REVIEW_M2-002 §4：T-03 API FROZEN、T-04 ACCEPTED、「UI 不直接访问 MQTT/SQL」双方独立 grep 零命中 |
+| M3 | **就绪，未开始**（等待硬件窗口） | 就绪面板见 REVIEW_M2-002 §5；EMQX live、三家 SIMULATED 全绿、互审全闭环 |
+| M4 | 未开始 | 依赖 M3 |
+
+模块验收台账：T-01/T-02/T-03/T-04 **ACCEPTED**（REVIEW_M2-001 §5 + REVIEW_M2-002 §3）；向量集 1.2.0 ACCEPTED；T-06 主线（集成/发布/24h）属 M3/M4。

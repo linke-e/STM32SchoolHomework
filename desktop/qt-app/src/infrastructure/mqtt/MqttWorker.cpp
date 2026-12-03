@@ -409,20 +409,28 @@ void MqttWorker::handlePublishCommand(const CommandRequest& requestIn)
     if (request.commandId.isEmpty())
         request.commandId = newCommandId(); // command_id 由 Qt 生成（可由调用方预生成）
 
-    // pending 软上限（超出拒绝发布——同设备并发闸门；UI 侧 SHOULD 已禁用入口）
+    // pending 软上限（超出拒绝发布——同设备并发闸门；UI 侧 SHOULD 已禁用入口）。
+    // F4 裁量（XR-T04-T03-001）：detail 附 device_id/command_id 供 UI 关联命令卡片。
     if (m_book.pendingCount(request.deviceId) >= m_config.maxPendingPerDevice) {
         emitError(5004,
                   QStringLiteral("设备 %1 pending 命令已达上限 %2，拒绝发布")
                       .arg(request.deviceId)
                       .arg(m_config.maxPendingPerDevice),
-                  false);
+                  false,
+                  QStringLiteral("device_id=%1 command_id=%2 pending=%3")
+                      .arg(request.deviceId, request.commandId)
+                      .arg(m_book.pendingCount(request.deviceId)));
         return;
     }
 
     const QString messageId = newMessageId();
     auto env = buildCommandEnvelope(request, now, messageId);
     if (!env.isOk()) {
-        emitError(env.error().code(), env.error().message(), false, env.error().detail());
+        // F4 裁量：校验拒绝（1001/1002/1003）detail 附 command_id/device_id
+        emitError(env.error().code(), env.error().message(), false,
+                  QStringLiteral("command_id=%1 device_id=%2 command=%3 | %4")
+                      .arg(request.commandId, request.deviceId, request.command)
+                      .arg(env.error().detail()));
         return;
     }
 
@@ -449,7 +457,10 @@ void MqttWorker::handlePublishCommand(const CommandRequest& requestIn)
         resp.errorCode = 1006;
         resp.message = QStringLiteral("本地发布失败（MQTT 未入队）");
         emit commandResponseReceived(resp);
-        emitError(5004, QStringLiteral("命令发布失败（publish 返回 0）"), true);
+        emitError(5004, QStringLiteral("命令发布失败（publish 返回 0）"), true,
+                  QStringLiteral("command_id=%1 device_id=%2 topic=%3")
+                      .arg(request.commandId, request.deviceId,
+                           env.value().topic));
         return;
     }
 
