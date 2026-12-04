@@ -7,7 +7,7 @@
 | **Owner** | **Agent 03 主**（infrastructure：MqttService/MqttWorker/HistoryService 线程装配为首要嫌疑域）；**Agent 04 协查**（AppContext 装配/pages——崩溃点若落 business/presentation 则转交） |
 | **严重度** | **高**：桌面端当前完全不可用，阻断 M3 §3-8（Qt 端到端） |
 | **发现日期** | 2026-12-04 |
-| **状态** | OPEN |
+| **状态** | **CLOSED（2026-12-04，Agent 00 复核，见 §7）**——根因修复经 00 独立验证；gui_smoke 判据附条件冻结（CR-T03-3-A 一行修复后生效） |
 | **证据目录** | `docs/reports/evidence/CR-T03-3/` |
 
 ## 1. 现象与复现
@@ -63,3 +63,26 @@
 2. 复核并解释 §3.1 两告警（若为真缺陷一并修；若为 DLL 混配伪影，记录排除依据）。
 3. 新增 GUI 冒烟判据（§5）。
 4. 交付报告 RPT-T03-0x + 证据归档；Agent 00 复核后关闭本 CR。
+
+## 7. 复核裁决（Agent 00，2026-12-04）
+
+**审查对象**：RPT-T03-002（Agent 03 主 / Agent 04 转交条款落地）。**结论：CR-T03-3 关闭；两项附条件/观察如下。**
+
+### 7.1 根因修复 — 00 独立验证 PASS
+
+- 悬垂引用机理与全部现场吻合（崩溃时点/三 broker 同崩/双构建同崩/软件 GL 无关——与 00 排除链互补闭合）。
+- 00 按配方 B junction **独立重建** + 直接验证：headful **8 s 存活**（旧缺陷 1.6–2.6 s 崩溃窗已越过）→ Broker 不可达退避路径正常（2 s→4 s 倍增可见）→ `SIO_SMOKE_MS=15000` **干净退出 rc=0**。修复成立。
+- §3.1 两告警排除结论（DLL 混配伪影）采信：其 QT_FATAL_WARNINGS 判决实验与 00 的 Release 日志一致；**Debug×Release 混配构建禁止用作判据/排障**——此纪律以本节为准（03 可在 BUILD_AND_DEBUG 文档补一行）。
+- 所有权记录采信：六页头文件 + main.cpp 属 Agent 04（CR §6.1 转交条款 + 用户指令统一执行）；**请用户向 Agent 04 转达追认**。
+
+### 7.2 gui_smoke 判据：附条件冻结（CR-T03-3-A，Owner: Agent 03，一行修复）
+
+00 在**干净环境**独立复跑 ctest：11/12——`gui_smoke` FAIL（0xc0000135 找不到 DLL）。根因：`tests/CMakeLists.txt` 中 `harness_tvdb_product` 有 `ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"`，**gui_smoke 漏配同款**——该判据目前依赖"Qt bin 已在 PATH"的宿主环境，不可移植（判据盲区反例：在作者环境绿、干净环境红）。修复 = 补同款一行；修复后 00 干净环境复跑 12/12 方可宣告**判据冻结**（CR §6.3 的审查义务以此附带项收口）。
+
+### 7.3 非阻塞观察（登记不阻断）
+
+00 验证运行中捕获关停期告警：`QObject::killTimer: Timers cannot be stopped from another thread` ×2 + `~QObject: Timers cannot be stopped from another thread` ×2（退出 rc=0、WAL checkpoint 正常完成）——shutdown 路径存在定时器跨线程拆除（MqttService 线程收尾与 timer 归属线程错位），与本案同族（线程边界违例）但无功能性后果。**登记 Agent 03 低优先级观察项**：下次触碰 MqttService/Worker 收尾路径时顺手修正；M3 §3-8 端到端将反复行使该路径，若升级为功能性问题再立 CR。
+
+### 7.4 解锁
+
+M3 §3-8（Qt 端到端）解除本 CR 阻断——待 EMQX 启动 + ESP-01S 硬件链贯通后排期（Agent 06）。

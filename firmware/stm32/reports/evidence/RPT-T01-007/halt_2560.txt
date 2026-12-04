@@ -1,0 +1,53 @@
+      -------------------------------------------------------------------
+                       STM32CubeProgrammer v2.23.0                  
+      -------------------------------------------------------------------
+
+ST-LINK SN  : 37FF71064E573436CEDC1343
+ST-LINK FW  : V2J48S7
+Board       : --
+Voltage     : 3.32V
+SWD freq    : 100 KHz
+Connect mode: Hot Plug
+Reset mode  : Software reset
+Device ID   : 0x410
+Revision ID : Rev X
+Device name : STM32F101/F102/F103 Medium-density
+NVM size    : 128 KBytes
+Device type : MCU
+Device CPU  : Cortex-M3
+BL Version  : --
+
+Core halted
+
+UPLOADING ...
+  File          : stack_2560.bin
+  Size          : 2560 Bytes
+  Address:      : 0x20001848
+Read progress:
+北北北北北北北北北北北北北北北北北北北北北北北北北 0%圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹 100%
+
+Data read successfully
+Time elapsed during read operation is: 00:00:00.340
+R0       = 0x00000000
+R1       = 0x20000020
+R2       = 0x00000000
+R3       = 0x00000000
+R4       = 0x200006AC
+R5       = 0x2000007C
+R6       = 0x00001633
+R7       = 0x00000000
+R8       = 0x00000000
+R9       = 0x00000000
+R10      = 0x20000014
+R11      = 0x000156BB
+R12      = 0x00000055
+SP       = 0x200021F0
+LR       = 0x08005F91
+PC       = 0x08005FBC
+XPSR     = 0x61000000
+MSP      = 0x200021F0
+PSP      = 0x00000000
+PRIMASK  = 0x00
+FAULTMASK= 0x00
+BASEPRI  = 0x00
+CONTROL  = 0x00

@@ -15,6 +15,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QMessageBox>
+#include <QTimer>
 
 #include <cstdio>
 
@@ -67,6 +68,17 @@ int main(int argc, char* argv[])
     // ---- 主窗口 ----
     MainWindow window(ctx);
     window.show();
+
+    // GUI 冒烟判据钩子（CR-T03-3 §5）：设置 SIO_SMOKE_MS 后应用在 N 毫秒走
+    // 正常退出路径（exec 返回 → shutdownForExit → rc=0），供 ctest 断言
+    // "headful 存活 + 干净退出"。生产环境不设该变量，钩子不生效。
+    const QString smokeMs = qEnvironmentVariable("SIO_SMOKE_MS"); // Qt6: 返回 QString
+    if (!smokeMs.isEmpty()) {
+        bool okNum = false;
+        const qlonglong ms = smokeMs.toLongLong(&okNum);
+        if (okNum && ms > 0)
+            QTimer::singleShot(ms, &app, &QCoreApplication::quit);
+    }
 
     const int rc = app.exec();
 

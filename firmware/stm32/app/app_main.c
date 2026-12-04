@@ -74,10 +74,12 @@ void APP_Init(void)
     /* 栈水位设施（CR-T01-52，ADR-0007 裁决②）：boot 对整个栈区涂
      * 0xA5；复测/Soak 结束后由 SWD dump 栈区或 stack_guard_scan 量化
      * 历史最深栈使用（含 ISR 嵌套峰值——M3 单栈架构天然覆盖）。
-     * Soak 门判据：最坏水位 ≤ 1536 B（2048×75%），超限升 2560 B 重测。 */
+     * Soak 门判据：最坏水位 ≤ 75% 栈深。2026-12-04 HW 复测实测 2048 B
+     * 栈最深 2024 B（余 24 B，FAIL）→ 按 ADR-0007 §5.1 升 2560 B，
+     * 新判据线 = 2560 × 75% = 1920 B。 */
     {
         uintptr_t sp_top = *(volatile uint32_t *)0x08000000u;
-        stack_guard_fill((void *)(sp_top - 2048u), 2048u);
+        stack_guard_fill((void *)(sp_top - 2560u), 2560u);
     }
 
     /* boot CRC self-test (TV-CRC-001 is a mandatory gate) */

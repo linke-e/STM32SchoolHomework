@@ -62,7 +62,11 @@ private:
     MetricDisplay metricDisplay(const QString& deviceId,
                                 const QString& metricKey) const;
 
-    const PageServices& m_svc;
+    // CR-T03-3 修复：值成员（原 const PageServices& 绑定 MainWindow::buildUi()
+    // 的栈局部变量 → buildUi 返回后悬垂，首次 summariesChanged 即崩溃）。
+    // PageServices 可拷贝（引用 + std::function 重新绑定同目标），副本
+    // 生命周期与页面一致。
+    const PageServices m_svc;
     QComboBox* m_deviceCombo = nullptr;
     QLabel* m_banner = nullptr;
 

@@ -1,0 +1,22 @@
+2026-12-04T04:53:45.206Z INFO  [b90] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-04T04:53:45.710Z INFO  [b90] infra: 迁移前备份完成: D:/BuildRequire/Qt/_src/qtapp-build/data/telemetry.db.backup-20261204T045345Z-v0.sqlite
+2026-12-04T04:53:45.714Z INFO  [b90] infra: 迁移 0 → 1 完成
+2026-12-04T04:53:45.714Z INFO  [b90] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-04T04:53:45.715Z INFO  [b90] infra: db connection opened: conn_1_startup_Qt mainThread-   2509602295904 (thread Qt mainThread-   2509602295904)
+2026-12-04T04:53:46.245Z INFO  [5854] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-04T04:53:46.247Z INFO  [a70] infra: db connection opened: conn_1_ui-query_ui-query-   2509646114736 (thread ui-query-   2509646114736)
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+2026-12-04T04:53:50.333Z WARN  [5854] infra: Broker 连接断开
+2026-12-04T04:53:51.331Z INFO  [5854] infra: 重连尝试（backoff=2000ms）
+2026-12-04T04:53:55.418Z WARN  [5854] infra: Broker 连接断开
+2026-12-04T04:53:57.418Z INFO  [5854] infra: 重连尝试（backoff=4000ms）
+2026-12-04T04:54:01.511Z WARN  [5854] infra: Broker 连接断开
+QObject::killTimer: Timers cannot be stopped from another thread
+QObject::killTimer: Timers cannot be stopped from another thread
+QObject::~QObject: Timers cannot be stopped from another thread
+QObject::~QObject: Timers cannot be stopped from another thread
+2026-12-04T04:54:02.309Z INFO  [b90] biz.app: 退出收尾完成（线程已停，WAL checkpoint）
+2026-12-04T04:54:02.310Z INFO  [b90] infra: 退出（rc=0）

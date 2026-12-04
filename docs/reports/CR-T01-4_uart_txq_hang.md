@@ -7,7 +7,7 @@
 | **Owner** | Agent 01（firmware/stm32/app/bsp/uart_txq.c 所有权） |
 | **严重度** | **高（阻断）**：真机上电必现死锁，系统无法启动 |
 | **发现日期** | 2026-12-03 |
-| **状态** | FIXED_PENDING_HW（宿主修复+复测闭环：Agent 01 RPT-T01-004；Agent 00 独立复建复跑 23/23+32/32 PASS 于 2026-12-03；**硬件复测 NOT_RUN**——与 RPT-T01-005 四层修复同一烧录批，判据见 §8） |
+| **状态** | **CLOSED（2026-12-04，Agent 00 裁决）**——宿主 23→26 用例全 PASS（00 两轮独立复跑）+ 硬件复测两行判据 PASS（RPT-T01-007 §3.3，W9 恢复后 `selftest ok`+`app booted` 齐备）；裁决记录 docs/reports/REVIEW_T01-007_crt014_52_closure.md |
 | **证据目录** | docs/reports/evidence/RPT-T06-002/ |
 
 ## 1. 现象

@@ -1,0 +1,6 @@
+RX: wrong-direction frame
+selftest ok
+app booted
+RX: wrong-direction frame
+RX: wrong-direction frame
+RX: wrong-direction frame

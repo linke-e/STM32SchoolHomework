@@ -1,0 +1,22 @@
+code=0xC0000005 addr=0x00007FF7F9C43E2B tid=38584
+  #0  0x7FF7F9C43E2B  qt_app.exe!sio::DeviceRegistry::summaries+0x4b
+  #1  0x7FF7F9C43E2B  qt_app.exe!sio::DeviceRegistry::summaries+0x4b
+  #2  0x7FF7F9BE98A7  qt_app.exe!sio::DashboardPage::rebuildDeviceList+0x47
+  #3  0x7FF89F7F92AD  Qt6Core.dll!QObject::qt_static_metacall+0x14ad
+  #4  0x7FF89F7FBD14  Qt6Core.dll!QMetaObject::activate+0x84
+  #5  0x7FF7F9C2471D  qt_app.exe!QtPrivate::QCallableObject<`sio::AppContext::wireService'::`2'::<lambda_4>,QtPrivate::List<int,sio::DeviceListResult const &>,void>::impl+0x2d
+  #6  0x7FF89F805AEB  Qt6Core.dll!QMetaCallEvent::placeMetaCall+0x3b
+  #7  0x7FF89F803499  Qt6Core.dll!QObject::event+0x189
+  #8  0x7FF91F112FF6  Qt6Widgets.dll!QApplicationPrivate::notify_helper+0x156
+  #9  0x7FF91F111FDE  Qt6Widgets.dll!QApplication::notify+0x161e
+  #10 0x7FF89F7B6021  Qt6Core.dll!QCoreApplication::notifyInternal2+0x101
+  #11 0x7FF89F7B88E9  Qt6Core.dll!QCoreApplicationPrivate::sendPostedEvents+0x249
+  #12 0x7FF8A04C7A7F  Qt6Gui.dll!QWindowsGuiEventDispatcher::sendPostedEvents+0xf
+  #13 0x7FF89F95C0BE  Qt6Core.dll!QEventDispatcherWin32::processEvents+0x9e
+  #14 0x7FF8A04C79E9  Qt6Gui.dll!QWindowsGuiEventDispatcher::processEvents+0x19
+  #15 0x7FF89F7BC764  Qt6Core.dll!QEventLoop::exec+0x1d4
+  #16 0x7FF89F7B462A  Qt6Core.dll!QCoreApplication::exec+0x16a
+  #17 0x7FF7F9BCA0AA  qt_app.exe!main+0x7ca
+  #18 0x7FF7F9CDF50F  qt_app.exe!__scrt_common_main_seh+0x10f
+  #19 0x7FF991AA7374  KERNEL32.DLL!BaseThreadInitThunk+0x14
+  #20 0x7FF991C1CC91  ntdll.dll!RtlUserThreadStart+0x21

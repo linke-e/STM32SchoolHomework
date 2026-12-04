@@ -73,5 +73,42 @@ target_include_directories(harness_tvdb_product PRIVATE ${CMAKE_CURRENT_SOURCE_D
 target_compile_definitions(harness_tvdb_product PRIVATE SIO_REPO_ROOT="${SIO_REPO_ROOT}")
 target_link_libraries(harness_tvdb_product PRIVATE iot_infrastructure Qt6::Sql)
 add_test(NAME harness_tvdb_product COMMAND harness_tvdb_product --out "${CMAKE_CURRENT_BINARY_DIR}/tvdb_product_report")
+
+# ---- GUI 冒烟（CR-T03-3 §5 新增判据，M2/M3 发布门）----
+# qt_app headful 启动存活 ≥6 s（SIO_SMOKE_MS 存活窗）后干净退出 rc=0；
+# --config 注入隔离配置（broker=127.0.0.1:1 不可达端口；DB/日志在测试目录），
+# 不触碰真实网络与用户数据。需交互桌面会话（headful windows 平台插件）。
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/gui_smoke")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/gui_smoke/qt-app.ini"
+"[broker]\n"
+"host=127.0.0.1\n"
+"port=1\n"
+"clientIdPrefix=smoke\n"
+"keepAliveSec=15\n"
+"\n"
+"[reconnect]\n"
+"initialMs=500\n"
+"multiplier=2\n"
+"maxMs=2000\n"
+"\n"
+"[database]\n"
+"path=gui_smoke/data.db\n"
+"\n"
+"[command]\n"
+"timeoutMs=5000\n"
+"\n"
+"[logging]\n"
+"level=info\n"
+"file=\n")
+add_test(NAME gui_smoke
+         COMMAND $<TARGET_FILE:qt_app>
+                 --config "${CMAKE_CURRENT_BINARY_DIR}/gui_smoke/qt-app.ini")
+set_tests_properties(gui_smoke PROPERTIES
+    # CR-T03-3-A：Qt DLL 检索前置（与 sio_add_test 同口径）；否则干净 shell
+    # 下 ctest 启动 qt_app 即因缺 Qt6*.dll 失败（此前回归依赖调用方已导出 PATH）。
+    ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"
+    ENVIRONMENT "SIO_SMOKE_MS=6000"
+    TIMEOUT 90
+    RUN_SERIAL TRUE)
 set_tests_properties(harness_tvdb_product PROPERTIES
     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}")

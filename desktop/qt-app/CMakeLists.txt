@@ -66,6 +66,7 @@ add_executable(qt_app
 )
 target_link_libraries(qt_app PRIVATE iot_presentation Qt6::Widgets)
 
+
 option(QT_INFRA_BUILD_TESTS "Build infrastructure module tests" ON)
 if (QT_INFRA_BUILD_TESTS)
     enable_testing()

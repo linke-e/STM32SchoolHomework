@@ -1,0 +1,52 @@
+      -------------------------------------------------------------------
+                       STM32CubeProgrammer v2.23.0                  
+      -------------------------------------------------------------------
+
+ST-LINK SN  : 37FF71064E573436CEDC1343
+ST-LINK FW  : V2J48S7
+Board       : --
+Voltage     : 3.32V
+SWD freq    : 950 KHz
+Connect mode: Hot Plug
+Reset mode  : Software reset
+Device ID   : 0x410
+Revision ID : Rev X
+Device name : STM32F101/F102/F103 Medium-density
+NVM size    : 128 KBytes
+Device type : MCU
+Device CPU  : Cortex-M3
+BL Version  : --
+
+
+
+Opening and parsing file: stm32_iot_node.hex
+
+
+Memory Programming ...
+  File          : stm32_iot_node.hex
+  Size          : 26.37 KB 
+  Address       : 0x08000000
+
+
+Erasing memory corresponding to segment 0:
+Erasing internal memory sectors [0 26]
+Download in Progress:
+北北北北北北北北北北北北北北北北北北北北北北北北北 0%圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹 64%圹圹圹圹圹圹圹圹圹 100%
+
+File download complete
+Time elapsed during download operation: 00:00:01.222
+
+
+
+Verifying...
+
+
+Read progress:
+北北北北北北北北北北北北北北北北北北北北北北北北北 50%圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹圹 100%
+
+Time elapsed during verifying operation: 00:00:00.436
+
+
+Download verified successfully
+
+

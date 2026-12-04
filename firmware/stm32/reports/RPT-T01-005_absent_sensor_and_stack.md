@@ -52,12 +52,7 @@ BH1750 模块运行中缺席/退化（present=1）→ 每采样周期 `I2C NACK 
 | run_cmd_tests.py（+新用例 `cmd_corrupt_entry_downgraded_m3`） | **23/23 PASS**：污染条目（垃圾 id/type 指针、非法枚举 3、error_code=0x08003664）经出站门禁后输出 `sensor_corrupt/corrupt/error/2001/"corrupt entry"/{}`，且**整帧（SOF/CRC）过产品 decoder + JSON 合法** |
 
 ## 5. 复测 — 目标与真机（HARDWARE）
-| 项 | 状态 |
-|---|---|
-| Clean Build | **0 Error/0 Warning**，Code=24800 RO=1020 RW=124 ZI=8140（Flash=25 944 B≈25.3 KB<32 KB；RAM 静态 8 264 B） |
-| 烧录 | **PENDING→进行中**：首测遇 ST-Link 通道占用（Agent 06 联调），已挂自动重试循环，成功后立即执行 |
-| 判据 | ① SWD：ent[1] 持续健康（无垃圾窗口帧）；② 栈底哨兵残留 >0（量化最坏栈深，指导后续是否再调）；③（协作项）ESP 侧 UART tap/订阅确认 TELEMETRY 不再被拒、DHT22 数据入云 |
-| 回填 | 结果与哨兵水位将补充至本报告 §5 并提请 Agent 00 归档 |
+> **2026-12-04 回填（Agent 01，RPT-T01-007）**：本节原判据已由终版烧录复测履行，全部过程与取证见 `reports/RPT-T01-007_hw_retest_fill_defect_and_stack2560.md`。要点：烧录走 SWD 115 kHz（4 MHz 擦除间歇失败）；F-4 64 B 哨兵升级版（全栈填充+扫描）首烧暴露 **fill 自毁缺陷**（涂穿活调用链 → HardFault，SWD 压栈帧 PC=0xA5A5A5A4 实锤），修复后 halt 静止取证：**2048 B 栈最深 2024 B（余 24 B，判据 FAIL）→ 按 §5.1 预案栈升 2560 B**（startup+.ioc+app_main 三处），rev.4 实测 T+20 s/T+2.5 min 最深 **608 B（判据线 1920 B PASS）**，长窗口采样（覆盖 BH1750 300 s 重探）见 RPT-T01-007 §4.3 终值；ent[1]=UNAVAILABLE/2003 合法降级（PASS）。§3 四层修复的真机行为与 §6.3 的"哨兵量化"义务至此闭环。
 
 ## 6. 遗留与建议
 1. **运行期恢复探测窗口**：重探周期 60×采样周期（默认 5 s 周期 ≈5 min），若联调需要更快恢复可调 `BH_REPROBE_CYCLES`（app 侧常量，非协议参数）。
