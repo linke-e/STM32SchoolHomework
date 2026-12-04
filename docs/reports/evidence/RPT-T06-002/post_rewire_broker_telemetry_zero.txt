@@ -1,0 +1,3 @@
+connect rc=0
+subscribe: {'iot/v1/devices/+/telemetry': 1, 'iot/v1/devices/+/status': 1, 'iot/v1/devices/+/event': 1}
+iot/v1/devices/stm32_001/status | qos=0 retain=1 | {"schema_version":"1.0","message_id":"63b4d3a5-ed64-4321-a198-563a2bb3f2fe","device_id":"stm32_001","timestamp_utc_ms":1796302857183,"gateway_uptime_ms":2280081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-36,"broker_connected":true}}

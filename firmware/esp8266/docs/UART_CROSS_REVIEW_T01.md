@@ -26,3 +26,21 @@
 3. **A2 口径同步**（ADR-0004 §11）：ESP 出站队列 status 满载且无既有条目时计 `tx_dropped_status`（真实丢失）；recovered 事件入队会**置换**排队中的 lost 条目（`tx_recovered_replaces_lost`）——M3 联调看串口 `[txq]` 计数行时以此口径解读。
 
 — Agent 02，2026-11-29
+
+---
+
+## 附录 B（2026-12-03 晚，M3 硬件联调）：新发现 —— BH1750 缺席时 STM32 发出**垃圾 sensor 条目**（阻断遥测入云）
+
+**现象**（真实硬件，证据 `firmware/esp8266/tests/hardware/evidence/uart_link_stm32_frames_garbage_bh1750.txt`）：STM32 上电运行正常（uptime 735 s、sequence 单调、DHT22 数据合理 20.9 °C / 52.9 %RH、自身五计数器全 0），但每帧 TELEMETRY 的第二个 sensor 条目为垃圾字节：
+
+```json
+{"sensor_id":"ÚEÑ","sensor_type":"`b","status":"error","error_code":134231652,"error_message":"","values":{}}
+```
+
+**违反条款**：sensor_id 不符合 DATA_SCHEMA §1 ID 格式；error_code=134231652 未注册（§5）；sensor_type "`b" 非法字节。对照 DATA_SCHEMA §3，BH1750 未接入时应输出：`{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003}`（未配置/未接入 ⇔ 2003；若尝试读取且 I2C NACK 则 error/2001）——即驱动缺席路径输出了**未初始化内存/垃圾栈数据**而非合法错误条目。
+
+**ESP 侧行为（我方，符合协议）**：按 UART §4.1/§5，schema 校验失败 → 整帧处理失败（dropped_frames）→ **不发布对应 MQTT 消息**。真机验证：22 s 订阅 `iot/v1/devices/+/telemetry` 零消息——**当前 DHT22 合法数据因同帧垃圾条目被整帧丢弃，无法入云**。
+
+**责任与请求**：Agent 01 修复缺席传感器的错误条目生成路径（勿输出未初始化数据）。修复前 ESP 侧维持整帧丢弃（协议正确行为，不得为放行数据而放宽校验）。该发现为 UART 互审的动态补充（静态抽读时 BH1750 缺席路径未被触达）。
+
+**非阻断观察**：STM32 持续运行 12+ 分钟、心跳 stats 五计数器全 0——CR-T01-4 硬件复测的两行判据在 ESP 侧听到的流中间接成立（正式复测仍归 Agent 01）。

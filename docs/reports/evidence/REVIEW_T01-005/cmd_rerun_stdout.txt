@@ -1,0 +1,31 @@
+PASS cmd_set_interval_ok
+PASS cmd_bounds_2000
+PASS cmd_bounds_1999
+PASS cmd_bounds_3600000
+PASS cmd_bounds_3600001
+PASS cmd_intliteral_0
+PASS cmd_intliteral_1
+PASS cmd_intliteral_2
+PASS cmd_intliteral_3
+PASS cmd_unknown
+PASS cmd_extra_key
+PASS cmd_missing_key
+PASS cmd_query_with_params
+PASS cmd_params_missing
+PASS cmd_bad_id_drops
+PASS cmd_malformed_drop
+PASS cmd_get_device_info
+PASS cmd_get_sensor_status
+PASS cmd_duplicate_id_reexecuted
+PASS cmd_response_message_required
+PASS payload_telemetry_uint32_wrap_roundtrip
+PASS cmd_txq_bigframes_crt01_4
+  TELDIRTY decoded sensors[0]: {'sensor_id': 'sensor_corrupt', 'sensor_type': 'corrupt', 'status': 'error', 'error_code': 2001, 'error_message': 'corrupt entry', 'values': {}} | device: stm32_001
+PASS cmd_corrupt_entry_downgraded_m3
+# Agent 01 host SIMULATED command/message suite
+
+total=23 PASS=23 FAIL=0
+
+
+
+---STDERR---

@@ -4,7 +4,18 @@
 #include "sensor_manager.h"
 #include "dht22.h"
 #include "bh1750.h"
+#include "entry_integrity.h"
+#include "../bsp/bsp_dbg.h"
 #include "../app_config.h"
+
+/* ADR-0007 canonical identity: flash constants, never trusted from RAM
+ * copies that a stack overflow may have smashed (M3 finding). */
+static const entry_canon_t CANON[2] = {
+    { APP_SENSOR_ID_DHT22,  APP_SENSOR_TYPE_DHT22  },
+    { APP_SENSOR_ID_BH1750, APP_SENSOR_TYPE_BH1750 },
+};
+
+static void smgr_log(const char *line) { bsp_dbg_line(line); }
 
 typedef struct {
     const sensor_driver_t *drv;
@@ -64,6 +75,10 @@ void smgr_boot(void)
         sensor_sample_t probe;
         (void)dht22_probe_blocking(&probe);
         ent[0].last = probe;
+    }
+    /* CR-T01-51: verify boot-populated entries as well */
+    for (i = 0; i < ENTRIES; i++) {
+        (void)entry_integrity_check(&ent[i].last, &CANON[i], i, smgr_log);
     }
 }
 
@@ -129,8 +144,29 @@ void smgr_service(uint32_t now)
     for (i = 0; i < ENTRIES; i++) {
         if (ent[i].pending != 0u) {
             sensor_sample_t out;
+            /* CR(缺席路径) 防御：预置一个合法条目再交驱动。任何驱动
+             * return 1 却未完整填写 out 的路径（或运行期内存破坏残留）
+             * 都只会输出合法的 unavailable/2003 条目，绝不产生垃圾
+             * sensor_id/type/error_code（否则 ESP 按 §4.1 整帧拒收，
+             * 同帧内其他传感器的有效数据一同丢失）。 */
+            out.id = ent[i].drv->id;
+            out.type = ent[i].drv->type;
+            out.status = SENSOR_ST_UNAVAILABLE;
+            out.error_code = SENSOR_ERR_UNAVAILABLE;
+            out.error_message = "not detected";
+            out.has_temp = 0;
+            out.has_hum = 0;
+            out.has_lux = 0;
+            out.temp_c_t = 0;
+            out.hum_rh_t = 0;
+            out.lux_t = 0;
             if (ent[i].drv->poll(now, &out) == 1u) {
                 ent[i].last = out;
+                /* ADR-0007 canonical attribution (CR-T01-51): violations
+                 * are rewritten in place BEFORE anything can read them
+                 * (STATUS command path reads ent[].last at any time). */
+                (void)entry_integrity_check(&ent[i].last, &CANON[i], i,
+                                            smgr_log);
                 ent[i].pending = 0;
                 ent[i].ever_done = 1;
             } else {

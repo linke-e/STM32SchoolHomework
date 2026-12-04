@@ -11,8 +11,13 @@
 #include <stdio.h>
 
 #include "gw_config.h"
+#include "mqtt_plan.h"
 #include "diag_log.h"
 #include "envelope.h"
+
+#ifdef ESP8266
+#include <ESP8266WiFi.h>
+#endif
 
 namespace gw {
 
@@ -58,8 +63,27 @@ void MqttManager::begin(const char* host, uint16_t port, const char* user,
         g_mqtt = new PubSubClient(g_wifi_client);
         g_mqtt->setBufferSize(GW_MQTT_BUF_SIZE); // 最大 telemetry envelope
         g_mqtt->setKeepAlive(GW_MQTT_KEEPALIVE_S);
-        g_mqtt->setSocketTimeout(15);
+        g_mqtt->setSocketTimeout(GW_MQTT_SOCKET_TIMEOUT_S);
         g_mqtt->setCallback(MqttManager::mqtt_callback_trampoline);
+    }
+    // CR-T02-5 结构性对策：链路配置收敛为计划对象并在 begin 时 fail-fast 校验。
+    // 计划无效（含 host 空/"0.0.0.0"/localhost——即本次事故类别）→ 拒绝进入
+    // 连接循环（此前缺失 setServer 时 PubSubClient 静默连 0.0.0.0：rc=-2 且
+    // 链路零包，Broker 永远无连接尝试）。
+    plan_ = mqtt_build_link_plan(host_, port_, device_id_, user_, pass_,
+                                 GW_MQTT_KEEPALIVE_S, GW_MQTT_BUF_SIZE,
+                                 GW_MQTT_SOCKET_TIMEOUT_S,
+                                 GW_MQTT_CLEAN_SESSION == true);
+    plan_valid_ = mqtt_link_plan_valid(plan_);
+    if (plan_valid_) {
+        char sum[128];
+        mqtt_plan_summary(plan_, sum, sizeof(sum));
+        logport::printf_line("[mqtt] plan ok: %s", sum);
+    } else {
+        char sum[128];
+        mqtt_plan_summary(plan_, sum, sizeof(sum));
+        logport::printf_line("[mqtt] FATAL invalid link plan: %s", sum);
+        logport::line("[mqtt] FATAL refusing all connect attempts (check gw_secrets.h GW_MQTT_HOST)");
     }
     g_active_mgr = this;
 }
@@ -77,6 +101,11 @@ const char* MqttManager::topic_for(QClass cls) {
 }
 
 void MqttManager::attempt_connect(uint32_t now_ms) {
+    // CR-T02-5 门：计划无效 → 永不尝试连接（避免任何形式的静默错配）
+    if (!plan_valid_) {
+        next_try_ms_ = now_ms + GW_BACKOFF_MAX_MS; // 不做退避递增；等待人工修正
+        return;
+    }
     // LWT：每次连接生成新 message_id（会话内固定，MQTT §1/§5）
     char mid[37];
     if (msgid_fn_) msgid_fn_(mid);
@@ -89,17 +118,45 @@ void MqttManager::attempt_connect(uint32_t now_ms) {
         return;
     }
     lwt_registered_ = true;
+    // CR-T02-5 修复本体：每次尝试前从计划执行 setServer（此前全树缺失本调用，
+    // PubSubClient 静默使用默认 0.0.0.0 → lwIP 本地即败、链路零包）。逐次重设
+    // 使"服务器配置"与"connect 调用"结构上不可分离。
+    g_mqtt->setServer(plan_.host, plan_.port);
     bool connected = g_mqtt->connect(client_id_, user_, pass_, status_topic_, 1,
                                      true, lwt_payload_, true /*CleanSession 冻结*/);
     if (connected) {
         state_ = ST_CONNECTED;
+        // CR-T02-5 复测发现的第二个缺陷（曾长期被 rc=-2 遮蔽）：本函数原先
+        // 无人调用——CleanSession=true 下"每次连接必须重新订阅"（MQTT §1/§10）
+        // 从未发生，网关收不到任何 command。必须在返回前完成订阅（先于主循环
+        // 的 connected_edge 回调与队列倾泻，ADR-0004 §3.2 顺序）。
+        on_connected(now_ms);
     } else {
         state_ = ST_DISCONNECTED;
         next_try_ms_ = now_ms + backoff_ms_;
         backoff_ms_ = backoff_ms_ >= GW_BACKOFF_MAX_MS ? GW_BACKOFF_MAX_MS
                                                        : backoff_ms_ * 2;
+        // 诊断行（CR-T02-5 §5.1）：携带网络上下文，区分 lwIP 错配/路由/接口态
         logport::printf_line("[mqtt] connect failed rc=%d, backoff %lu ms",
                              g_mqtt->state(), (unsigned long)backoff_ms_);
+#ifdef ESP8266
+        {
+            char net[168];
+            snprintf(net, sizeof(net),
+                     "[mqtt] net: ip=%u.%u.%u.%u gw=%u.%u.%u.%u mask=%u.%u.%u.%u st=%d",
+                     WiFi.localIP()[0], WiFi.localIP()[1], WiFi.localIP()[2],
+                     WiFi.localIP()[3], WiFi.gatewayIP()[0], WiFi.gatewayIP()[1],
+                     WiFi.gatewayIP()[2], WiFi.gatewayIP()[3], WiFi.subnetMask()[0],
+                     WiFi.subnetMask()[1], WiFi.subnetMask()[2], WiFi.subnetMask()[3],
+                     (int)WiFi.status());
+            logport::line(net);
+            char srv[128];
+            snprintf(srv, sizeof(srv),
+                     "[mqtt] target: %s:%u (plan_valid=%d)",
+                     plan_.host, (unsigned)plan_.port, plan_valid_ ? 1 : 0);
+            logport::line(srv);
+        }
+#endif
     }
 }
 

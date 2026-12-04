@@ -265,6 +265,138 @@ def main():
           and r.get("COUNTERS", "").split()[0] == "0")
     check("payload_telemetry_uint32_wrap_roundtrip", ok, str(r)[:200])
 
+    # 12. CR-T01-4 judge: >255 B frames through the PRODUCT uart_txq
+    #     (uint8 counter wrap used to deadlock inside the critical section)
+    def txbig(plen):
+        pp = h.p
+        pp.stdin.write("TXBIG %d\n" % plen)
+        pp.stdin.flush()
+        line = pp.stdout.readline().strip()
+        m = re.match(r"TXCAP pushed=(\d) cap_len=(\d+) frame_len=(\d+) "
+                     r"crc_calc=0x([0-9A-Fa-f]+) crc_rx=0x([0-9A-Fa-f]+) "
+                     r"first=(.) last=(.)", line)
+        if not m:
+            return None
+        return {
+            "pushed": int(m.group(1)), "cap_len": int(m.group(2)),
+            "frame_len": int(m.group(3)),
+            "crc_ok": m.group(4).upper() == m.group(5).upper(),
+            "first": m.group(6), "last": m.group(7),
+        }
+
+    ok = True
+    for plen, want_cap in ((342, 353), (523 - 11, 523), (255, 266), (256, 267)):
+        r = txbig(plen)
+        good = (r is not None and r["pushed"] == 1
+                and r["cap_len"] == want_cap and r["frame_len"] == want_cap
+                and r["crc_ok"] and r["first"] == "A" and r["last"] == "A")
+        if not good:
+            ok = False
+            print("  TXBIG %d -> %r (want cap_len=%d)" % (plen, r, want_cap))
+    # over-payload guard: 513 payload is refused (no capture)
+    pp = h.p
+    pp.stdin.write("TXBIG 513\n")
+    pp.stdin.flush()
+    line = pp.stdout.readline().strip()
+    if line != "TXCAP error bad_len":
+        ok = False
+        print("  TXBIG 513 -> %r (want TXCAP error bad_len)" % line)
+    check("cmd_txq_bigframes_crt01_4", ok)
+
+    # 13. M3 absent/corrupt sensor judge (egress gate): a polluted sample
+    #     MUST come out as a §4.1-legal entry (downgraded), so the ESP
+    #     accepts the whole TELEMETRY frame instead of dropping it.
+    pp = h.p
+    pp.stdin.write("TELDIRTY\n")
+    pp.stdin.flush()
+    line = pp.stdout.readline().strip()
+    ok = False
+    m = re.match(r"TELDIRTY len=(\d+) payload=([0-9a-fA-F]+) frame=([0-9a-fA-F]+)", line)
+    if m:
+        try:
+            payload = binascii.unhexlify(m.group(2)).decode("utf-8", "replace")
+        except binascii.Error as e:
+            print("  hex err: %r len=%d (line=%r)" % (m.group(2)[-24:], len(m.group(2)), line))
+            raise
+        obj = json.loads(payload)
+        sen = obj["sensors"][0]
+        print("  TELDIRTY decoded sensors[0]:", sen, "| device:", obj.get("device_id"))
+        ok = (sen["sensor_id"] == "sensor_corrupt"
+              and sen["sensor_type"] == "corrupt"
+              and sen["status"] == "error"
+              and sen["error_code"] == 2001
+              and sen["error_message"] == "corrupt entry"
+              and sen["values"] == {}
+              and obj["device_id"] == "stm32_001")
+        # and the frame must pass the PRODUCT decoder untouched
+        r2 = h.case(["CAP 1024", "PVALID 1",
+                     "FEED " + m.group(3) + " 0"])
+        if r2.get("EVENTS") != "frame" or r2.get("PAYLOAD_OK") != "1":
+            print("  r2:", {k: v for k, v in r2.items() if k != "TX"})
+        ok = ok and r2.get("EVENTS") == "frame" and r2.get("PAYLOAD_OK") == "1"
+    else:
+        print("  TELDIRTY bad line: %r" % line)
+        ok = False  # no assertion possible without the line
+    check("cmd_corrupt_entry_downgraded_m3", ok)
+
+    # 14. CR-T01-51 canonical attribution (primary path): polluted entry
+    #     is rewritten to the slot's flash-constant identity + 2001
+    pp.stdin.write("INTEG\n")
+    pp.stdin.flush()
+    line = pp.stdout.readline().strip()
+    ok = False
+    m = re.match(r"INTEG rewritten=(\d) log=(\S.*) payload=([0-9a-fA-F]+)", line)
+    if m:
+        payload = binascii.unhexlify(m.group(3)).decode("utf-8", "replace")
+        obj = json.loads(payload)
+        sen = obj["sensors"][0]
+        ok = (m.group(1) == "1"
+              and "ent[1]" in m.group(2) and "sensor_002" in m.group(2)
+              and sen["sensor_id"] == "sensor_002"          # canonical slot identity
+              and sen["sensor_type"] == "BH1750"
+              and sen["status"] == "error"
+              and sen["error_code"] == 2001
+              and sen["error_message"] == "corrupt entry"
+              and sen["values"] == {})
+    else:
+        print("  INTEG bad line: %r" % line)
+    check("cmd_integrity_canonical_m3", ok)
+
+    # 15. CR-T01-51-2 STATUS egress gate: polluted smgr entry read by
+    #     GET_SENSOR_STATUS must be downgraded by the last-line gate
+    pp.stdin.write("STUBMODE 1\n")
+    r = h.case(["CAP 1024", "CMDDISPATCH 1",
+                'CMDJSON {"command_id":"pol-1","command":"get_sensor_status",'
+                '"parameters":{}} 0'])
+    pp.stdin.write("STUBMODE 0\n")
+    ok = (r.get("TXN") == "1")
+    if ok:
+        head, pl = r["TX"][0].split("payload=")
+        tx_type = int(head.split("type=")[1].split()[0])
+        p_status = json.loads(binascii.unhexlify(pl).decode("utf-8", "replace"))
+        print("  status frame sensors:", json.dumps(p_status.get("sensors")))
+        sensors = p_status.get("sensors", [])
+        bh = sensors[1] if len(sensors) > 1 else {}
+        ok = (tx_type == 0x12
+              and bh.get("sensor_id") == "sensor_corrupt"    # last-line gate
+              and bh.get("sensor_type") == "corrupt"
+              and bh.get("status") == "error"
+              and bh.get("error_code") == 2001
+              and "values" not in bh
+              and sensors[0].get("sensor_id") == "sensor_001"  # sibling intact
+              and sensors[0].get("status") == "ok")
+    check("cmd_status_polluted_gate", ok)
+
+    # 16. CR-T01-52 stack guard semantics (fill/scan watermark)
+    pp.stdin.write("STACKGUARD\n")
+    pp.stdin.flush()
+    l1 = pp.stdout.readline().strip()
+    l2 = pp.stdout.readline().strip()
+    print("  SG l1=%r l2=%r" % (l1, l2))
+    ok = (l1 == "SG used=100 (expect 100)" and
+          l2 == "SG untouched_used=0 (expect 0)")
+    check("cmd_stackguard_semantics", ok)
+
     h.close()
 
     n = 0
@@ -279,6 +411,11 @@ def main():
         "cmd_get_device_info", "cmd_get_sensor_status",
         "cmd_duplicate_id_reexecuted", "cmd_response_message_required",
         "payload_telemetry_uint32_wrap_roundtrip",
+        "cmd_txq_bigframes_crt01_4",
+        "cmd_corrupt_entry_downgraded_m3",
+        "cmd_integrity_canonical_m3",
+        "cmd_status_polluted_gate",
+        "cmd_stackguard_semantics",
     ]:
         n += 1
     npass = n - len(FAILS)

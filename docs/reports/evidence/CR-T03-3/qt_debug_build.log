@@ -1,0 +1,14 @@
+2026-12-04T02:46:55.849Z INFO  [91e0] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-04T02:46:55.889Z INFO  [91e0] infra: 迁移前备份完成: E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/data/telemetry.db.backup-20261204T024655Z-v0.sqlite
+2026-12-04T02:46:55.898Z INFO  [91e0] infra: 迁移 0 → 1 完成
+2026-12-04T02:46:55.898Z INFO  [91e0] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-04T02:46:55.900Z INFO  [91e0] infra: db connection opened: conn_1_startup_Qt mainThread-   2383535507856 (thread Qt mainThread-   2383535507856)
+qt.core.qobject.connect: QObject::connect(QObject, Unknown): invalid nullptr parameter
+QObject: Cannot create children for a parent that is in a different thread.
+(Parent is sio::MqttWorker(0x22af5d15290), parent's thread is QThread(0x22af5c98990), current thread is QThread(0x22af5c996d0)
+2026-12-04T02:46:55.967Z INFO  [7b14] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-04T02:46:55.968Z INFO  [90a4] infra: db connection opened: conn_1_ui-query_ui-query-   2383579143776 (thread ui-query-   2383579143776)
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile

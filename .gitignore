@@ -6,6 +6,7 @@ build*/
 .cache/
 .pio/
 .vscode/
+.qtcreator/
 *.uvguix.*
 *.axf
 *.hex
@@ -16,5 +17,8 @@ build*/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.pdb
+*.ilk
 logs/
 __pycache__/

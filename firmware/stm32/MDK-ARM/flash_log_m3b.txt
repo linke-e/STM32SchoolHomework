@@ -1,0 +1,2 @@
+Load "stm32_iot_node\\stm32_iot_node.axf" 
+Erase Done.Programming Done.Verify OK.Flash Load finished at 12:53:31

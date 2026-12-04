@@ -1,0 +1,30 @@
+harness.c
+harness.c(151): warning C4100: 'st': δ���õĲ���
+harness.c(316): warning C4310: ����ǿ��ת���ضϳ���ֵ
+harness.c(317): warning C4310: ����ǿ��ת���ضϳ���ֵ
+harness.c(440): warning C4210: ʹ���˷Ǳ�׼��չ: ���������ļ���Χ
+harness.c(441): warning C4210: ʹ���˷Ǳ�׼��չ: ���������ļ���Χ
+harness.c(442): warning C4210: ʹ���˷Ǳ�׼��չ: ���������ļ���Χ
+harness.c(195): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(197): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(252): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(387): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(406): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(423): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+harness.c(425): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+stub_target.c
+app_tx.c
+command_handler.c
+crc16.c
+frame_decoder.c
+frame_encoder.c
+json_lite.c
+messages.c
+payload_writer.c
+sensor.c
+uart_link.c
+uart_txq.c
+utf8_check.c
+�������ɴ���...
+
+---STDERR---

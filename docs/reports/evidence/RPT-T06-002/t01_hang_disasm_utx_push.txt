@@ -1,0 +1,25 @@
+        0x08005ce4:    2000        .       MOVS     r0,#0
+        0x08005ce6:    bd70        p.      POP      {r4-r6,pc}
+        0x08005ce8:    f7fdfb42    ..B.    BL       app_port_enter ; 0x8003370
+        0x08005cec:    4a12        .J      LDR      r2,[pc,#72] ; [0x8005d38] = 0x20000ae8
+        0x08005cee:    2000        .       MOVS     r0,#0
+        0x08005cf0:    eb000140    ..@.    ADD      r1,r0,r0,LSL #1
+        0x08005cf4:    eb011180    ....    ADD      r1,r1,r0,LSL #6
+        0x08005cf8:    eb0201c1    ....    ADD      r1,r2,r1,LSL #3
+        0x08005cfc:    f8913216    ...2    LDRB     r3,[r1,#0x216]
+        0x08005d00:    b133        3.      CBZ      r3,0x8005d10 ; utx_push + 64
+        0x08005d02:    1c40        @.      ADDS     r0,r0,#1
+        0x08005d04:    b2c0        ..      UXTB     r0,r0
+        0x08005d06:    2804        .(      CMP      r0,#4
+        0x08005d08:    d3f2        ..      BCC      0x8005cf0 ; utx_push + 32
+        0x08005d0a:    f7fdfb39    ..9.    BL       app_port_exit ; 0x8003380
+        0x08005d0e:    e7e6        ..      B        0x8005cde ; utx_push + 14
+        0x08005d10:    2200        ."      MOVS     r2,#0
+        0x08005d12:    e003        ..      B        0x8005d1c ; utx_push + 76
+        0x08005d14:    5cb0        .\      LDRB     r0,[r6,r2]
+        0x08005d16:    5488        .T      STRB     r0,[r1,r2]
+        0x08005d18:    1c52        R.      ADDS     r2,r2,#1
+        0x08005d1a:    b2d2        ..      UXTB     r2,r2
+        0x08005d1c:    42aa        .B      CMP      r2,r5
+        0x08005d1e:    d3f9        ..      BCC      0x8005d14 ; utx_push + 68
+        0x08005d20:    f8a15214    ...R    STRH     r5,[r1,#0x214]

@@ -1,0 +1,110 @@
+[watchdog v4] start 19:40:43 — waiting for IO0->GND download mode
+[watchdog] 19:40:43 CH340 on COM7, attempting upload
+Processing esp01_1m (platform: espressif8266@3.2.0; board: esp01_1m; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif8266/esp01_1m.html
+PLATFORM: Espressif 8266 (3.2.0) > Espressif Generic ESP8266 ESP-01 1M
+HARDWARE: ESP8266 80MHz, 80KB RAM, 1MB Flash
+PACKAGES: 
+ - framework-arduinoespressif8266 @ 3.30102.0 (3.1.2) 
+ - tool-esptool @ 1.413.0 (4.13) 
+ - tool-esptoolpy @ 1.30000.201119 (3.0.0) 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 1.200.0 (2.0) 
+ - toolchain-xtensa @ 2.100300.220621 (10.3.0)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 39 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- PubSubClient @ 2.8.0
+|-- ArduinoJson @ 6.21.6
+|-- ESP8266WiFi @ 1.0
+Building in release mode
+Retrieving maximum program size .pio\build\esp01_1m\firmware.elf
+Checking size .pio\build\esp01_1m\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=======   ]  74.4% (used 60920 bytes from 81920 bytes)
+Flash: [====      ]  42.5% (used 324015 bytes from 761840 bytes)
+Configuring upload protocol...
+AVAILABLE: espota, esptool
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: COM7
+Uploading .pio\build\esp01_1m\firmware.bin
+esptool.py v3.0
+Serial port COM7
+Connecting........_____....._____....._____....._____....._____....._____....._____
+
+A fatal error occurred: Failed to connect to ESP8266: Timed out waiting for packet header
+*** [upload] Error 2
+========================= [FAILED] Took 15.66 seconds =========================
+[watchdog] 19:41:59 CH340 on COM7, attempting upload
+Processing esp01_1m (platform: espressif8266@3.2.0; board: esp01_1m; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif8266/esp01_1m.html
+PLATFORM: Espressif 8266 (3.2.0) > Espressif Generic ESP8266 ESP-01 1M
+HARDWARE: ESP8266 80MHz, 80KB RAM, 1MB Flash
+PACKAGES: 
+ - framework-arduinoespressif8266 @ 3.30102.0 (3.1.2) 
+ - tool-esptool @ 1.413.0 (4.13) 
+ - tool-esptoolpy @ 1.30000.201119 (3.0.0) 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 1.200.0 (2.0) 
+ - toolchain-xtensa @ 2.100300.220621 (10.3.0)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 39 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- PubSubClient @ 2.8.0
+|-- ArduinoJson @ 6.21.6
+|-- ESP8266WiFi @ 1.0
+Building in release mode
+Retrieving maximum program size .pio\build\esp01_1m\firmware.elf
+Checking size .pio\build\esp01_1m\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=======   ]  74.4% (used 60920 bytes from 81920 bytes)
+Flash: [====      ]  42.5% (used 324015 bytes from 761840 bytes)
+Configuring upload protocol...
+AVAILABLE: espota, esptool
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: COM7
+Uploading .pio\build\esp01_1m\firmware.bin
+esptool.py v3.0
+Serial port COM7
+Connecting....
+Chip is ESP8266EX
+Features: WiFi
+Crystal is 26MHz
+MAC: bc:dd:c2:78:db:ae
+Uploading stub...
+Running stub...
+Stub running...
+Configuring flash size...
+Compressed 328160 bytes to 239433...
+Writing at 0x00000000... (6 %)
+Writing at 0x00004000... (13 %)
+Writing at 0x00008000... (20 %)
+Writing at 0x0000c000... (26 %)
+Writing at 0x00010000... (33 %)
+Writing at 0x00014000... (40 %)
+Writing at 0x00018000... (46 %)
+Writing at 0x0001c000... (53 %)
+Writing at 0x00020000... (60 %)
+Writing at 0x00024000... (66 %)
+Writing at 0x00028000... (73 %)
+Writing at 0x0002c000... (80 %)
+Writing at 0x00030000... (86 %)
+Writing at 0x00034000... (93 %)
+Writing at 0x00038000... (100 %)
+Wrote 328160 bytes (239433 compressed) at 0x00000000 in 21.2 seconds (effective 124.1 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Soft resetting...
+========================= [SUCCESS] Took 26.52 seconds =========================
+[watchdog] FLASH OK on COM7 19:42:26

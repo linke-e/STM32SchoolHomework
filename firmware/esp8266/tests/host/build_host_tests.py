@@ -23,7 +23,7 @@ VCVARS = r"D:\Visual Studio 2026\VS\VC\Auxiliary\Build\vcvars64.bat"
 CORE_SOURCES = [
     "crc16.cpp", "json_strict.cpp", "frame_parser.cpp", "payload_codec.cpp",
     "envelope.cpp", "command_router.cpp", "event_bus.cpp", "heartbeat_monitor.cpp",
-    "outbound_queue.cpp", "gateway_state.cpp",
+    "outbound_queue.cpp", "gateway_state.cpp", "mqtt_plan.cpp",
 ]
 
 

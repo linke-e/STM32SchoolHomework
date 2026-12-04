@@ -1,0 +1,6 @@
+connect rc=0
+subscribe: {'iot/v1/devices/stm32_001/response': 1, 'iot/v1/devices/stm32_001/event': 1}
+publish t=1796303134.162 cmd_id=cmd-int-b0fb00bb
+payload: {"schema_version":"1.0","message_id":"ce733870-ebf8-4bb1-a87a-52bd5f858ba1","device_id":"stm32_001","type":"command","timestamp_utc_ms":1796303134161,"command_id":"cmd-int-b0fb00bb","command":"set_sampling_interval","parameters":{"interval_ms":5000}}
+publish acked (PUBACK) t=1796303134.163
+1796303139.196 | iot/v1/devices/stm32_001/response | qos=0 | {"schema_version":"1.0","message_id":"e2b64442-f00a-4a24-9c30-c34eda27449f","device_id":"stm32_001","timestamp_utc_ms":1796303136269,"gateway_uptime_ms":2559167,"type":"response","command_id":"cmd-int-b0fb00bb","result":"timeout","error_code":1006,"message":"stm32 no response after retries exhausted"}

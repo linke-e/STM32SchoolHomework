@@ -37,8 +37,26 @@ extern void (*ulink_trace_cb)(uint32_t rd_abs, uint32_t wr_abs, uint8_t state, u
 static void harness_trace(uint32_t rd, uint32_t wr, uint8_t st, uint8_t ev);
 
 #include "../app/bsp/uart_txq.h"
+extern const uint8_t *stub_cap_buf(void);
+extern uint16_t stub_cap_len(void);
+extern void stub_tx_clear(void);
 #include "../app/protocol/frame_encoder.h"
 #include "../app/commands/command_handler.h"
+#include "../app/protocol/messages.h"
+#include "../app/sensors/sensor.h"
+#include "../app/sensors/entry_integrity.h"
+#include "../app/app_stack_guard.h"
+
+/* capture the last integrity log line for the runner */
+static char integ_log_last[128];
+void entry_log_capture(const char *l)
+{
+    size_t n = strlen(l);
+    if (n > sizeof(integ_log_last) - 1u) n = sizeof(integ_log_last) - 1u;
+    memcpy(integ_log_last, l, n);
+    integ_log_last[n] = 0;
+}
+const char *entry_log_last(void) { return integ_log_last; }
 
 static diag_counters_t diag;
 static long frames_n = 0;
@@ -61,6 +79,10 @@ static uint8_t dispatch_rec(const fdec_t *f, uint32_t at_ms);
  * stub TX queue and reported at END) */
 static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
 {
+    fprintf(stderr, "DISPATCH type=%u len=%u cmd_on=%u\n",
+            (unsigned)f->msg_type, (unsigned)f->payload_len,
+            (unsigned)cmd_on);
+    fflush(stderr);
     if (cmd_on && f->msg_type == 0x10u) {
         uint8_t consumed = cmd_handle_command(f->payload_buf, f->payload_len,
                                               at_ms, &diag);
@@ -73,12 +95,14 @@ static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
 
 static void reset_all(int capacity)
 {
+    extern void stub_tx_clear(void);
     memset(&diag, 0, sizeof(diag));
     frames_n = 0;
     payload_ok_n = 0;
     rec_n = 0;
     cmd_on = 0;
     utx_init();
+    stub_tx_clear();
     /* ring_lost/overflow accumulate in the link instance; recreate it */
     uart_link_init_ex(&diag, dispatch, (uint16_t)capacity);
     g_ulink.rx_dropped = 0;
@@ -165,8 +189,24 @@ static const char *ev_name(fdec_event_t e)
 static char line[LINEBUF];
 static uint8_t bytes[8192];
 
+#include <windows.h>
+static LONG WINAPI harness_exfilt(EXCEPTION_POINTERS *ep)
+{
+    fprintf(stderr,
+            "SEGV: code=0x%08X addr=0x%p pc=0x%p rsi=0x%p rdi=0x%p rbx=0x%p\n",
+            (unsigned)ep->ExceptionRecord->ExceptionCode,
+            (void *)(uintptr_t)ep->ExceptionRecord->ExceptionInformation[1],
+            (void *)(uintptr_t)ep->ContextRecord->Rip,
+            (void *)(uintptr_t)ep->ContextRecord->Rsi,
+            (void *)(uintptr_t)ep->ContextRecord->Rdi,
+            (void *)(uintptr_t)ep->ContextRecord->Rbx);
+    fflush(stderr);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
 int main(void)
 {
+    SetUnhandledExceptionFilter(harness_exfilt);
     char evbuf[2048];
     evbuf[0] = 0;
 
@@ -231,14 +271,20 @@ int main(void)
                 fflush(stdout);
                 continue;
             }
+            fprintf(stderr, "M2 encoded clen=%u\n", (unsigned)clen);
+            fflush(stderr);
             for (i = 0; i < (int)clen; i++) {
                 uart_link_rx_isr_byte(cframe[i]);
             }
+            fprintf(stderr, "M3 pushed\n");
+            fflush(stderr);
             {
                 fdec_event_t evs[256];
                 uint8_t ev_n = 0;
                 uart_link_service((uint32_t)ms, evs,
                                   (uint16_t)(sizeof(evs)/sizeof(evs[0])), &ev_n);
+                fprintf(stderr, "M5 service done ev_n=%u\n", (unsigned)ev_n);
+                fflush(stderr);
                 for (i = 0; i < ev_n; i++) {
                     size_t len = strlen(evbuf);
                     if (evbuf[0] != 0) { evbuf[len] = ','; evbuf[len + 1] = 0; }
@@ -255,6 +301,146 @@ int main(void)
             int st = crc16_selftest();
             printf("CRC_123456789 0x%04X\n", (unsigned)c);
             printf("CRC_SELFTEST %d\n", st);
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "TXBIG ", 6) == 0) {
+            /* CR-T01-4 judge: push a big frame (>255 B) through the PRODUCT
+             * uart_txq (compiled into this host build) and verify the DMA
+             * hand-off carries every byte. Format: TXBIG <payload_len> */
+            int plen = atoi(line + 6);
+            static uint8_t big[600];
+            uint16_t flen, cap_crc_rx, cap_crc_calc;
+            uint8_t pushed;
+            int i;
+            if (plen < 0 || plen > 512) {
+                printf("TXCAP error bad_len\n");
+                fflush(stdout);
+                continue;
+            }
+            utx_init();          /* reset queue state (also clears 'sending') */
+            stub_tx_clear();
+            big[0] = 0xAA; big[1] = 0x55;
+            big[2] = 0x01; big[3] = 0x02; big[4] = 0x00;
+            big[5] = 0x00; big[6] = 0x00;
+            big[7] = (uint8_t)(plen & 0xFF);
+            big[8] = (uint8_t)((plen >> 8) & 0xFF);
+            for (i = 0; i < plen; i++) big[9 + i] = 'A';
+            {
+                uint16_t crc = crc16_modbus(big + 2, (uint16_t)(7 + plen));
+                big[9 + plen] = (uint8_t)(crc & 0xFF);
+                big[9 + plen + 1] = (uint8_t)((crc >> 8) & 0xFF);
+            }
+            flen = (uint16_t)(11 + plen);
+            pushed = utx_push(big, flen);
+            utx_kick();          /* product queue hands slot to stub capture */
+            /* verify captured bytes: length + CRC + payload spot checks */
+            cap_crc_rx = (uint16_t)(stub_cap_buf()[flen - 2] |
+                                    ((uint16_t)stub_cap_buf()[flen - 1] << 8));
+            cap_crc_calc = crc16_modbus(stub_cap_buf() + 2, (uint16_t)(flen - 4));
+            printf("TXCAP pushed=%u cap_len=%u frame_len=%u crc_calc=0x%04X crc_rx=0x%04X first=%c last=%c\n",
+                   (unsigned)pushed, (unsigned)stub_cap_len(), (unsigned)flen,
+                   (unsigned)cap_crc_calc, (unsigned)cap_crc_rx,
+                   (plen > 0) ? stub_cap_buf()[9] : '-',
+                   (plen > 0) ? stub_cap_buf()[9 + plen - 1] : '-');
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "TELDIRTY", 8) == 0) {
+            /* absent/corrupt sensor entry judge (M3): a polluted sample
+             * (non-registry id/type pointers, illegal enum, Flash-address
+             * error_code) MUST be downgraded by the messages egress gate
+             * into a §4.1-legal entry so the ESP accepts the whole frame. */
+            static sensor_sample_t dirty;
+            static char garbage_id[8] = {(char)1,(char)7,(char)0xDA,(char)'E',
+                                         (char)1,(char)0xD1,0,0};
+            static char garbage_type[3] = {0x60, 0x62, 0};
+            uint16_t n;
+            dirty.id = garbage_id;            /* RAM-garbage-like string */
+            dirty.type = garbage_type;
+            dirty.status = (sensor_status_t)3; /* illegal enum value */
+            dirty.error_code = 0x08003664;     /* Flash address as code */
+            dirty.error_message = "";
+            dirty.has_temp = 0; dirty.has_hum = 0; dirty.has_lux = 0;
+            dirty.temp_c_t = 0; dirty.hum_rh_t = 0; dirty.lux_t = 0;
+            n = msg_build_telemetry((char *)g_ulink.ring, 512, 1u, 1000u,
+                                    &dirty, 1);
+            printf("TELDIRTY len=%u payload=", (unsigned)n);
+            {
+                uint16_t j;
+                for (j = 0; j < n && j < 512u; j++) {
+                    printf("%02X", (unsigned)(uint8_t)g_ulink.ring[j]);
+                }
+            }
+            {
+                /* full wire frame (SOF/header/CRC) for decoder round-trip */
+                static uint8_t fr[600];
+                uint16_t flen = frame_encode_ex(0x01u, 0u, 0x00u,
+                                                (const uint8_t *)g_ulink.ring, n,
+                                                fr, (uint16_t)sizeof(fr));
+                uint16_t j2;
+                printf(" frame=");
+                for (j2 = 0; j2 < flen; j2++) {
+                    printf("%02X", fr[j2]);
+                }
+            }
+            printf("\n");
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "INTEG", 5) == 0) {
+            /* canonical-attribution judge (CR-T01-51): polluted entry ->
+             * rewritten to the slot's flash-constant identity + 2001 */
+            static sensor_sample_t dirty;
+            static char g_id[7] = {(char)1,(char)7,(char)0xDA,(char)'E',
+                                   (char)1,(char)0xD1,0};
+            static char g_ty[3] = {0x60,0x62,0};
+            extern void entry_log_capture(const char *l);
+            static const entry_canon_t canon =
+                { "sensor_002", "BH1750" };
+            uint8_t rewritten;
+            uint16_t n;
+            dirty.id = g_id;
+            dirty.type = g_ty;
+            dirty.status = (sensor_status_t)3;
+            dirty.error_code = 0x08003664;
+            dirty.error_message = "";
+            dirty.has_temp = 0; dirty.has_hum = 0; dirty.has_lux = 0;
+            dirty.temp_c_t = 0; dirty.hum_rh_t = 0; dirty.lux_t = 0;
+            rewritten = entry_integrity_check(&dirty, &canon, 1u,
+                                              entry_log_capture);
+            n = msg_build_telemetry((char *)g_ulink.ring, 512, 1u, 1000u,
+                                    &dirty, 1);
+            printf("INTEG rewritten=%u log=", (unsigned)rewritten);
+            printf("%s", entry_log_last()[0] ? entry_log_last() : "-");
+            printf(" payload=");
+            {
+                uint16_t j;
+                for (j = 0; j < n && j < 512u; j++) {
+                    printf("%02X", (unsigned)(uint8_t)g_ulink.ring[j]);
+                }
+            }
+            printf("\n");
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "STUBMODE ", 9) == 0) {
+            extern void stub_set_polluted(uint8_t on);
+            fprintf(stderr, "STUBMODE-HIT\n");
+            fflush(stdout);
+            stub_set_polluted((uint8_t)atoi(line + 9));
+            continue;
+        }
+        if (strncmp(line, "STACKGUARD", 10) == 0) {
+            static uint8_t sb[2048];
+            uint32_t used;
+            stack_guard_fill(sb, sizeof(sb));
+            sb[2048 - 100] = 0x11;              /* simulate 100 B usage */
+            used = stack_guard_scan(sb, sizeof(sb));
+            printf("SG used=%u (expect 100)\n", (unsigned)used);
+            stack_guard_fill(sb, sizeof(sb));
+            used = stack_guard_scan(sb, sizeof(sb));   /* untouched -> 0 */
+            printf("SG untouched_used=%u (expect 0)\n", (unsigned)used);
             fflush(stdout);
             continue;
         }
@@ -318,7 +504,14 @@ int main(void)
             g_ulink.rx_dropped = 0;
         } else if (strncmp(line, "END", 3) == 0) {
             int i;
+            int pump;
             char frbuf[512];
+            /* main-loop TX pump: the product queue only hands a slot to the
+             * stub capture when kicked (no DMA ISR on host) */
+            for (pump = 0; pump < 8; pump++) {
+                utx_kick();
+                utx_on_tx_complete();
+            }
             frbuf[0] = 0;
             for (i = 0; i < rec_n; i++) {
                 char item[32];

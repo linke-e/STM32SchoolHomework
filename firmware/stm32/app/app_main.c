@@ -7,6 +7,8 @@
  *   DEVICE_INFO -> SENSOR_STATUS -> periodic sampling.
  */
 #include "app_main.h"
+#include <stdint.h>
+#include "app_stack_guard.h"
 #include "app_config.h"
 #include "app_tx.h"
 #include "protocol/frame_decoder.h"
@@ -68,6 +70,15 @@ static void on_status_changed(uint32_t at_ms)
 void APP_Init(void)
 {
     uint32_t now = bsp_dbg_now();
+
+    /* 栈水位设施（CR-T01-52，ADR-0007 裁决②）：boot 对整个栈区涂
+     * 0xA5；复测/Soak 结束后由 SWD dump 栈区或 stack_guard_scan 量化
+     * 历史最深栈使用（含 ISR 嵌套峰值——M3 单栈架构天然覆盖）。
+     * Soak 门判据：最坏水位 ≤ 1536 B（2048×75%），超限升 2560 B 重测。 */
+    {
+        uintptr_t sp_top = *(volatile uint32_t *)0x08000000u;
+        stack_guard_fill((void *)(sp_top - 2048u), 2048u);
+    }
 
     /* boot CRC self-test (TV-CRC-001 is a mandatory gate) */
     if (app_selftest_run() != 0u) {

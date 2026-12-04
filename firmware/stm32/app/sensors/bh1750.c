@@ -21,6 +21,14 @@ static bh_state_t bs = BS_IDLE;
 static uint32_t t_start;
 static uint8_t  present = 0;
 static uint16_t raw;
+/* 缺席/退化降级（M3 发现：模块运行中拔出 → NACK/超时 → I2C abort
+ * (DeInit/Init 深链) 每周期风暴，放大栈峰值）。连续 3 次读失败降级为
+ * unavailable/2003 并停用 I2C；每 60 个采样周期低频重探一次以便
+ * 模块重插后自动恢复。 */
+#define BH_FAIL_STREAK_LIMIT   3u
+#define BH_REPROBE_CYCLES      60u
+static uint8_t  fail_streak = 0;
+static uint8_t  reprobe_gap = 0;
 
 static void fill_error(sensor_sample_t *o, int32_t code, const char *msg)
 {
@@ -52,14 +60,32 @@ static uint8_t bh_init(uint32_t now)
         return 1;
     }
     present = 1;
+    fail_streak = 0;
     bs = BS_IDLE;
     return 0;
 }
 
 static void bh_kick(uint32_t now)
 {
-    if (bs != BS_IDLE || present == 0u) {
+    if (bs != BS_IDLE) {
         return;
+    }
+    if (present == 0u) {
+        /* degraded: low-frequency reprobe (module re-inserted recovery) */
+        if (++reprobe_gap < BH_REPROBE_CYCLES) {
+            return;
+        }
+        reprobe_gap = 0;
+        if (bsp_i2c_device_ready() != 0u ||
+            bsp_i2c_write_cmd(BH_CMD_POWER_ON) != 0u ||
+            bsp_i2c_write_cmd(BH_CMD_RESET) != 0u ||
+            bsp_i2c_write_cmd(BH_CMD_CONT_HRES) != 0u) {
+            return;     /* still absent; stay degraded */
+        }
+        present = 1;
+        fail_streak = 0;
+        bs = BS_IDLE;
+        return;         /* recovered; first real read next cycle */
     }
     if (bsp_i2c_start_read2(APP_BH1750_ADDR) != 0u) {
         /* HAL busy or bus wedged: report on this poll cycle via timeout */
@@ -98,6 +124,9 @@ static uint8_t bh_poll(uint32_t now, sensor_sample_t *out)
             fill_error(out, SENSOR_ERR_READ_FAILED, "i2c nack");
             bsp_i2c_clear_flags();
             bs = BS_IDLE;
+            if (++fail_streak >= BH_FAIL_STREAK_LIMIT) {
+                present = 0;   /* degrade: stop I2C attempts (see kick) */
+            }
             return 1;
         }
         if (done != 0u) {
@@ -124,12 +153,16 @@ static uint8_t bh_poll(uint32_t now, sensor_sample_t *out)
             out->temp_c_t = 0;
             out->hum_rh_t = 0;
             out->lux_t = lux_t;
+            fail_streak = 0;
             return 1;
         }
         if ((uint32_t)(now - t_start) > BH_READ_TIMEOUT_MS) {
             bsp_i2c_abort();
             fill_error(out, SENSOR_ERR_READ_FAILED, "i2c timeout");
             bs = BS_IDLE;
+            if (++fail_streak >= BH_FAIL_STREAK_LIMIT) {
+                present = 0;   /* degrade: stop I2C attempts (see kick) */
+            }
             return 1;
         }
     }

@@ -1,0 +1,292 @@
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/status...
+- Subscribing to iot/v1/devices/+/event...
+✔ Subscribed to iot/v1/devices/+/status
+✔ Subscribed to iot/v1/devices/+/event
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mtrue[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m297[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 38 36 32 38 38 37 34 37 2d 62 64 65 ... 214 more bytes>
+}, received_at: 2026-12-03T11:29:41.640Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 264B, retain: true
+{"schema_version":"1.0","message_id":"86288747-bdeb-4e43-a541-f8cb6a5ad259","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":131965,"type":"status","data":{"state":"offline","firmware_version":null,"wifi_rssi_dbm":null,"broker_connected":false}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 38 66 63 34 66 38 39 33 2d 64 34 65 ... 213 more bytes>
+}, received_at: 2026-12-03T11:36:22.757Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"8fc4f893-d4e4-494c-b21d-cae52d8e7ec0","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":21065,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-46,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m295[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 64 65 36 65 64 63 39 35 2d 37 33 37 ... 213 more bytes>
+}, received_at: 2026-12-03T11:36:22.760Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"de6edc95-7374-4a14-8381-d8eb79f631c5","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":20957,"type":"event","data":{"event_type":"wifi_connected","severity":"info","message":"wifi association established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 33 62 63 62 62 63 64 65 2d 63 36 66 ... 214 more bytes>
+}, received_at: 2026-12-03T11:36:22.766Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 264B
+{"schema_version":"1.0","message_id":"3bcbbcde-c6f3-4b52-902d-20f6260964f4","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":21065,"type":"event","data":{"event_type":"mqtt_connected","severity":"info","message":"broker connection established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m317[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 39 61 39 66 63 62 34 36 2d 32 35 62 ... 235 more bytes>
+}, received_at: 2026-12-03T11:36:22.811Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 285B
+{"schema_version":"1.0","message_id":"9a9fcb46-25b2-441f-9b97-de9e86ffe451","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":21066,"type":"event","data":{"event_type":"gateway_started","severity":"info","message":"esp8266 gateway started, mqtt session established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m315[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 33 33 30 64 37 66 31 61 2d 30 33 64 ... 233 more bytes>
+}, received_at: 2026-12-03T11:36:31.770Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 283B
+{"schema_version":"1.0","message_id":"330d7f1a-03d3-43f0-9146-0bd8e81b6b9b","device_id":"stm32_001","timestamp_utc_ms":1796297789912,"gateway_uptime_ms":30082,"type":"event","data":{"event_type":"stm32_heartbeat_lost","severity":"error","message":"stm32 heartbeat timeout exceeded"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m305[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 32 64 61 30 34 66 32 36 2d 61 65 65 ... 222 more bytes>
+}, received_at: 2026-12-03T11:37:01.770Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 272B
+{"schema_version":"1.0","message_id":"2da04f26-aeee-4ea2-a710-5c885a639160","device_id":"stm32_001","timestamp_utc_ms":1796297819911,"gateway_uptime_ms":60081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-43,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 31 61 34 32 35 61 33 65 2d 61 33 35 ... 223 more bytes>
+}, received_at: 2026-12-03T11:38:01.773Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"1a425a3e-a35c-4709-825b-757133941526","device_id":"stm32_001","timestamp_utc_ms":1796297879911,"gateway_uptime_ms":120081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-38,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 65 65 34 33 33 66 36 61 2d 35 37 32 ... 223 more bytes>
+}, received_at: 2026-12-03T11:39:01.780Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"ee433f6a-5729-4dd5-b1a8-e0ad9c59f74b","device_id":"stm32_001","timestamp_utc_ms":1796297939911,"gateway_uptime_ms":180081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-39,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 34 30 32 32 31 35 30 30 2d 65 37 61 ... 223 more bytes>
+}, received_at: 2026-12-03T11:40:01.782Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"40221500-e7a3-4cbc-8662-320d52acf7d6","device_id":"stm32_001","timestamp_utc_ms":1796297999911,"gateway_uptime_ms":240081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-42,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 66 33 32 64 31 33 65 35 2d 33 31 31 ... 223 more bytes>
+}, received_at: 2026-12-03T11:41:01.784Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"f32d13e5-3114-45e1-9ae0-a596e7ba37c4","device_id":"stm32_001","timestamp_utc_ms":1796298059911,"gateway_uptime_ms":300081,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-40,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 35 35 65 30 64 65 65 36 2d 31 66 36 ... 213 more bytes>
+}, received_at: 2026-12-03T11:41:51.784Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"55e0dee6-1f64-4ddc-a79c-1ec8e0b55136","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":20958,"type":"status","data":{"state":"offline","firmware_version":null,"wifi_rssi_dbm":null,"broker_connected":false}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 66 39 34 38 61 64 33 62 2d 36 30 65 ... 213 more bytes>
+}, received_at: 2026-12-03T11:42:39.565Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"f948ad3b-60e4-40a4-b232-be55f2eb23fa","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":55745,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-44,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m295[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 39 31 62 65 66 30 63 33 2d 34 63 30 ... 213 more bytes>
+}, received_at: 2026-12-03T11:42:39.567Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"91bef0c3-4c03-480f-998e-9dc4587f3177","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":55650,"type":"event","data":{"event_type":"wifi_connected","severity":"info","message":"wifi association established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 66 34 32 39 31 34 31 64 2d 33 37 61 ... 214 more bytes>
+}, received_at: 2026-12-03T11:42:39.568Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 264B
+{"schema_version":"1.0","message_id":"f429141d-37a5-4da1-9413-d7676c82f1fc","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":55745,"type":"event","data":{"event_type":"mqtt_connected","severity":"info","message":"broker connection established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m317[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 32 31 65 61 35 63 36 36 2d 33 65 32 ... 235 more bytes>
+}, received_at: 2026-12-03T11:42:39.571Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 285B
+{"schema_version":"1.0","message_id":"21ea5c66-3e2e-40c9-b5a5-4b024a3d0d4a","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":55746,"type":"event","data":{"event_type":"gateway_started","severity":"info","message":"esp8266 gateway started, mqtt session established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m315[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 34 37 32 35 63 36 34 39 2d 66 34 38 ... 233 more bytes>
+}, received_at: 2026-12-03T11:42:56.624Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 283B
+{"schema_version":"1.0","message_id":"4725c649-f481-4e77-96e5-0016c4beb0d0","device_id":"stm32_001","timestamp_utc_ms":1796298174849,"gateway_uptime_ms":72808,"type":"event","data":{"event_type":"stm32_heartbeat_lost","severity":"error","message":"stm32 heartbeat timeout exceeded"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 32 31 30 36 36 63 39 31 2d 33 38 65 ... 223 more bytes>
+}, received_at: 2026-12-03T11:43:26.624Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"21066c91-38e5-4dd1-8e46-e4da5583b8ff","device_id":"stm32_001","timestamp_utc_ms":1796298204848,"gateway_uptime_ms":102807,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-45,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 66 62 62 35 64 66 61 39 2d 38 31 34 ... 213 more bytes>
+}, received_at: 2026-12-03T11:43:51.624Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"fbb5dfa9-814d-4eba-8e14-0e6d272c75d1","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":55651,"type":"status","data":{"state":"offline","firmware_version":null,"wifi_rssi_dbm":null,"broker_connected":false}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 30 37 62 35 66 66 62 62 2d 38 38 38 ... 213 more bytes>
+}, received_at: 2026-12-03T11:43:51.632Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"07b5ffbb-8889-462b-90f8-c7c319a6feb1","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":13043,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-44,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m295[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 62 61 39 37 34 66 64 63 2d 37 34 66 ... 213 more bytes>
+}, received_at: 2026-12-03T11:43:51.636Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 263B
+{"schema_version":"1.0","message_id":"ba974fdc-74f5-4d0d-bfad-c091ed706d50","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":12951,"type":"event","data":{"event_type":"wifi_connected","severity":"info","message":"wifi association established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m296[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 34 35 64 35 38 63 62 63 2d 32 63 34 ... 214 more bytes>
+}, received_at: 2026-12-03T11:43:51.636Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 264B
+{"schema_version":"1.0","message_id":"45d58cbc-2c4a-4e25-af38-d68db73c92fd","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":13043,"type":"event","data":{"event_type":"mqtt_connected","severity":"info","message":"broker connection established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m317[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 36 34 63 65 37 66 61 61 2d 64 37 66 ... 235 more bytes>
+}, received_at: 2026-12-03T11:43:51.639Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 285B
+{"schema_version":"1.0","message_id":"64ce7faa-d7fa-4747-af36-5e9a1e7d69ee","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":13043,"type":"event","data":{"event_type":"gateway_started","severity":"info","message":"esp8266 gateway started, mqtt session established"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m315[39m,
+  topic: [32m'iot/v1/devices/stm32_001/event'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 66 65 37 30 35 36 36 32 2d 31 65 63 ... 233 more bytes>
+}, received_at: 2026-12-03T11:44:08.669Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 283B
+{"schema_version":"1.0","message_id":"fe705662-1ec4-40b9-b1b3-9a405d0ba63d","device_id":"stm32_001","timestamp_utc_ms":1796298246876,"gateway_uptime_ms":30081,"type":"event","data":{"event_type":"stm32_heartbeat_lost","severity":"error","message":"stm32 heartbeat timeout exceeded"}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m305[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 63 37 66 34 64 64 36 62 2d 34 34 64 ... 222 more bytes>
+}, received_at: 2026-12-03T11:44:38.669Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 272B
+{"schema_version":"1.0","message_id":"c7f4dd6b-44d3-40a0-8ce7-29715888921a","device_id":"stm32_001","timestamp_utc_ms":1796298276875,"gateway_uptime_ms":60080,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-42,"broker_connected":true}}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m306[39m,
+  topic: [32m'iot/v1/devices/stm32_001/status'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 37 66 32 39 66 35 32 64 2d 31 35 35 ... 223 more bytes>
+}, received_at: 2026-12-03T11:45:38.673Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 273B
+{"schema_version":"1.0","message_id":"7f29f52d-1555-4444-95e3-ab3785a3d336","device_id":"stm32_001","timestamp_utc_ms":1796298336875,"gateway_uptime_ms":120080,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-42,"broker_connected":true}}
+

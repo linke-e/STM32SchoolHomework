@@ -1,0 +1,17 @@
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/response...
+- Subscribing to iot/v1/devices/+/event...
+✔ Subscribed to iot/v1/devices/+/response
+✔ Subscribed to iot/v1/devices/+/event
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m333[39m,
+  topic: [32m'iot/v1/devices/stm32_001/response'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 38 32 63 66 64 32 32 32 2d 63 34 32 ... 248 more bytes>
+}, received_at: 2026-12-03T11:43:16.263Z, topic: iot/v1/devices/stm32_001/response, qos: 0, size: 298B
+{"schema_version":"1.0","message_id":"82cfd222-c422-4b90-b344-530a828822ba","device_id":"stm32_001","timestamp_utc_ms":1796298194486,"gateway_uptime_ms":92445,"type":"response","command_id":"cmd-e2e-b98190","result":"timeout","error_code":1006,"message":"stm32 no response after retries exhausted"}
+

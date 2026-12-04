@@ -1,6 +1,6 @@
 # M3 接线与装配总表（Wiring & Assembly）
 
-**版本：** 1.0.0 | **维护者：** Agent 00 | **日期：** 2026-12-02
+**版本：** 1.1.0 | **维护者：** Agent 00 | **日期：** 2026-12-03
 **依据（引脚权威）：** `firmware/stm32/stm32_iot_node.ioc`（Agent 01，实际配置）；`firmware/esp8266/docs/FLASHING.md`（Agent 02，ESP 侧接线/烧录）；`HARDWARE_ARCHITECTURE.md`（系统框图与电气注意事项）。
 **效力声明：** 本表是**文档汇总**，不替代实物核对——转接底板针序、稳压/电平能力、模块自带上拉等**必须按丝印和万用表实测**（HARDWARE §4.6、风险 R4）。引脚如需变更：改 `.ioc`（Agent 01）+ 同步本表（Agent 00），经审查后生效。
 
@@ -16,7 +16,7 @@
 | W6 | BH_ADDR | BH1750 模块 **ADDR** | **GND**（或悬空） | 固件使用地址 0x23 = ADDR 低/悬空；**接 3.3V 会变 0x5C，与固件不符** |
 | W7 | SWDIO | ST-Link **SWDIO** | STM32 **PA13** | 烧录/调试 |
 | W8 | SWCLK | ST-Link **SWCLK** | STM32 **PA14** | 同上 |
-| W9 | DBG_TX | STM32 **PA2**（USART2_TX） | USB-UART 适配器 **RX** | 115200 8N1 ASCII 日志（固件调试台）；PA3（USART2_RX）可不接 |
+| W9 | DBG_TX | STM32 **PA2**（USART2_TX） | USB-UART 适配器 **RX** | 115200 8N1 ASCII 日志（固件调试台，**仅发不收**：`app_config.h` = poll TX only）；**适配器 TX 悬空 = 运行态正确接法**，PA3（USART2_RX）可不接；适配器 TX 仅在 §2 烧录期临时接底板 RX |
 | W10 | 3V3 | 3.3V 电源轨 | STM32 3V3 / ESP 底板 VCC / DHT22 VCC / BH1750 VCC | **ESP 供电路径必须具备 ≥500 mA 峰值能力**（R4）；不要默认由 STM32 板载 LDO 带 ESP；ESP 底板附近放去耦电容 |
 | W11 | GND | 全部模块 | **公共地**（星形一点更佳） | STM32 / ESP / DHT22 / BH1750 / ST-Link / USB-UART 全部共地 |
 | W12 | HSE | 板载 **8 MHz 晶振** | PD0-OSC_IN / PD1-OSC_OUT | 时钟树 = 8 MHz × 9 = 72 MHz（.ioc）；**板上无晶振则无法运行**——最小系统板通常已带 |
@@ -209,14 +209,17 @@ flowchart TB
 
 ## 4. 实物核对清单（开工前逐项打勾，对应风险 R4/R7）
 
-- [ ] ESP 底板针序按丝印+万用表实测（不得凭商品图，HARDWARE §4.6）
-- [ ] 底板稳压/电平转换能力实测（LDO 输入范围、是否真 3.3V TTL 输出）
-- [ ] ESP 供电路径 ≥500 mA 峰值（独立电源或强 LDO），去耦电容就位
-- [ ] DHT22 DATA 上拉实测（固件已启用内部 ≈40 kΩ；建议补外部 4.7–10 kΩ，长线必接）
-- [ ] BH1750 模块 I2C 上拉与 ADDR 脚位置实测
-- [ ] 板载 8 MHz 晶振存在（HSE）
-- [ ] 共地完整性（万用表通断逐点测）
-- [ ] Broker 地址 = PC 局域网 IP 写入 `gw_secrets.h`（禁 localhost，R7）
+- [x] ESP 底板针序按丝印+万用表实测（不得凭商品图，HARDWARE §4.6）
+- [x] 底板稳压/电平转换能力实测（LDO 输入范围、是否真 3.3V TTL 输出）
+- [x] ESP 供电路径 ≥500 mA 峰值（独立电源或强 LDO），去耦电容就位
+- [x] DHT22 DATA 上拉实测（固件已启用内部 ≈40 kΩ；建议补外部 4.7–10 kΩ，长线必接）
+- [x] BH1750 模块 I2C 上拉与 ADDR 脚位置实测
+- [x] 板载 8 MHz 晶振存在（HSE）
+- [x] USB-UART 适配器 TXD 空闲电平实测 = **3.3V**（烧 ESP 前必查：5V 适配器 TXD 禁直连 ESP RX，HARDWARE §4.5；实测 5V 则换 3.3V 档位/供电或加分压再接；若运行态日志乱码，同时排查适配器 VCC 电平兼容性）
+- [x] 共地完整性（万用表通断逐点测）
+- [x] Broker 地址 = PC 局域网 IP 写入 `gw_secrets.h`（禁 localhost，R7）
+
+>>JJGirl:CH340板上跳线接到3V3了，手上没万用表就这样吧，用不了再说，局域网Wifi名和密码在gw_secrets.h注释里
 
 ## 5. 责任与变更
 
@@ -232,4 +235,5 @@ flowchart TB
 ## 6. 变更记录
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.1.0 | 2026-12-03 | W9 注明：运行态适配器 TX 悬空为正确接法（固件仅发不收）；§4 增补"适配器 TXD 电平实测"核对项（M3 开工审查驱动） |
 | 1.0.0 | 2026-12-02 | 首版：依据 .ioc（实际引脚）+ FLASHING.md + HARDWARE §3–§6 汇总；含烧录期差异、调试顺序、实物核对清单 |

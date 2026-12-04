@@ -1,0 +1,3 @@
+Load "stm32_iot_node\\stm32_iot_node.axf" 
+Error: Flash Download failed  -  Target DLL has been cancelled
+Flash Load finished at 22:25:08

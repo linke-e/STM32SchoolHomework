@@ -1,0 +1,2 @@
+Clean started: Project: 'stm32_iot_node'
+   deleting intermediate output files for target 'stm32_iot_node'

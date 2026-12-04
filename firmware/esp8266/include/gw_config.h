@@ -17,9 +17,9 @@
 #else
 #define GW_HAVE_SECRETS 0
 // 占位符：仅为可构建性。真实值必须由 gw_secrets.h 提供。
-#define GW_WIFI_SSID "CHANGE_ME_SSID"
-#define GW_WIFI_PASS "CHANGE_ME_PASSWORD"
-#define GW_MQTT_HOST "192.168.1.100" // PC 局域网 IP；禁止 localhost/127.0.0.1（MQTT §1）
+#define GW_WIFI_SSID "CHANGE_ME_SSID"   
+#define GW_WIFI_PASS "CHANGE_ME_PASSWORD"   
+#define GW_MQTT_HOST "192.168.0.102" // PC 局域网 IP；禁止 localhost/127.0.0.1（MQTT §1）
 #define GW_MQTT_PORT 1883
 #define GW_MQTT_USER "CHANGE_ME_USER"
 #define GW_MQTT_PASS "CHANGE_ME_PASSWORD"
@@ -46,6 +46,10 @@
 // ---- MQTT（MQTT_PROTOCOL §1/§2）-------------------------------------------
 #define GW_MQTT_KEEPALIVE_S 30   // 默认 30 s，可配 15–120 s
 #define GW_MQTT_CLEAN_SESSION true // 冻结（两端）
+// PubSubClient socket 超时（CONNACK/packet 读等待，CR-T02-5 自查项）：
+// 局域网 CONNACK 毫秒级；取小值缩短 Broker 半开（TCP 通但无响应）时的
+// 主循环阻塞窗口（R12 观测项的伴随缓解）。
+#define GW_MQTT_SOCKET_TIMEOUT_S 4
 // status 刷新：60 s，可配 10–3600 s（MQTT §1）
 #define GW_STATUS_PERIOD_MS 60000UL
 #ifndef GW_STATUS_PERIOD_MS_LIMIT_CHECK

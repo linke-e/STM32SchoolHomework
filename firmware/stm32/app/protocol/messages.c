@@ -4,6 +4,7 @@
  * §4.3 (heartbeat + stats), §4.5 (response), §4.6 (sensor status).
  */
 #include "messages.h"
+#include <string.h>
 #include "payload_writer.h"
 #include "../app_config.h"
 
@@ -11,9 +12,39 @@
 /* sensor entry writers                                                */
 /* ------------------------------------------------------------------ */
 
+/* 最后防线（ADR-0007）：出站前条目 id/type 必须逐字符等于注册常量，
+ * 否则视为已损坏，降级为占位条目（占位标识自身满足 DATA_SCHEMA §1 ID
+ * 格式与 §4.1 长度，否则仍会被 ESP 的 sensor_id 正则整帧拒收）。主路径
+ * 规范归属见 sensors/entry_integrity.c（CR-T01-51）。 */
+static uint8_t entry_known(const sensor_sample_t *s)
+{
+    if (s->id == 0 || s->type == 0) return 0;
+    if (strcmp(s->id, APP_SENSOR_ID_DHT22) == 0 &&
+        strcmp(s->type, APP_SENSOR_TYPE_DHT22) == 0) return 1;
+    if (strcmp(s->id, APP_SENSOR_ID_BH1750) == 0 &&
+        strcmp(s->type, APP_SENSOR_TYPE_BH1750) == 0) return 1;
+    return 0;
+}
+
 /* TELEMETRY sensor entry: values only when status == ok (never fake 0). */
 static void write_tel_sensor(pwr_t *w, const sensor_sample_t *s)
 {
+    sensor_sample_t safe;
+    if (entry_known(s) == 0u) {
+        /* CR-T01-53: no struct copy — every field is rewritten below */
+        safe.id = "sensor_corrupt";
+        safe.type = "corrupt";
+        safe.status = SENSOR_ST_ERROR;
+        safe.error_code = SENSOR_ERR_READ_FAILED;
+        safe.error_message = "corrupt entry";
+        safe.has_temp = 0;
+        safe.has_hum = 0;
+        safe.has_lux = 0;
+        safe.temp_c_t = 0;
+        safe.hum_rh_t = 0;
+        safe.lux_t = 0;
+        s = &safe;
+    }
     pwr_raw(w, "{\"sensor_id\":");
     pwr_str(w, s->id);
     pwr_raw(w, ",\"sensor_type\":");
@@ -63,6 +94,23 @@ static void write_tel_sensor(pwr_t *w, const sensor_sample_t *s)
 /* SENSOR_STATUS entry: no values; error_code is REQUIRED (R, §4.6). */
 static void write_status_sensor(pwr_t *w, const sensor_sample_t *s)
 {
+    sensor_sample_t safe;
+    if (entry_known(s) == 0u) {
+        /* CR-T01-51: same egress gate as TELEMETRY — corrupt identity
+         * never leaves the device; placeholder satisfies DATA_SCHEMA §1 */
+        safe.id = "sensor_corrupt";
+        safe.type = "corrupt";
+        safe.status = SENSOR_ST_ERROR;
+        safe.error_code = SENSOR_ERR_READ_FAILED;
+        safe.error_message = "corrupt entry";
+        safe.has_temp = 0;
+        safe.has_hum = 0;
+        safe.has_lux = 0;
+        safe.temp_c_t = 0;
+        safe.hum_rh_t = 0;
+        safe.lux_t = 0;
+        s = &safe;
+    }
     pwr_raw(w, "{\"sensor_id\":");
     pwr_str(w, s->id);
     pwr_raw(w, ",\"sensor_type\":");

@@ -12,6 +12,7 @@
 // ============================================================================
 #include "gw_types.h"
 #include "outbound_queue.h"
+#include "mqtt_plan.h"
 #include <stdint.h>
 
 namespace gw {
@@ -75,6 +76,8 @@ private:
     bool ever_connected_;
     bool lwt_registered_; // 本次连接会话的 LWT 已生成
     char lwt_payload_[512];
+    MqttLinkPlan plan_;       // CR-T02-5：链路配置计划（唯一事实来源）
+    bool plan_valid_;         // begin 时 fail-fast 校验结果
 };
 
 } // namespace gw

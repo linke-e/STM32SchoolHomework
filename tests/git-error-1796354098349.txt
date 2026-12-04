@@ -1,0 +1,41 @@
+> git add -A -- .
+warning: in the working copy of 'docs/architecture/M3_WIRING_ASSEMBLY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/decisions/ADR/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/protocol/UART_PROTOCOL.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/docs/UART_CROSS_REVIEW_T01.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/include/gw_config.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/src/platform/mqtt_manager.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/src/platform/mqtt_manager.h', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/tests/host/build_host_tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/esp8266/tests/host/host_tests.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/MDK-ARM/startup_stm32f103xb.s', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/MDK-ARM/stm32_iot_node.uvoptx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/MDK-ARM/stm32_iot_node.uvprojx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/app/app_main.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/app/bsp/uart_txq.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/app/protocol/messages.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/app/sensors/bh1750.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/app/sensors/sensor_manager.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/host_tests/RPT_host_cmd.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/host_tests/harness.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/host_tests/run_cmd_tests.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/host_tests/stub_target.c', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'firmware/stm32/stm32_iot_node.ioc', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/integration/esp_diag_sketch/platformio.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/integration/esp_diag_sketch/src/main.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/decisions/ADR/ADR-0007-sensor-entry-integrity-egress-ruling.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/CR-T01-4_uart_txq_hang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/CR-T02-5_gateway_tcp_connect.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/CR-T02-6_gw_config_credential_comments.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/CR-T03-3_qt_app_startup_crash.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/REVIEW_T01-005_ruling_sensor_corrupt_and_stack.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/RPT-T06-002_M3_bringup_PROGRESS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/REVIEW_T01-005/cmd_rerun.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/REVIEW_T01-005/cmd_rerun_r2.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/REVIEW_T01-005/vec_rerun.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/REVIEW_T01-005/vec_rerun_r2.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/RPT-T06-002/t01_hang_disasm_utx_push.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/reports/evidence/RPT-T06-002/t01_hang_registers.txt', LF will be replaced by CRLF the next time Git touches it
+error: open("firmware/esp8266/nul"): No such file or directory
+error: unable to index file 'firmware/esp8266/nul'
+fatal: adding files failed

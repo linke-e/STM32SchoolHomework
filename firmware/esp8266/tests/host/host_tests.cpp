@@ -16,6 +16,7 @@
 #include "../../src/core/heartbeat_monitor.h"
 #include "../../src/core/outbound_queue.h"
 #include "../../src/core/gateway_state.h"
+#include "../../src/core/mqtt_plan.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -296,6 +297,7 @@ static void test_resync_v12() {
 
 
 #include "host_tests_part2.inc"
+#include "host_tests_part3.inc"
 
 int main() {
     setvbuf(stdout, NULL, _IONBF, 0); // 崩溃时保留已输出内容（调试用）
@@ -310,6 +312,7 @@ int main() {
     test_event_bus_and_watchdog();
     test_error_window();
     test_queue_policy();
+    test_mqtt_plan();
     printf("\n==== host tests: PASS=%d FAIL=%d ====\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

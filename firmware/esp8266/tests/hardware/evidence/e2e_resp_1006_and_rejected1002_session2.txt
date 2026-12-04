@@ -1,0 +1,28 @@
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/response...
+- Subscribing to iot/v1/devices/+/event...
+✔ Subscribed to iot/v1/devices/+/response
+✔ Subscribed to iot/v1/devices/+/event
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m336[39m,
+  topic: [32m'iot/v1/devices/stm32_001/response'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 61 62 63 34 31 64 35 36 2d 61 64 61 ... 251 more bytes>
+}, received_at: 2026-12-03T11:45:26.781Z, topic: iot/v1/devices/stm32_001/response, qos: 0, size: 301B
+{"schema_version":"1.0","message_id":"abc41d56-ada5-4312-9220-e9af03d3bf21","device_id":"stm32_001","timestamp_utc_ms":1796298324980,"gateway_uptime_ms":108185,"type":"response","command_id":"cmd-final-a98321","result":"timeout","error_code":1006,"message":"stm32 no response after retries exhausted"}
+
+mqtt-packet: Packet {
+  cmd: [32m'publish'[39m,
+  retain: [33mfalse[39m,
+  qos: [33m0[39m,
+  dup: [33mfalse[39m,
+  length: [33m336[39m,
+  topic: [32m'iot/v1/devices/stm32_001/response'[39m,
+  payload: <Buffer 7b 22 73 63 68 65 6d 61 5f 76 65 72 73 69 6f 6e 22 3a 22 31 2e 30 22 2c 22 6d 65 73 73 61 67 65 5f 69 64 22 3a 22 65 65 66 39 65 62 37 62 2d 66 35 63 ... 251 more bytes>
+}, received_at: 2026-12-03T11:45:30.032Z, topic: iot/v1/devices/stm32_001/response, qos: 0, size: 301B
+{"schema_version":"1.0","message_id":"eef9eb7b-f5ce-4eef-9b7f-249c6ef07c51","device_id":"stm32_001","timestamp_utc_ms":1796298328175,"gateway_uptime_ms":111380,"type":"response","command_id":"cmd-final-b98328","result":"rejected","error_code":1002,"message":"interval_ms must be JSON integer literal"}
+

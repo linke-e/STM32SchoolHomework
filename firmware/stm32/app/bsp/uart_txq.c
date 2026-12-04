@@ -38,7 +38,12 @@ uint8_t utx_push(const uint8_t *frame, uint16_t len)
     APP_ENTER_CRITIC;
     for (i = 0; i < APP_TX_QUEUE_SLOTS; i++) {
         if (slots[i].state == 0u) {
-            uint8_t j;
+            /* CR-T01-4 fix: counter MUST be at least uint16_t — `len` may be
+             * up to APP_TX_SLOT_CAP (532) and any legal frame >255 B wrapped
+             * a uint8_t counter back to 0, spinning forever inside the
+             * critical section (PRIMASK=1 deadlock at boot, see
+             * docs/reports/CR-T01-4_uart_txq_hang.md). */
+            uint16_t j;
             for (j = 0; j < len; j++) {
                 slots[i].data[j] = frame[j];
             }

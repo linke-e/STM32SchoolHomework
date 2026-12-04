@@ -1,0 +1,29 @@
+=== T-01 hang: live register dump @ PC stuck (2026-12-03) ===
+Reset mode  : Software reset
+Revision ID : Rev X
+PC       = 0x08005D1E
+LR       = 0x08005CED
+R0       = 0x0000006C
+R1       = 0x20000AE8
+R2       = 0x000000B7
+R3       = 0x00000000
+R4       = 0x20000018
+R5       = 0x0000015E
+R6       = 0x2000028C
+R7       = 0x20000008
+R8       = 0x00000000
+R9       = 0x00000000
+R10      = 0x08006298
+R11      = 0x00000000
+R12      = 0x00000055
+SP       = 0x20001E18
+LR       = 0x08005CED
+PC       = 0x08005D1E
+PRIMASK  = 0x01
+R0       = 0x0000006C
+R1       = 0x20000AE8
+R2       = 0x000000B7
+R5       = 0x0000015E
+R6       = 0x2000028C
+IPSR     = 0x00000000
+PRIMASK  = 0x00000001

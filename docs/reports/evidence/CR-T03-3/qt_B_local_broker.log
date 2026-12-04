@@ -1,0 +1,10 @@
+2026-12-04T02:45:34.760Z INFO  [4cc8] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-04T02:45:34.767Z INFO  [4cc8] infra: 迁移闸门：user_version=1 ≥ 目标 1，跳过
+2026-12-04T02:45:34.767Z INFO  [4cc8] biz.app: 数据库就绪：user_version=1（闸门跳过）
+2026-12-04T02:45:34.767Z INFO  [4cc8] infra: db connection opened: conn_1_startup_Qt mainThread-   2585258613856 (thread Qt mainThread-   2585258613856)
+2026-12-04T02:45:34.785Z INFO  [75d4] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-04T02:45:34.787Z INFO  [78d8] infra: db connection opened: conn_1_ui-query_ui-query-   2585303172288 (thread ui-query-   2585303172288)
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
