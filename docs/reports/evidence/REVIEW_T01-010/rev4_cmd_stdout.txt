@@ -1,0 +1,159 @@
+PASS cmd_set_interval_ok
+PASS cmd_bounds_2000
+PASS cmd_bounds_1999
+PASS cmd_bounds_3600000
+PASS cmd_bounds_3600001
+PASS cmd_intliteral_0
+PASS cmd_intliteral_1
+PASS cmd_intliteral_2
+PASS cmd_intliteral_3
+PASS cmd_unknown
+PASS cmd_extra_key
+PASS cmd_missing_key
+PASS cmd_query_with_params
+PASS cmd_params_missing
+PASS cmd_bad_id_drops
+PASS cmd_malformed_drop
+PASS cmd_get_device_info
+FAIL cmd_get_sensor_status {'TX': ['0 type=18 seq=15 payload=7B226465766963655F6964223A2273746D33325F303031222C22757074696D655F6D73223A302C2273656E736F7273223A5B7B2273656E736F725F6964223A2273656E736F725F303031222C2273656E736F725F74797065223A224448543232222C22737461747573223A226F6B222C226572726F725F636F6465223A307D2C7B2273656E
+PASS cmd_duplicate_id_reexecuted
+PASS cmd_response_message_required
+PASS payload_telemetry_uint32_wrap_roundtrip
+PASS cmd_txq_bigframes_crt01_4
+  TELDIRTY decoded sensors[0]: {'sensor_id': 'sensor_corrupt', 'sensor_type': 'corrupt', 'status': 'error', 'error_code': 2001, 'error_message': 'corrupt entry', 'values': {}} | device: stm32_001
+PASS cmd_corrupt_entry_downgraded_m3
+PASS cmd_integrity_canonical_m3
+  status frame sensors: [{"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok", "error_code": 0}, {"sensor_id": "sensor_corrupt", "sensor_type": "corrupt", "status": "error", "error_code": 2001, "error_message": "corrupt entry"}]
+PASS cmd_status_polluted_gate
+FAIL cmd_egress_identity_crt0154a {'TX': ['0 type=1 seq=20 payload=7B226465766963655F6964223A2273746D33325F303031222C2273657175656E6365223A372C22757074696D655F6D73223A343332312C2273656E736F7273223A5B7B2273656E736F725F6964223A2273656E736F725F303031222C2273656E736F725F74797065223A224448543232222C22737461747573223A226F6B222C2276616C756
+PASS cmd_appmain_egress_guard_crt0154a
+FAIL src_egress_basescan_crt0154a commands\command_handler.c:154
+  SG l1='SG used=100 (expect 100)' l2='SG untouched_used=0 (expect 0)'
+PASS cmd_stackguard_semantics
+# Agent 01 host SIMULATED command/message suite
+
+total=29 PASS=26 FAIL=3
+
+Failed: cmd_get_sensor_status, cmd_egress_identity_crt0154a, src_egress_basescan_crt0154a
+
+
+---STDERR---
+M2 encoded clen=98
+M3 pushed
+DISPATCH type=16 len=87 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=101
+M3 pushed
+DISPATCH type=16 len=90 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=101
+M3 pushed
+DISPATCH type=16 len=90 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=107
+M3 pushed
+DISPATCH type=16 len=96 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=107
+M3 pushed
+DISPATCH type=16 len=96 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=100
+M3 pushed
+DISPATCH type=16 len=89 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=100
+M3 pushed
+DISPATCH type=16 len=89 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=99
+M3 pushed
+DISPATCH type=16 len=88 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=98
+M3 pushed
+DISPATCH type=16 len=87 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=65
+M3 pushed
+DISPATCH type=16 len=54 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=104
+M3 pushed
+DISPATCH type=16 len=93 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=80
+M3 pushed
+DISPATCH type=16 len=69 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=79
+M3 pushed
+DISPATCH type=16 len=68 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=58
+M3 pushed
+DISPATCH type=16 len=47 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=80
+M3 pushed
+DISPATCH type=16 len=69 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=101
+M3 pushed
+DISPATCH type=16 len=90 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=103
+M3 pushed
+DISPATCH type=16 len=92 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=129
+M3 pushed
+DISPATCH type=16 len=118 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=96
+M3 pushed
+DISPATCH type=16 len=85 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=36
+M3 pushed
+DISPATCH type=16 len=25 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=74
+M3 pushed
+DISPATCH type=16 len=63 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=76
+M3 pushed
+DISPATCH type=16 len=65 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=99
+M3 pushed
+DISPATCH type=16 len=88 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=99
+M3 pushed
+DISPATCH type=16 len=88 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=63
+M3 pushed
+DISPATCH type=16 len=52 cmd_on=1
+M5 service done ev_n=1
+M2 encoded clen=328
+M3 pushed
+DISPATCH type=16 len=317 cmd_on=0
+M5 service done ev_n=1
+DISPATCH type=1 len=201 cmd_on=0
+STUBMODE-HIT
+STUB: polluted_mode=1
+M2 encoded clen=79
+M3 pushed
+DISPATCH type=16 len=68 cmd_on=1
+M5 service done ev_n=1
+STUBMODE-HIT
+STUB: polluted_mode=0
+M2 encoded clen=77
+M3 pushed
+DISPATCH type=16 len=66 cmd_on=1
+M5 service done ev_n=1
+STUBMODE-HIT
+STUB: polluted_mode=0

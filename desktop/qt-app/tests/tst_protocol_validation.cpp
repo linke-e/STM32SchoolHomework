@@ -178,6 +178,9 @@ private slots:
     // CR-T03-5 判据（§5.2①②）：合法时间戳必须映射到 deviceTimestampUtcMs
     //（四类消息）；null → hasDeviceTimestamp=false。
     void device_timestamp_mapping();
+    // CR-T03-6 判据：温度单位必须按 UTF-8 还原为 "°C"（U+00B0+C），
+    // 不得是 QLatin1String 误解码的 "Â°C"。
+    void metric_unit_is_utf8_degree_celsius();
 };
 
 void TestProtocolValidation::strict_json_integer_literals()
@@ -1007,6 +1010,57 @@ void TestProtocolValidation::device_timestamp_mapping()
         // null 时值无意义；但禁止被置成"有效 0"以外的错误语义——契约由
         // Mappers（无效 QDateTime）与仓储（SQL NULL）承载，本函数只锁 has 标志
     }
+}
+
+// CR-T03-6 判据：温度单位必须还原为 "°C"（U+00B0 + 'C'），而非 Latin-1
+// 误解码的 "Â°C"（U+00C2 U+00B0 U+0043）。原缺陷：Mappers.cpp:149 用
+// QLatin1String(spec->unit) 把注册表里的 UTF-8 字节串 C2 B0 43 逐字节解码。
+void TestProtocolValidation::metric_unit_is_utf8_degree_celsius()
+{
+    // ① 登记表侧原始字节本就正确（缺陷在解码处，不在登记表）
+    const registry::MetricSpec* tempSpec =
+        registry::findMetric(QStringLiteral("temperature_c"));
+    QVERIFY(tempSpec != nullptr);
+    QCOMPARE(QByteArray(tempSpec->unit), QByteArray("\xC2\xB0" "C"));
+
+    // ② 产品映射层：一条遥测含三种已注册指标
+    const QString topic = QStringLiteral("iot/v1/devices/stm32_001/telemetry");
+    const QByteArray env = QStringLiteral(
+        "{\"schema_version\":\"1.0\",\"message_id\":\"m-unit-1\","
+        "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796618859196,"
+        "\"gateway_uptime_ms\":1000,\"type\":\"telemetry\","
+        "\"data\":{\"sequence\":1,\"mcu_uptime_ms\":2,\"sensors\":["
+        "{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\","
+        "\"status\":\"ok\",\"values\":{\"temperature_c\":25.0,"
+        "\"humidity_rh\":60.0}},"
+        "{\"sensor_id\":\"sensor_002\",\"sensor_type\":\"BH1750\","
+        "\"status\":\"ok\",\"values\":{\"illuminance_lux\":400.0}}]}}")
+                               .toUtf8();
+    const ValidateResult v = validator.validate(topic, env);
+    QVERIFY2(v.ok, qPrintable(v.failure.detail));
+    const TelemetryMapping m = mapTelemetry(v.message, 1796618860343LL);
+    QCOMPARE(int(m.data.sensors.size()), 2);
+
+    QString tempUnit, humUnit, luxUnit;
+    for (const SensorData& sd : m.data.sensors) {
+        for (const MetricValue& mv : sd.metrics) {
+            if (mv.key == QStringLiteral("temperature_c"))
+                tempUnit = mv.unit;
+            else if (mv.key == QStringLiteral("humidity_rh"))
+                humUnit = mv.unit;
+            else if (mv.key == QStringLiteral("illuminance_lux"))
+                luxUnit = mv.unit;
+        }
+    }
+
+    // ③ 精确等值（反证关键断言）：Latin-1 误解码得 "Â°C" → 此处必 FAIL
+    QCOMPARE(tempUnit, QStringLiteral("°C"));
+    QCOMPARE(int(tempUnit.size()), 2); // U+00B0 + 'C'；乱码态 3 字符
+    // ④ 字节级锚定（CR §1 证据 hex：C2 B0 43；乱码态：C3 82 C2 B0 43）
+    QCOMPARE(tempUnit.toUtf8().toHex(), QByteArray("c2b043"));
+    // ⑤ ASCII 单位不受影响（回归护栏）
+    QCOMPARE(humUnit, QStringLiteral("%RH"));
+    QCOMPARE(luxUnit, QStringLiteral("lx"));
 }
 
 QTEST_MAIN(TestProtocolValidation)

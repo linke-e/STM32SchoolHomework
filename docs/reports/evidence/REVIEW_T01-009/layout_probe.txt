@@ -1,0 +1,7 @@
+sizeof(sensor_sample_t)=56
+sizeof(host_smgr_entry_t)=72
+offsetof(last)=8
+base=&g[0].last=00007FF7D07B2BD8
+buggy sensors[1]=00007FF7D07B2C10
+&g[0].pending=00007FF7D07B2C10 &g[0].ever_done=00007FF7D07B2C11 &g[1].drv=00007FF7D07B2C18
+correct sensors[1]=00007FF7D07B2C20

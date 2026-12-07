@@ -165,6 +165,9 @@ private slots:
     // CR-T03-5 判据（§5.2②）：null 时间戳入库为 SQL NULL（typeof=null，
     // 非 integer 0）；合法时间戳入库值 == 网关值。
     void device_timestamp_null_and_value();
+    // CR-T03-6 判据：入库 unit 必须按 UTF-8 存成 "°C"（hex C2B043），
+    // 非 Latin-1 误解码的 "Â°C"（hex C382C2B043）。
+    void metric_unit_utf8_in_db();
 };
 
 // TV-DB-005：同 message_id 第二次到达 → 整条跳过（不更新任何行）
@@ -750,6 +753,46 @@ void TestRepository::device_timestamp_null_and_value()
         QCOMPARE(q.value(0).toString(), QLatin1String("integer"));
         QCOMPARE(q.value(1).toLongLong(), qint64(1796618859196));
     }
+}
+
+// CR-T03-6 判据（入库层）：telemetry_values.unit 温度行必须是 UTF-8 "°C"
+//（hex C2B043），不能是 Latin-1 误解码的 "Â°C"（hex C382C2B043）。
+// 走完整产品管线（校验→映射→入库），与 00 在活链路读到的同一列。
+void TestRepository::metric_unit_utf8_in_db()
+{
+    test::TestDb t;
+    QVERIFY(t.initMigrated());
+    TelemetryRepository repo(t.db, QStringLiteral("test"));
+
+    const QString sensors = QStringLiteral(
+        "[{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\","
+        "\"status\":\"ok\",\"values\":{\"temperature_c\":25.0,"
+        "\"humidity_rh\":60.0}},"
+        "{\"sensor_id\":\"sensor_002\",\"sensor_type\":\"BH1750\","
+        "\"status\":\"ok\",\"values\":{\"illuminance_lux\":400.0}}]");
+    const QString env = envelopeOf("tel-cr6-unit", "stm32_001", 950, sensors,
+                                   "1796618859196");
+    const auto r =
+        pipeline(repo, QStringLiteral("iot/v1/devices/stm32_001/telemetry"),
+                 env.toUtf8());
+    QVERIFY(r.isOk());
+
+    auto conn = t.db.connection(QStringLiteral("test"));
+    QVERIFY(conn.isOk());
+    QSqlQuery q = exec(conn.value(), QStringLiteral(
+        "SELECT unit, hex(unit) FROM telemetry_values"
+        " WHERE sensor_id='sensor_001' AND metric_key='temperature_c'"));
+    QVERIFY(q.next());
+    // 反证关键断言：误解码态为 "Â°C"（C3 82 C2 B0 43）→ 精确等值与 hex 双 FAIL
+    QCOMPARE(q.value(0).toString(), QStringLiteral("°C"));
+    QCOMPARE(q.value(1).toString(), QLatin1String("C2B043"));
+
+    // ASCII 单位回归护栏（两种解码等价，不应被"修复"搅动）
+    QSqlQuery qh = exec(conn.value(), QStringLiteral(
+        "SELECT unit FROM telemetry_values"
+        " WHERE sensor_id='sensor_001' AND metric_key='humidity_rh'"));
+    QVERIFY(qh.next());
+    QCOMPARE(qh.value(0).toString(), QStringLiteral("%RH"));
 }
 
 QTEST_MAIN(TestRepository)

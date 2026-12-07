@@ -1,0 +1,12 @@
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/response...
+- Subscribing to iot/v1/devices/+/event...
+✔ Subscribed to iot/v1/devices/+/response
+✔ Subscribed to iot/v1/devices/+/event
+received_at: 2026-12-07T08:59:06.562Z, topic: iot/v1/devices/stm32_001/event, qos: 0, size: 281B
+{"schema_version":"1.0","message_id":"b22ee649-fccb-483e-b544-991398f1bc77","device_id":"stm32_001","timestamp_utc_ms":1796633944669,"gateway_uptime_ms":2806382,"type":"event","data":{"event_type":"schema_mismatch","severity":"error","message":"command rejected: V\u000E-�\u0001"}}
+
+received_at: 2026-12-07T09:02:49.245Z, topic: iot/v1/devices/stm32_001/response, qos: 0, size: 500B
+{"schema_version":"1.0","message_id":"ce4d15a0-3a42-411b-8a72-6f23b44a9183","device_id":"stm32_001","timestamp_utc_ms":1796634167292,"gateway_uptime_ms":3029004,"type":"response","command_id":"t0154stat004","result":"success","error_code":0,"message":"ok","data":{"mcu_uptime_ms":604164,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","error_code":0},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected"}]}}
+

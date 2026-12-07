@@ -45,7 +45,19 @@ extern void stub_tx_clear(void);
 #include "../app/protocol/messages.h"
 #include "../app/sensors/sensor.h"
 #include "../app/sensors/entry_integrity.h"
+#include "../app/sensors/sensor_manager.h"
+#include "../app/app_tx.h"
 #include "../app/app_stack_guard.h"
+
+/* CR-T01-54-A-2 (REVIEW_T01-009 §3): compile the product orchestration
+ * unit into this TU so its static egress call sites are reachable for
+ * behavioral guarding (EGTEL/EGSTA commands below). Requires the host
+ * HAL shim on the include path (/Ihost_shims in bh.bat): app_main.c
+ * includes the target HAL header but uses no HAL symbols here. The
+ * APP_Init startup call site itself still cannot execute on the host
+ * (it dereferences the flash vector table at 0x08000000) — that site is
+ * guarded by the runner's source scan (src_egress_basescan_crt0154a). */
+#include "../app/app_main.c"
 
 /* capture the last integrity log line for the runner */
 static char integ_log_last[128];
@@ -58,7 +70,7 @@ void entry_log_capture(const char *l)
 }
 const char *entry_log_last(void) { return integ_log_last; }
 
-static diag_counters_t diag;
+static diag_counters_t h_diag;  /* renamed: app_main.c (same TU) owns `diag` */
 static long frames_n = 0;
 static long payload_ok_n = 0;
 static int pvalid_enabled = 1;   /* mirrors TV-FRAME-008 parser_config */
@@ -77,7 +89,7 @@ static uint8_t dispatch_rec(const fdec_t *f, uint32_t at_ms);
 /* top-level dispatch: COMMAND frames may go to the product handler
  * (its RESPONSE / DEVICE_INFO / SENSOR_STATUS frames are captured by the
  * stub TX queue and reported at END) */
-static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
+static uint8_t h_dispatch(const fdec_t *f, uint32_t at_ms)
 {
     fprintf(stderr, "DISPATCH type=%u len=%u cmd_on=%u\n",
             (unsigned)f->msg_type, (unsigned)f->payload_len,
@@ -85,7 +97,7 @@ static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
     fflush(stderr);
     if (cmd_on && f->msg_type == 0x10u) {
         uint8_t consumed = cmd_handle_command(f->payload_buf, f->payload_len,
-                                              at_ms, &diag);
+                                              at_ms, &h_diag);
         if (consumed == 0u) {
             return 0;   /* handler rejected: dropped_frames++ at caller */
         }
@@ -96,7 +108,7 @@ static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
 static void reset_all(int capacity)
 {
     extern void stub_tx_clear(void);
-    memset(&diag, 0, sizeof(diag));
+    memset(&h_diag, 0, sizeof(h_diag));
     frames_n = 0;
     payload_ok_n = 0;
     rec_n = 0;
@@ -104,7 +116,7 @@ static void reset_all(int capacity)
     utx_init();
     stub_tx_clear();
     /* ring_lost/overflow accumulate in the link instance; recreate it */
-    uart_link_init_ex(&diag, dispatch, (uint16_t)capacity);
+    uart_link_init_ex(&h_diag, h_dispatch, (uint16_t)capacity);
     g_ulink.rx_dropped = 0;
     g_ulink.overflow_active = 0;
 }
@@ -231,11 +243,11 @@ int main(void)
             }
             printf("SNAP frames=%s counters=%lu %lu %lu %lu %lu",
                    frbuf[0] ? frbuf : "-",
-                   (unsigned long)diag.crc_errors,
-                   (unsigned long)diag.length_errors,
-                   (unsigned long)diag.unknown_type,
-                   (unsigned long)diag.dropped_frames,
-                   (unsigned long)diag.buffer_overflow);
+                   (unsigned long)h_diag.crc_errors,
+                   (unsigned long)h_diag.length_errors,
+                   (unsigned long)h_diag.unknown_type,
+                   (unsigned long)h_diag.dropped_frames,
+                   (unsigned long)h_diag.buffer_overflow);
             printf("\n");
             fflush(stdout);
             evbuf[0] = 0;   /* phase boundary: EVENTS at END covers only
@@ -388,6 +400,49 @@ int main(void)
             fflush(stdout);
             continue;
         }
+        if (strncmp(line, "SMGRTX", 6) == 0) {
+            /* CR-T01-54-A telemetry egress leg: replicate the product
+             * call-site contract — smgr_snapshot() into a CONTIGUOUS
+             * array, then build/send through the product app_tx. The
+             * STATUS leg (CMDDISPATCH get_sensor_status) exercises the
+             * real product call site in command_handler.c. With the
+             * stub's target-like NON-contiguous storage, any caller
+             * that walks smgr_sample(0) as an array base makes slot 1
+             * read out-of-entry bytes -> sensor_corrupt -> the runner
+             * case cmd_egress_identity_crt0154a fails. */
+            sensor_sample_t snap[2];
+            uint8_t n = smgr_snapshot(snap, 2u);
+            (void)app_tx_telemetry(7u, 4321u, snap, n);
+            printf("SMGRTX n=%u\n", (unsigned)n);
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "EGTEL", 5) == 0) {
+            /* CR-T01-54-A-2: drive the PRODUCT telemetry call site —
+             * app_main.c's static on_cycle_done, exactly as the target
+             * invokes it when a sampling cycle completes. With the
+             * target-like non-contiguous stub storage, reverting that
+             * call site to "smgr_sample(0) as array base" makes slot 1
+             * read out-of-entry bytes -> sensor_corrupt -> the runner
+             * case cmd_appmain_egress_guard_crt0154a fails. */
+            on_cycle_done(9u, 777u);
+            printf("EGTEL ok\n");
+            fflush(stdout);
+            continue;
+        }
+        if (strncmp(line, "EGSTA", 5) == 0) {
+            /* CR-T01-54-A-2: drive the PRODUCT status-transition call
+             * site — app_main.c's static on_status_changed. booted is a
+             * test seam (same TU): APP_Init cannot run on the host (it
+             * dereferences the flash vector table at 0x08000000), and
+             * the flag only gates the send decision. First call sees
+             * slot 1 transition 0 -> error, so the frame is emitted. */
+            booted = 1;
+            on_status_changed(888u);
+            printf("EGSTA ok\n");
+            fflush(stdout);
+            continue;
+        }
         if (strncmp(line, "INTEG", 5) == 0) {
             /* canonical-attribution judge (CR-T01-51): polluted entry ->
              * rewritten to the slot's flash-constant identity + 2001 */
@@ -523,11 +578,11 @@ int main(void)
             printf("FRAMES %s\n", frbuf[0] ? frbuf : "-");
             printf("PAYLOAD_OK %ld\n", payload_ok_n);
             printf("COUNTERS %lu %lu %lu %lu %lu\n",
-                   (unsigned long)diag.crc_errors,
-                   (unsigned long)diag.length_errors,
-                   (unsigned long)diag.unknown_type,
-                   (unsigned long)diag.dropped_frames,
-                   (unsigned long)diag.buffer_overflow);
+                   (unsigned long)h_diag.crc_errors,
+                   (unsigned long)h_diag.length_errors,
+                   (unsigned long)h_diag.unknown_type,
+                   (unsigned long)h_diag.dropped_frames,
+                   (unsigned long)h_diag.buffer_overflow);
             printf("RING_LOST %ld\n", ring_lost_total);
             printf("RING_OVERFLOW %ld\n", ring_overflow_total);
             /* frames produced by the product side (captured TX queue) */

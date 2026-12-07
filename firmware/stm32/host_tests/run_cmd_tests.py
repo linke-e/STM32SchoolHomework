@@ -387,6 +387,104 @@ def main():
               and sensors[0].get("status") == "ok")
     check("cmd_status_polluted_gate", ok)
 
+    # 16. CR-T01-54-A egress identity guard: the stub stores samples in
+    #     TARGET-like non-contiguous entries (driver pointer + state bytes
+    #     between samples; entry stride != sizeof(sensor_sample_t)). Both
+    #     egress legs must present the REAL slot-1 identity
+    #     (sensor_002/BH1750) and no sensor_corrupt anywhere:
+    #       - STATUS leg = real product call site (CMDDISPATCH ->
+    #         command_handler -> smgr_snapshot -> msg_build_sensor_status)
+    #       - TELEMETRY leg = product call-site contract replica
+    #         (SMGRTX -> smgr_snapshot -> app_tx_telemetry)
+    #     Reverting any egress caller to "smgr_sample(0) as array base"
+    #     makes slot 1 read out-of-entry bytes -> gate -> corrupt -> FAIL.
+    r = h.case(["CAP 1024", "CMDDISPATCH 1", "SMGRTX",
+                'CMDJSON {"command_id":"eg1","command":"get_sensor_status","parameters":{}} 0'])
+    ok = (r.get("TXN") == "2" and r.get("SMGRTX") == "n=2")
+    if ok:
+        ttypes = []
+        for tx in r["TX"]:
+            head, pl = tx.split("payload=")
+            ttypes.append(int(head.split("type=")[1].split()[0], 0))
+            p = parse_payload(pl)
+            sensors = jget(p, "sensors")
+            if not (isinstance(sensors, list) and len(sensors) == 2):
+                ok = False
+                break
+            s1 = sensors[1]
+            ok = ok and s1["sensor_id"] == "sensor_002" \
+                 and s1["sensor_type"] == "BH1750" \
+                 and s1["status"] == "error" \
+                 and s1["error_code"] == 2001 \
+                 and "sensor_corrupt" not in p
+        ok = ok and sorted(ttypes) == [0x01, 0x12]
+    check("cmd_egress_identity_crt0154a", ok, str(r)[:300])
+
+    # 17. CR-T01-54-A-2 (REVIEW_T01-009 §3): app_main.c is compiled into
+    #     the harness TU; EGTEL/EGSTA drive its static egress callbacks
+    #     exactly as the target would (cycle done / status transition).
+    #     With the target-like non-contiguous stub storage, reverting
+    #     either call site to "smgr_sample(0) as array base" makes slot 1
+    #     read out-of-entry bytes -> sensor_corrupt -> FAIL.
+    r = h.case(["CAP 1024", "STUBMODE 0", "EGTEL", "EGSTA"])
+    ok = (r.get("TXN") == "2" and r.get("EGTEL") == "ok"
+          and r.get("EGSTA") == "ok")
+    if ok:
+        ttypes = []
+        for tx in r["TX"]:
+            head, pl = tx.split("payload=")
+            ttypes.append(int(head.split("type=")[1].split()[0], 0))
+            p = parse_payload(pl)
+            sensors = jget(p, "sensors")
+            if not (isinstance(sensors, list) and len(sensors) == 2):
+                ok = False
+                break
+            s1 = sensors[1]
+            ok = ok and s1["sensor_id"] == "sensor_002" \
+                 and s1["sensor_type"] == "BH1750" \
+                 and "sensor_corrupt" not in p
+        ok = ok and sorted(ttypes) == [0x01, 0x12]
+    check("cmd_appmain_egress_guard_crt0154a", ok, str(r)[:300])
+
+    # 18. CR-T01-54-A-2 structural guard: source-level invariant over the
+    #     egress call sites. Covers app_main.c's APP_Init startup site,
+    #     which cannot execute on the host (it dereferences the flash
+    #     vector table at 0x08000000). Invariant: in app/ — except
+    #     sensor_manager.* which owns the storage — every smgr_sample(
+    #     occurrence must be the sanctioned single-element form
+    #     "const sensor_sample_t *x = smgr_sample(...);". Feeding an
+    #     egress builder from smgr_sample(0) (the CR-T01-54 bug) is an
+    #     argument-position use and is flagged. Residual limitation,
+    #     documented in RPT-T01-010: a pointer variable assigned from
+    #     smgr_sample(...) and THEN passed as an array base passes this
+    #     form rule; the two behaviorally-compiled call sites are covered
+    #     against that shape by case 17 regardless.
+    import os
+    scan_ok = True
+    scan_det = []
+    app_dir = os.path.normpath(os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "app"))
+    for root, _dirs, files in os.walk(app_dir):
+        for fn in files:
+            if not fn.endswith((".c", ".h")):
+                continue
+            if fn in ("sensor_manager.c", "sensor_manager.h"):
+                continue
+            fpath = os.path.join(root, fn)
+            with open(fpath, "r", encoding="utf-8", errors="replace") as f:
+                src = f.read()
+            src = re.sub(r"/\*.*?\*/", " ", src, flags=re.S)   # block comments
+            src = re.sub(r"//[^\n]*", " ", src)                # line comments
+            for m in re.finditer(r"smgr_sample\s*\(\s*[^)]", src):
+                before = src[:m.start()]
+                if not re.search(r"const\s+sensor_sample_t\s*\*\s*\w+\s*=\s*$",
+                                 before):
+                    line_no = src.count("\n", 0, m.start()) + 1
+                    scan_ok = False
+                    scan_det.append("%s:%d" % (
+                        os.path.relpath(fpath, app_dir), line_no))
+    check("src_egress_basescan_crt0154a", scan_ok, "; ".join(scan_det))
+
     # 16. CR-T01-52 stack guard semantics (fill/scan watermark)
     pp.stdin.write("STACKGUARD\n")
     pp.stdin.flush()
@@ -415,6 +513,9 @@ def main():
         "cmd_corrupt_entry_downgraded_m3",
         "cmd_integrity_canonical_m3",
         "cmd_status_polluted_gate",
+        "cmd_egress_identity_crt0154a",
+        "cmd_appmain_egress_guard_crt0154a",
+        "src_egress_basescan_crt0154a",
         "cmd_stackguard_semantics",
     ]:
         n += 1

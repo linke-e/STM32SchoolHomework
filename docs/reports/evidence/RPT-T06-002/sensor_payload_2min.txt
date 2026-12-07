@@ -1,0 +1,87 @@
+T0 connected_at=2026-12-07T05:44:32.673+00:00 connected=True
+subscribed (granted=[1, 1, 1, 1])
+1796628358.5 | status | online | gw_up=6060085
+1796628360.6 | telemetry | seq=2742 gw_up=6100719
+  DATA {"schema_version":"1.0","message_id":"a6f66656-0e79-4143-8b3a-a63d2ce40218","device_id":"stm32_001","timestamp_utc_ms":1796628358619,"gateway_uptime_ms":6100719,"type":"telemetry","data":{"sequence":2742,"mcu_uptime_ms":13713918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.2}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628365.6 | telemetry | seq=2743 gw_up=6105719
+  DATA {"schema_version":"1.0","message_id":"5512b58f-61dc-4f0a-88fd-ad4e6b94f02b","device_id":"stm32_001","timestamp_utc_ms":1796628363619,"gateway_uptime_ms":6105719,"type":"telemetry","data":{"sequence":2743,"mcu_uptime_ms":13718918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.4}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628370.6 | telemetry | seq=2744 gw_up=6110719
+  DATA {"schema_version":"1.0","message_id":"76bee896-0d68-4f70-9546-b104d2d40834","device_id":"stm32_001","timestamp_utc_ms":1796628368618,"gateway_uptime_ms":6110719,"type":"telemetry","data":{"sequence":2744,"mcu_uptime_ms":13723918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.7}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628375.6 | telemetry | seq=2745 gw_up=6115719
+  DATA {"schema_version":"1.0","message_id":"be0883c3-d37b-45f4-b53f-c64fc8147a05","device_id":"stm32_001","timestamp_utc_ms":1796628373618,"gateway_uptime_ms":6115719,"type":"telemetry","data":{"sequence":2745,"mcu_uptime_ms":13728918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.6}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628380.7 | status | online | gw_up=6120085
+1796628380.7 | telemetry | seq=2746 gw_up=6120718
+  DATA {"schema_version":"1.0","message_id":"4d0b683e-c5e1-490d-9930-eccf26539681","device_id":"stm32_001","timestamp_utc_ms":1796628378618,"gateway_uptime_ms":6120718,"type":"telemetry","data":{"sequence":2746,"mcu_uptime_ms":13733918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.2}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628385.7 | telemetry | seq=2747 gw_up=6125718
+  DATA {"schema_version":"1.0","message_id":"b9518a81-d0fd-414b-8d88-6b2e26b9f461","device_id":"stm32_001","timestamp_utc_ms":1796628383618,"gateway_uptime_ms":6125718,"type":"telemetry","data":{"sequence":2747,"mcu_uptime_ms":13738918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.2}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628387.7 | [progress] tel=6 events=0 status=2 buf=0B
+1796628390.7 | telemetry | seq=2748 gw_up=6130718
+  DATA {"schema_version":"1.0","message_id":"77196b74-6854-41d5-8c16-892348602afa","device_id":"stm32_001","timestamp_utc_ms":1796628388617,"gateway_uptime_ms":6130718,"type":"telemetry","data":{"sequence":2748,"mcu_uptime_ms":13743918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.1}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628395.8 | telemetry | seq=2749 gw_up=6135718
+  DATA {"schema_version":"1.0","message_id":"062145ed-bcdc-4749-811a-e7b61ba90dc6","device_id":"stm32_001","timestamp_utc_ms":1796628393617,"gateway_uptime_ms":6135718,"type":"telemetry","data":{"sequence":2749,"mcu_uptime_ms":13748918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.1}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628400.8 | telemetry | seq=2750 gw_up=6140717
+  DATA {"schema_version":"1.0","message_id":"7daa6562-2e58-48ed-ba18-a5bbae190183","device_id":"stm32_001","timestamp_utc_ms":1796628398617,"gateway_uptime_ms":6140717,"type":"telemetry","data":{"sequence":2750,"mcu_uptime_ms":13753918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.4}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628405.8 | telemetry | seq=2751 gw_up=6145717
+  DATA {"schema_version":"1.0","message_id":"f2a38f29-4803-46a7-ac39-eb405f1d1592","device_id":"stm32_001","timestamp_utc_ms":1796628403616,"gateway_uptime_ms":6145717,"type":"telemetry","data":{"sequence":2751,"mcu_uptime_ms":13758918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.2}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628410.9 | telemetry | seq=2752 gw_up=6150717
+  DATA {"schema_version":"1.0","message_id":"f150fe17-0207-45fc-89ef-067b308156fa","device_id":"stm32_001","timestamp_utc_ms":1796628408616,"gateway_uptime_ms":6150717,"type":"telemetry","data":{"sequence":2752,"mcu_uptime_ms":13763918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.8}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628415.9 | telemetry | seq=2753 gw_up=6155717
+  DATA {"schema_version":"1.0","message_id":"47b9b289-967c-40b2-afde-a7f80e5418a1","device_id":"stm32_001","timestamp_utc_ms":1796628413616,"gateway_uptime_ms":6155717,"type":"telemetry","data":{"sequence":2753,"mcu_uptime_ms":13768919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.6}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628417.9 | [progress] tel=12 events=0 status=2 buf=0B
+1796628420.9 | telemetry | seq=2754 gw_up=6160716
+  DATA {"schema_version":"1.0","message_id":"917effad-d2ca-4ebf-8b23-9a79aa8ed021","device_id":"stm32_001","timestamp_utc_ms":1796628418616,"gateway_uptime_ms":6160716,"type":"telemetry","data":{"sequence":2754,"mcu_uptime_ms":13773919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.5}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628425.9 | telemetry | seq=2755 gw_up=6165716
+  DATA {"schema_version":"1.0","message_id":"8d91918c-3d7e-4cff-84fc-5d9180135f53","device_id":"stm32_001","timestamp_utc_ms":1796628423616,"gateway_uptime_ms":6165716,"type":"telemetry","data":{"sequence":2755,"mcu_uptime_ms":13778919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.4}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628431.0 | telemetry | seq=2756 gw_up=6170716
+  DATA {"schema_version":"1.0","message_id":"9b8886a0-5749-4e38-aba6-32dd477d95ed","device_id":"stm32_001","timestamp_utc_ms":1796628428615,"gateway_uptime_ms":6170716,"type":"telemetry","data":{"sequence":2756,"mcu_uptime_ms":13783919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.5}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628436.0 | telemetry | seq=2757 gw_up=6175716
+  DATA {"schema_version":"1.0","message_id":"9f301498-5617-4eb1-a540-dda51e465506","device_id":"stm32_001","timestamp_utc_ms":1796628433615,"gateway_uptime_ms":6175716,"type":"telemetry","data":{"sequence":2757,"mcu_uptime_ms":13788919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.5}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628440.0 | status | online | gw_up=6180085
+1796628441.1 | telemetry | seq=2758 gw_up=6180715
+  DATA {"schema_version":"1.0","message_id":"56bbe0fe-124e-4fe4-89c5-e2cab9720fa7","device_id":"stm32_001","timestamp_utc_ms":1796628438615,"gateway_uptime_ms":6180715,"type":"telemetry","data":{"sequence":2758,"mcu_uptime_ms":13793919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.6}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628446.1 | telemetry | seq=2759 gw_up=6185715
+  DATA {"schema_version":"1.0","message_id":"40461424-9dfa-4f21-92f3-745d9f6880c8","device_id":"stm32_001","timestamp_utc_ms":1796628443615,"gateway_uptime_ms":6185715,"type":"telemetry","data":{"sequence":2759,"mcu_uptime_ms":13798919,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":44.7}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628448.1 | [progress] tel=18 events=0 status=3 buf=0B
+1796628451.1 | telemetry | seq=2760 gw_up=6190721
+  DATA {"schema_version":"1.0","message_id":"5b89a33c-fa94-4c68-b7cf-8d512b1e0cb1","device_id":"stm32_001","timestamp_utc_ms":1796628448620,"gateway_uptime_ms":6190721,"type":"telemetry","data":{"sequence":2760,"mcu_uptime_ms":13803924,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":45.0}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628456.2 | telemetry | seq=2761 gw_up=6195715
+  DATA {"schema_version":"1.0","message_id":"e8a81986-f0f2-4928-9ded-02256dd0d73a","device_id":"stm32_001","timestamp_utc_ms":1796628453614,"gateway_uptime_ms":6195715,"type":"telemetry","data":{"sequence":2761,"mcu_uptime_ms":13808918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.1}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628461.2 | telemetry | seq=2762 gw_up=6200714
+  DATA {"schema_version":"1.0","message_id":"575bef2f-5652-4e70-be6a-d30058a6b595","device_id":"stm32_001","timestamp_utc_ms":1796628458613,"gateway_uptime_ms":6200714,"type":"telemetry","data":{"sequence":2762,"mcu_uptime_ms":13813918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":45.0}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628466.2 | telemetry | seq=2763 gw_up=6205714
+  DATA {"schema_version":"1.0","message_id":"9f6d9004-e933-4180-8901-dcd874762737","device_id":"stm32_001","timestamp_utc_ms":1796628463613,"gateway_uptime_ms":6205714,"type":"telemetry","data":{"sequence":2763,"mcu_uptime_ms":13818918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.8}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628471.3 | telemetry | seq=2764 gw_up=6210714
+  DATA {"schema_version":"1.0","message_id":"56294cbb-486c-4960-b264-313e56bff58e","device_id":"stm32_001","timestamp_utc_ms":1796628468613,"gateway_uptime_ms":6210714,"type":"telemetry","data":{"sequence":2764,"mcu_uptime_ms":13823918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":45.1}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628476.3 | telemetry | seq=2765 gw_up=6215713
+  DATA {"schema_version":"1.0","message_id":"d4c9a5f7-5b95-4d58-b40b-4b0c5e41a2da","device_id":"stm32_001","timestamp_utc_ms":1796628473613,"gateway_uptime_ms":6215713,"type":"telemetry","data":{"sequence":2765,"mcu_uptime_ms":13828918,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.4,"humidity_rh":45.2}},{"sensor_id":"sensor_corrupt","sensor_type":"corrupt","status":"error","error_code":2001,"error_message":"corrupt entry","values":{}}]}}
+1796628478.3 | [progress] tel=24 events=0 status=3 buf=0B
+T1 connected_at=2026-12-07T05:44:32.673+00:00 connected=True
+=== VERDICT ===
+{
+ "T0_connected_at": "2026-12-07T05:44:32.673+00:00",
+ "T1_connected_at": "2026-12-07T05:44:32.673+00:00",
+ "T1_connected": true,
+ "telemetry_frames": 24,
+ "events": [],
+ "status_lines": 3,
+ "stats": {
+  "reconnects": 0,
+  "partial_retained": 0,
+  "parse_errors": 0,
+  "pings_sent": 0,
+  "other_msgs": 0
+ },
+ "span_s": 115.8,
+ "max_gap_s": 5.05,
+ "seq_first": 2742,
+ "seq_last": 2765,
+ "seq_gap_count": 0,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "status_coverage": "2/2 minutes covered",
+ "B1_pass": false,
+ "B2_pass": true,
+ "T8_pass": true,
+ "D2_status_coverage_ok": true,
+ "overall": "FAIL"
+}

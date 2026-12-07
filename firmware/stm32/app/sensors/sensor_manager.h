@@ -25,8 +25,18 @@ void     smgr_set_period(uint32_t period_ms, uint32_t now);
 uint32_t smgr_period(void);
 /* main-loop service; invokes the registered callbacks */
 void     smgr_service(uint32_t now);
-/* last completed samples (for SENSOR_STATUS / TELEMETRY) */
+/* last completed sample of ONE slot — single-element access only.
+ * CR-T01-54: this is a SPARSE member address (&ent[idx].last, stride of
+ * the whole smgr_entry_t); it must NEVER be passed as the base of a
+ * sensor_sample_t[] — egress builders walk that array with
+ * sizeof(sensor_sample_t) stride, so sensors[1] lands one stride short
+ * (inside ent[0]'s tail bytes): its id reads entry-tail bytes and its
+ * type reads ent[1].drv (BH1750 permanently corrupt on target). */
 const sensor_sample_t *smgr_sample(uint8_t idx);
+/* CR-T01-54: copy the entries into a CONTIGUOUS caller-owned array —
+ * the only sanctioned way to feed app_tx/msg_build (array semantics).
+ * Returns the number of entries written (<= max). */
+uint8_t  smgr_snapshot(sensor_sample_t *out, uint8_t max);
 uint8_t  smgr_count(void);
 uint32_t smgr_sequence(void);
 

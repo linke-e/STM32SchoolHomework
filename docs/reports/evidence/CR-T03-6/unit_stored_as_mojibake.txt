@@ -1,0 +1,2 @@
+metrics      : [('sensor_001', 'humidity_rh', '%RH', 408), ('sensor_001', 'temperature_c', 'Â°C', 408), ('sensor_002', 'illuminance_lux', 'lx', 409)]
+unit hex     : [('C382C2B043',), ('255248',), ('6C78',)]

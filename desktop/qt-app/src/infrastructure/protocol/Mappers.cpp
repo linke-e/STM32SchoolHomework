@@ -146,7 +146,10 @@ TelemetryMapping mapTelemetry(const ValidatedMessage& msg, qint64 receivedAtUtcM
             MetricValue mv2;
             mv2.key = mk;
             mv2.value = v;
-            mv2.unit = QLatin1String(spec->unit);
+            // CR-T03-6：注册表 unit 是 UTF-8 字节串（"°C" = C2 B0 43）；
+            // QLatin1String 会逐字节误解码成 "Â°C"（C3 82 C2 B0 43）入库，
+            // 必须按 UTF-8 解码。ASCII 单位（%RH/lx）两种解码等价，不受影响。
+            mv2.unit = QString::fromUtf8(spec->unit);
             sd.metrics.append(std::move(mv2));
         }
         out.data.sensors.append(sd);

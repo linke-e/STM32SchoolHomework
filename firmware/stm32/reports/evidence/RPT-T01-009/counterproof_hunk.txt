@@ -1,0 +1,9 @@
+--- counter-proof hunk (command_handler.c, get_sensor_status branch) ---
+--- reverted to the CR-T01-54 bug form for the counter-proof run: ---
+    (void)app_tx_sensor_status(bsp_dbg_now(), smgr_sample(0),
+                               smgr_count());
+--- restored to the fixed form afterwards: ---
+    sensor_sample_t snap[2];    /* CR-T01-54: contiguous copy, not
+                                 * the sparse smgr_sample() base */
+    uint8_t n = smgr_snapshot(snap, 2u);
+    (void)app_tx_sensor_status(bsp_dbg_now(), snap, n);

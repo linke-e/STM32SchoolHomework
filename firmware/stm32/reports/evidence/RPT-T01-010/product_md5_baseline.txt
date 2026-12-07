@@ -1,0 +1,4 @@
+6ce7ae162bfe881e8df694ac1bcaad9d *app/app_main.c
+7de150e8b9a1085cfeca15cc3aa88051 *app/commands/command_handler.c
+6ce7ae162bfe881e8df694ac1bcaad9d *app/app_main.c
+7de150e8b9a1085cfeca15cc3aa88051 *app/commands/command_handler.c

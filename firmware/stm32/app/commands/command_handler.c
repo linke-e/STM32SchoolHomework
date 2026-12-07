@@ -157,8 +157,11 @@ uint8_t cmd_handle_command(const uint8_t *payload, uint16_t len,
             (void)app_tx_device_info();
             bsp_dbg_line("CMD: get_device_info");
         } else {
-            (void)app_tx_sensor_status(bsp_dbg_now(), smgr_sample(0),
-                                       smgr_count());
+            sensor_sample_t snap[2];    /* CR-T01-54: contiguous copy, not
+                                         * the sparse smgr_sample() base */
+            uint8_t n = smgr_snapshot(snap, 2u);
+
+            (void)app_tx_sensor_status(bsp_dbg_now(), snap, n);
             bsp_dbg_line("CMD: get_sensor_status");
         }
         return 1;

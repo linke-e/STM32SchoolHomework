@@ -82,7 +82,7 @@ Agent 00 原始 socket MQTT 3.1.1 握手（绕开 Qt 客户端，`raw_mqtt_probe
 证据：`docs/reports/evidence/CR-T03-4/agent00_verify/`（ctest 输出、活连接日志）。
 
 ### 7.3 遗留
-- 用户 Administrator 会话双击复测：UB 根因已消除且 00 实测零告警，请用户侧做一次双击确认即可（无需再取证）。
+- 用户 Administrator 会话双击复测：**已完成**——用户于 2026-12-07 下午确认 `qt_app` 不再闪退。§5 关闭条件第 2 条（崩溃消除）就此闭合。
 - QtMqtt 线程模型约束已写入 `docs/development/BUILD_AND_DEBUG.md`（Qt 段）；Debug×Release 混配构建禁作判据的纪律一并记录。
 
 ### 7.4 解锁

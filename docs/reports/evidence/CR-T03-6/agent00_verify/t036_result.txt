@@ -1,0 +1,26 @@
+BUILD rc=0 warnings=0
+BUILD tail: ninja: no work to do.
+EXE mtime=12-07 20:17:15 size=768000
+CTEST rc=0
+  Test project D:/BuildRequire/Qt/_src/qtapp-build
+  1/13 Test  #1: tst_migration ....................   Passed    0.26 sec
+  2/13 Test  #2: tst_repository ...................   Passed    1.01 sec
+  3/13 Test  #3: tst_protocol_validation ..........   Passed    0.05 sec
+  4/13 Test  #4: tst_command_flow .................   Passed    0.24 sec
+  5/13 Test  #5: tst_queryplans ...................   Passed    3.08 sec
+  6/13 Test  #6: tst_wal_recovery .................   Passed    0.77 sec
+  7/13 Test  #7: tst_business_commands ............   Passed    0.15 sec
+  8/13 Test  #8: tst_business_telemetry ...........   Passed    0.18 sec
+  9/13 Test  #9: tst_business_history .............   Passed    2.50 sec
+  10/13 Test #10: tst_presentation_widgets .........   Passed    0.27 sec
+  11/13 Test #11: harness_tvdb_product .............   Passed    1.17 sec
+  12/13 Test #12: broker_smoke .....................   Passed   34.71 sec
+  13/13 Test #13: gui_smoke ........................   Passed    7.25 sec
+  100% tests passed, 0 tests failed out of 13
+  Total Test time (real) =  51.66 sec
+LIVE rc=0 after 61.2s xthread_warns=0
+ISOLATED DB metric=humidity_rh unit='%RH' hex=255248 rows=12
+ISOLATED DB metric=illuminance_lux unit='lx' hex=6C78 rows=12
+ISOLATED DB metric=temperature_c unit='°C' hex=C2B043 rows=12
+ISOLATED DB messages=(12, 408, 419)
+ISOLATED DB commands=(0,)

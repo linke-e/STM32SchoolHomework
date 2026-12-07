@@ -1,0 +1,28 @@
+TELEMETRY frames captured: 8
+  seq=908 gw_up=3874630 mcu_up=4538638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.0}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=909 gw_up=3879629 mcu_up=4543638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 43.9}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=910 gw_up=3884629 mcu_up=4548638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.1}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=911 gw_up=3889629 mcu_up=4553639
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 44.3}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=912 gw_up=3894628 mcu_up=4558638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.4}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=913 gw_up=3899628 mcu_up=4563638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.4}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=914 gw_up=3904628 mcu_up=4568638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.3}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+  seq=915 gw_up=3909628 mcu_up=4573638
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.2, 'humidity_rh': 44.1}
+     sensor_id=sensor_002 type=BH1750 status=ok error_code=None values={'illuminance_lux': 0.2}
+COMMAND sent: True command_id= a00stat-fc47e1
+RESPONSE: {"schema_version": "1.0", "message_id": "490200ec-565d-4990-9ed5-99aafbf8345a", "device_id": "stm32_001", "timestamp_utc_ms": 1796641755740, "gateway_uptime_ms": 3880677, "type": "response", "command_id": "a00stat-fc47e1", "result": "success", "error_code": 0, "message": "ok", "data": {"mcu_uptime_ms": 4544690, "sensors": [{"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok", "error_code": 0}, {"sensor_id": "sensor_002", "sensor_type": "BH1750", "status": "ok", "error_code": 0}]}}
+EVENTS: []

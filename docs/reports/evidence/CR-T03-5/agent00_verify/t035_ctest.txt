@@ -1,0 +1,32 @@
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+      Start  1: tst_migration
+ 1/13 Test  #1: tst_migration ....................   Passed    0.19 sec
+      Start  2: tst_repository
+ 2/13 Test  #2: tst_repository ...................   Passed    1.01 sec
+      Start  3: tst_protocol_validation
+ 3/13 Test  #3: tst_protocol_validation ..........   Passed    0.06 sec
+      Start  4: tst_command_flow
+ 4/13 Test  #4: tst_command_flow .................   Passed    0.17 sec
+      Start  5: tst_queryplans
+ 5/13 Test  #5: tst_queryplans ...................   Passed    2.71 sec
+      Start  6: tst_wal_recovery
+ 6/13 Test  #6: tst_wal_recovery .................   Passed    0.59 sec
+      Start  7: tst_business_commands
+ 7/13 Test  #7: tst_business_commands ............   Passed    0.08 sec
+      Start  8: tst_business_telemetry
+ 8/13 Test  #8: tst_business_telemetry ...........   Passed    0.09 sec
+      Start  9: tst_business_history
+ 9/13 Test  #9: tst_business_history .............   Passed    2.33 sec
+      Start 10: tst_presentation_widgets
+10/13 Test #10: tst_presentation_widgets .........   Passed    0.17 sec
+      Start 11: harness_tvdb_product
+11/13 Test #11: harness_tvdb_product .............   Passed    1.10 sec
+      Start 12: broker_smoke
+12/13 Test #12: broker_smoke .....................   Passed   34.16 sec
+      Start 13: gui_smoke
+13/13 Test #13: gui_smoke ........................   Passed    7.13 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =  49.82 sec

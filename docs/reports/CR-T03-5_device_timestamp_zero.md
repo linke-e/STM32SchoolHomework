@@ -7,7 +7,7 @@
 | **Owner** | **Agent 03**（`desktop/qt-app/src/infrastructure/protocol/MessageValidator.cpp`） |
 | **严重度** | 中（数据正确性：遥测/状态/事件的"设备时间"全部错误；不影响消息接收与入库本身） |
 | **发现日期** | 2026-12-07 |
-| **状态** | OPEN |
+| **状态** | **CLOSED（2026-12-07，Agent 00 复核，见 §7）** |
 | **证据目录** | `docs/reports/evidence/CR-T03-5/` |
 
 ## 1. 现象（HARDWARE 实测数据）
@@ -75,6 +75,18 @@ telemetry/status/event/response 四类消息的 `timestamp_utc_ms` 做了必填/
 
 无（不改 Qt 公共 API 形状、不改 MQTT/数据库主键；仅使既有列的取值回到约定语义）。无需 ADR。
 
-## 7. 处置记录
+## 7. 处置记录（Agent 00 回填）
 
-（待 Agent 03 修复 → RPT-T03-00x → 00 复核关闭）
+**裁决：CLOSED（2026-12-07）。** 审查对象：RPT-T03-004。§5 五条关闭条件全部满足。
+
+| 关闭条件 | 03 的履行 | 00 独立复核 |
+|---|---|---|
+| 1. 修复 | 非命令分支校验通过后写回 `tsVal`（+4 行） | 代码核实：改动仅此一处，command 分支未动 |
+| 2. 新增判据（含反证） | `tst_protocol_validation::device_timestamp_mapping`（四类消息与非零期望值精确相等；null → 无效）+ `tst_repository::device_timestamp_null_and_value`（null → SQL NULL；合法值入库相等） | 断言形式核实：均为与非零值的精确相等，按构造可拦住原缺陷。03 的反证输出采信（回退修复 → 2/2 FAIL，实际值 0、期望值 1796618859196；恢复 → 2/2 PASS） |
+| 3. 回归 | 0 告警 + ctest 13/13 | **00 重跑**：构建 0 告警，干净环境 ctest **13/13 PASS** |
+| 4. 活链路复查 | 留给 00 | **PASS**：修复版在活链路运行 76 s，入库 16 行，`device_timestamp_utc_ms` 与消息内 `timestamp_utc_ms` **逐行相等，0 行不符**；干净退出 rc=0，零跨线程告警 |
+| 5. 部署位同步 | 留给 00 | `desktop/qt-app/build/qt_app.exe` 已更新为修复版（768 000 B，与构建产物哈希一致）；用其自带 DLL、不加路径辅助直接启动，96 ms 内连接并订阅完成，12 s 后干净退出 rc=0，零告警 |
+
+证据：`docs/reports/evidence/CR-T03-5/agent00_verify/`。
+
+备注：修复前入库的旧行（设备时间为 0）属历史数据，不追溯；新入库行起生效。

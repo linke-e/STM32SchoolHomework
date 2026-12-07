@@ -188,6 +188,24 @@ const sensor_sample_t *smgr_sample(uint8_t idx)
     return (idx < ENTRIES) ? &ent[idx].last : 0;
 }
 
+/* CR-T01-54: egress builders require a contiguous sensor_sample_t[];
+ * smgr_sample() is a sparse member address (sizeof(smgr_entry_t) stride
+ * on target, != sizeof(sensor_sample_t)) — the only sanctioned array
+ * feed is this copy. See header. */
+uint8_t smgr_snapshot(sensor_sample_t *out, uint8_t max)
+{
+    uint8_t i;
+    uint8_t n = ENTRIES;
+
+    if (n > max) {
+        n = max;
+    }
+    for (i = 0; i < n; i++) {
+        out[i] = ent[i].last;
+    }
+    return n;
+}
+
 uint8_t smgr_count(void)
 {
     return ENTRIES;

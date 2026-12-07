@@ -1,0 +1,23 @@
+BUILD rc=0 warnings=0
+EXE mtime=12-07 14:37:06 size=768000
+CTEST rc=0
+  Test project D:/BuildRequire/Qt/_src/qtapp-build
+  1/13 Test  #1: tst_migration ....................   Passed    0.19 sec
+  2/13 Test  #2: tst_repository ...................   Passed    1.01 sec
+  3/13 Test  #3: tst_protocol_validation ..........   Passed    0.06 sec
+  4/13 Test  #4: tst_command_flow .................   Passed    0.17 sec
+  5/13 Test  #5: tst_queryplans ...................   Passed    2.71 sec
+  6/13 Test  #6: tst_wal_recovery .................   Passed    0.59 sec
+  7/13 Test  #7: tst_business_commands ............   Passed    0.08 sec
+  8/13 Test  #8: tst_business_telemetry ...........   Passed    0.09 sec
+  9/13 Test  #9: tst_business_history .............   Passed    2.33 sec
+  10/13 Test #10: tst_presentation_widgets .........   Passed    0.17 sec
+  11/13 Test #11: harness_tvdb_product .............   Passed    1.10 sec
+  12/13 Test #12: broker_smoke .....................   Passed   34.16 sec
+  13/13 Test #13: gui_smoke ........................   Passed    7.13 sec
+  100% tests passed, 0 tests failed out of 13
+  Total Test time (real) =  49.82 sec
+LIVE rc=0 after 76.1s xthread_warns=0 disconnect_lines=0
+DB rows=16  device_timestamp==envelope_timestamp: 16   mismatched: 0
+  last row: seq=2383 column=1796626563711 typeof=integer envelope=1796626563711
+DONE

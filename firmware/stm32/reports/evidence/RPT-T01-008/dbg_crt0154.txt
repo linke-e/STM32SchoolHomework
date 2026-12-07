@@ -1,0 +1,2 @@
+selftest ok
+app booted

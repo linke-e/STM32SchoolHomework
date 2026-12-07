@@ -1,0 +1,377 @@
+[   56755] alive s1 rssi=-34 heap=50128 
+[   58755] alive s1 rssi=-34 heap=50128 
+[   60755] alive s1 rssi=-34 heap=50128 
+[   62755] alive s1 rssi=-34 heap=50128 
+[   64755] alive s1 rssi=-34 heap=50128 
+[   66755] alive s1 rssi=-34 heap=50128 
+[   68755] alive s1 rssi=-34 heap=50128 
+[   70755] alive s1 rssi=-34 heap=50128 
+[   72755] alive s1 rssi=-34 heap=50128 
+[   74755] alive s1 rssi=-34 heap=50128 
+[   76492] [STAGE 2] 30s idle survived ��� tcp every 5s x6
+[   76755] alive s2 rssi=-34 heap=50128 
+[   78755] alive s2 rssi=-34 heap=50128 
+[   80755] alive s2 rssi=-34 heap=50128 
+[   81497] tcp broker:1883 -> CONNECTED (5 ms)
+[   82755] alive s2 rssi=-35 heap=49912 
+[   84755] alive s2 rssi=-35 heap=49912 
+[   86495] tcp broker:1883 -> CONNECTED (3 ms)
+[   86755] alive s2 rssi=-37 heap=49720 
+[   88755] alive s2 rssi=-35 heap=49720 
+[   90755] alive s2 rssi=-35 heap=49720 
+[   91495] tcp broker:1883 -> CONNECTED (3 ms)
+[   92755] alive s2 rssi=-35 heap=49528 
+[   94755] alive s2 rssi=-35 heap=49528 
+[   96495] tcp broker:1883 -> CONNECTED (3 ms)
+[   96755] alive s2 rssi=-36 heap=49336 
+[   98755] alive s2 rssi=-35 heap=49336 
+[  100755] alive s2 rssi=-36 heap=49336 
+[  101495] tcp broker:1883 -> CONNECTED (3 ms)
+[  102755] alive s2 rssi=-35 heap=49144 
+[  104755] alive s2 rssi=-35 heap=49144 
+[  106494] tcp broker:1883 -> CONNECTED (2 ms)
+[  106492] [STAGE 3] 6x5s survived ��� tcp every 2s x30
+[  106755] alive s3 rssi=-36 heap=48952 
+[  108494] tcp broker:1883 -> CONNECTED (2 ms)
+[  108755] alive s3 rssi=-36 heap=48952 
+[  110494] tcp broker:1883 -> CONNECTED (2 ms)
+[  110755] alive s3 rssi=-35 heap=48952 
+[  112494] tcp broker:1883 -> CONNECTED (2 ms)
+[  112755] alive s3 rssi=-36 heap=48952 
+[  114495] tcp broker:1883 -> CONNECTED (3 ms)
+[  114755] alive s3 rssi=-36 heap=48952 
+[  116495] tcp broker:1883 -> CONNECTED (3 ms)
+[  116755] alive s3 rssi=-37 heap=48952 
+[  118495] tcp broker:1883 -> CONNECTED (3 ms)
+[  118755] alive s3 rssi=-37 heap=48952 
+[  120496] tcp broker:1883 -> CONNECTED (4 ms)
+[  120755] alive s3 rssi=-36 heap=48952 
+[  122499] tcp broker:1883 -> CONNECTED (7 ms)
+[  122755] alive s3 rssi=-36 heap=48952 
+[  124494] tcp broker:1883 -> CONNECTED (2 ms)
+[  124755] alive s3 rssi=-36 heap=48952 
+[  126495] tcp broker:1883 -> CONNECTED (3 ms)
+[  126755] alive s3 rssi=-37 heap=48952 
+[  128495] tcp broker:1883 -> CONNECTED (3 ms)
+[  128755] alive s3 rssi=-35 heap=48952 
+[  130495] tcp broker:1883 -> CONNECTED (3 ms)
+[  130755] alive s3 rssi=-36 heap=48952 
+[  132495] tcp broker:1883 -> CONNECTED (3 ms)
+[  132755] alive s3 rssi=-36 heap=48952 
+[  134494] tcp broker:1883 -> CONNECTED (2 ms)
+[  134755] alive s3 rssi=-36 heap=48952 
+[  136494] tcp broker:1883 -> CONNECTED (2 ms)
+[  136755] alive s3 rssi=-36 heap=48952 
+[  138494] tcp broker:1883 -> CONNECTED (2 ms)
+[  138755] alive s3 rssi=-36 heap=48952 
+[  140494] tcp broker:1883 -> CONNECTED (2 ms)
+[  140755] alive s3 rssi=-35 heap=48952 
+[  142495] tcp broker:1883 -> CONNECTED (3 ms)
+[  142755] alive s3 rssi=-35 heap=48952 
+[  144497] tcp broker:1883 -> CONNECTED (5 ms)
+[  144755] alive s3 rssi=-34 heap=48952 
+[  146495] tcp broker:1883 -> CONNECTED (3 ms)
+[  146755] alive s3 rssi=-35 heap=48952 
+[  148497] tcp broker:1883 -> CONNECTED (5 ms)
+[  148755] alive s3 rssi=-35 heap=48952 
+[  150495] tcp broker:1883 -> CONNECTED (3 ms)
+[  150755] alive s3 rssi=-34 heap=48952 
+[  152494] tcp broker:1883 -> CONNECTED (2 ms)
+[  152755] alive s3 rssi=-34 heap=48952 
+[  154494] tcp broker:1883 -> CONNECTED (2 ms)
+[  154755] alive s3 rssi=-34 heap=48952 
+[  156495] tcp broker:1883 -> CONNECTED (3 ms)
+[  156755] alive s3 rssi=-34 heap=48952 
+[  158495] tcp broker:1883 -> CONNECTED (3 ms)
+[  158755] alive s3 rssi=-34 heap=48952 
+[  160495] tcp broker:1883 -> CONNECTED (3 ms)
+[  160755] alive s3 rssi=-34 heap=48952 
+[  162495] tcp broker:1883 -> CONNECTED (3 ms)
+[  162755] alive s3 rssi=-34 heap=48952 
+[  164499] tcp broker:1883 -> CONNECTED (7 ms)
+[  164755] alive s3 rssi=-34 heap=48952 
+[  166497] tcp broker:1883 -> CONNECTED (5 ms)
+[  166492] [STAGE 4] 30x2s survived ��� tcp every 1s forever
+[  166755] alive s4 rssi=-34 heap=48952 
+[  167495] tcp broker:1883 -> CONNECTED (3 ms)
+[  168496] tcp broker:1883 -> CONNECTED (4 ms)
+[  168755] alive s4 rssi=-35 heap=48952 
+[  169494] tcp broker:1883 -> CONNECTED (2 ms)
+[  170495] tcp broker:1883 -> CONNECTED (3 ms)
+[  170755] alive s4 rssi=-36 heap=48952 
+[  171495] tcp broker:1883 -> CONNECTED (3 ms)
+[  172495] tcp broker:1883 -> CONNECTED (3 ms)
+[  172755] alive s4 rssi=-35 heap=48952 
+[  173495] tcp broker:1883 -> CONNECTED (3 ms)
+[  174494] tcp broker:1883 -> CONNECTED (2 ms)
+[  174755] alive s4 rssi=-36 heap=48952 
+[  175495] tcp broker:1883 -> CONNECTED (3 ms)
+[  176494] tcp broker:1883 -> CONNECTED (2 ms)
+[  176755] alive s4 rssi=-36 heap=48952 
+[  177494] tcp broker:1883 -> CONNECTED (2 ms)
+[  178497] tcp broker:1883 -> CONNECTED (5 ms)
+[  178755] alive s4 rssi=-35 heap=48952 
+[  179494] tcp broker:1883 -> CONNECTED (2 ms)
+[  180503] tcp broker:1883 -> CONNECTED (11 ms)
+[  180755] alive s4 rssi=-36 heap=48952 
+[  181495] tcp broker:1883 -> CONNECTED (3 ms)
+[  182500] tcp broker:1883 -> CONNECTED (8 ms)
+[  182755] alive s4 rssi=-36 heap=48952 
+[  183495] tcp broker:1883 -> CONNECTED (3 ms)
+[  184495] tcp broker:1883 -> CONNECTED (3 ms)
+[  184755] alive s4 rssi=-36 heap=48952 
+[  185494] tcp broker:1883 -> CONNECTED (2 ms)
+[  186497] tcp broker:1883 -> CONNECTED (5 ms)
+[  186755] alive s4 rssi=-36 heap=48952 
+[  187494] tcp broker:1883 -> CONNECTED (2 ms)
+[  188494] tcp broker:1883 -> CONNECTED (2 ms)
+[  188755] alive s4 rssi=-36 heap=48952 
+[  189494] tcp broker:1883 -> CONNECTED (2 ms)
+[  190495] tcp broker:1883 -> CONNECTED (3 ms)
+[  190755] alive s4 rssi=-36 heap=48952 
+[  191501] tcp broker:1883 -> CONNECTED (9 ms)
+[  192494] tcp broker:1883 -> CONNECTED (2 ms)
+[  192755] alive s4 rssi=-36 heap=48952 
+[  193494] tcp broker:1883 -> CONNECTED (2 ms)
+[  194494] tcp broker:1883 -> CONNECTED (2 ms)
+[  194755] alive s4 rssi=-36 heap=48952 
+[  195497] tcp broker:1883 -> CONNECTED (6 ms)
+[  196496] tcp broker:1883 -> CONNECTED (4 ms)
+[  196755] alive s4 rssi=-35 heap=48952 
+[  197495] tcp broker:1883 -> CONNECTED (3 ms)
+[  198494] tcp broker:1883 -> CONNECTED (2 ms)
+[  198755] alive s4 rssi=-36 heap=48952 
+[  199495] tcp broker:1883 -> CONNECTED (3 ms)
+[  200494] tcp broker:1883 -> CONNECTED (2 ms)
+[  200755] alive s4 rssi=-35 heap=48952 
+[  201495] tcp broker:1883 -> CONNECTED (3 ms)
+[  202495] tcp broker:1883 -> CONNECTED (3 ms)
+[  202755] alive s4 rssi=-36 heap=48952 
+[  203501] tcp broker:1883 -> CONNECTED (9 ms)
+[  204495] tcp broker:1883 -> CONNECTED (3 ms)
+[  204755] alive s4 rssi=-36 heap=48952 
+[  205496] tcp broker:1883 -> CONNECTED (4 ms)
+[  206494] tcp broker:1883 -> CONNECTED (2 ms)
+[  206755] alive s4 rssi=-36 heap=48952 
+[  207496] tcp broker:1883 -> CONNECTED (4 ms)
+[  208507] tcp broker:1883 -> CONNECTED (15 ms)
+[  208755] alive s4 rssi=-35 heap=48952 
+[  209496] tcp broker:1883 -> CONNECTED (4 ms)
+[  210494] tcp broker:1883 -> CONNECTED (2 ms)
+[  210755] alive s4 rssi=-36 heap=48952 
+[  211494] tcp broker:1883 -> CONNECTED (2 ms)
+[  212494] tcp broker:1883 -> CONNECTED (2 ms)
+[  212755] alive s4 rssi=-36 heap=48952 
+[  213494] tcp broker:1883 -> CONNECTED (2 ms)
+[  214495] tcp broker:1883 -> CONNECTED (3 ms)
+[  214755] alive s4 rssi=-37 heap=48952 
+[  215494] tcp broker:1883 -> CONNECTED (2 ms)
+[  216495] tcp broker:1883 -> CONNECTED (3 ms)
+[  216755] alive s4 rssi=-36 heap=48952 
+[  217496] tcp broker:1883 -> CONNECTED (4 ms)
+[  218495] tcp broker:1883 -> CONNECTED (3 ms)
+[  218755] alive s4 rssi=-36 heap=48952 
+[  219496] tcp broker:1883 -> CONNECTED (4 ms)
+[  220496] tcp broker:1883 -> CONNECTED (4 ms)
+[  220755] alive s4 rssi=-36 heap=48952 
+[  221500] tcp broker:1883 -> CONNECTED (8 ms)
+[  222494] tcp broker:1883 -> CONNECTED (2 ms)
+[  222755] alive s4 rssi=-36 heap=48952 
+[  223494] tcp broker:1883 -> CONNECTED (2 ms)
+[  224494] tcp broker:1883 -> CONNECTED (2 ms)
+[  224755] alive s4 rssi=-36 heap=48952 
+[  225494] tcp broker:1883 -> CONNECTED (2 ms)
+[  226496] tcp broker:1883 -> CONNECTED (4 ms)
+[  226755] alive s4 rssi=-36 heap=48952 
+[  227494] tcp broker:1883 -> CONNECTED (2 ms)
+[  228495] tcp broker:1883 -> CONNECTED (3 ms)
+[  228755] alive s4 rssi=-36 heap=48952 
+[  229495] tcp broker:1883 -> CONNECTED (3 ms)
+[  230495] tcp broker:1883 -> CONNECTED (3 ms)
+[  230755] alive s4 rssi=-35 heap=48952 
+[  231495] tcp broker:1883 -> CONNECTED (3 ms)
+[  232495] tcp broker:1883 -> CONNECTED (3 ms)
+[  232755] alive s4 rssi=-36 heap=48952 
+[  233495] tcp broker:1883 -> CONNECTED (3 ms)
+[  234496] tcp broker:1883 -> CONNECTED (4 ms)
+[  234755] alive s4 rssi=-37 heap=48952 
+[  235495] tcp broker:1883 -> CONNECTED (3 ms)
+[  236496] tcp broker:1883 -> CONNECTED (4 ms)
+[  236755] alive s4 rssi=-37 heap=48952 
+[  237495] tcp broker:1883 -> CONNECTED (3 ms)
+[  238498] tcp broker:1883 -> CONNECTED (6 ms)
+[  238755] alive s4 rssi=-36 heap=48952 
+[  239496] tcp broker:1883 -> CONNECTED (4 ms)
+[  240508] tcp broker:1883 -> CONNECTED (16 ms)
+[  240755] alive s4 rssi=-36 heap=48952 
+[  241494] tcp broker:1883 -> CONNECTED (2 ms)
+[  242497] tcp broker:1883 -> CONNECTED (5 ms)
+[  242755] alive s4 rssi=-36 heap=48952 
+[  243495] tcp broker:1883 -> CONNECTED (3 ms)
+[  244497] tcp broker:1883 -> CONNECTED (5 ms)
+[  244755] alive s4 rssi=-36 heap=48952 
+[  245495] tcp broker:1883 -> CONNECTED (3 ms)
+[  246496] tcp broker:1883 -> CONNECTED (4 ms)
+[  246755] alive s4 rssi=-36 heap=48952 
+[  247495] tcp broker:1883 -> CONNECTED (3 ms)
+[  248506] tcp broker:1883 -> CONNECTED (14 ms)
+[  248755] alive s4 rssi=-36 heap=48952 
+[  249496] tcp broker:1883 -> CONNECTED (4 ms)
+[  250494] tcp broker:1883 -> CONNECTED (2 ms)
+[  250755] alive s4 rssi=-36 heap=48952 
+[  251494] tcp broker:1883 -> CONNECTED (2 ms)
+[  252494] tcp broker:1883 -> CONNECTED (2 ms)
+[  252755] alive s4 rssi=-35 heap=48952 
+[  253495] tcp broker:1883 -> CONNECTED (3 ms)
+[  254495] tcp broker:1883 -> CONNECTED (3 ms)
+[  254755] alive s4 rssi=-36 heap=48952 
+[  255495] tcp broker:1883 -> CONNECTED (3 ms)
+[  256495] tcp broker:1883 -> CONNECTED (3 ms)
+[  256755] alive s4 rssi=-36 heap=48952 
+[  257495] tcp broker:1883 -> CONNECTED (3 ms)
+[  258495] tcp broker:1883 -> CONNECTED (3 ms)
+[  258755] alive s4 rssi=-35 heap=48952 
+[  259498] tcp broker:1883 -> CONNECTED (6 ms)
+[  260495] tcp broker:1883 -> CONNECTED (3 ms)
+[  260755] alive s4 rssi=-35 heap=48952 
+[  261495] tcp broker:1883 -> CONNECTED (3 ms)
+[  262495] tcp broker:1883 -> CONNECTED (3 ms)
+[  262755] alive s4 rssi=-36 heap=48952 
+[  263494] tcp broker:1883 -> CONNECTED (2 ms)
+[  264499] tcp broker:1883 -> CONNECTED (7 ms)
+[  264755] alive s4 rssi=-35 heap=48952 
+[  265494] tcp broker:1883 -> CONNECTED (2 ms)
+[  266495] tcp broker:1883 -> CONNECTED (3 ms)
+[  266755] alive s4 rssi=-35 heap=48952 
+[  267498] tcp broker:1883 -> CONNECTED (6 ms)
+[  268495] tcp broker:1883 -> CONNECTED (3 ms)
+[  268755] alive s4 rssi=-35 heap=48952 
+[  269495] tcp broker:1883 -> CONNECTED (3 ms)
+[  270494] tcp broker:1883 -> CONNECTED (2 ms)
+[  270755] alive s4 rssi=-36 heap=48952 
+[  271494] tcp broker:1883 -> CONNECTED (2 ms)
+[  272496] tcp broker:1883 -> CONNECTED (4 ms)
+[  272755] alive s4 rssi=-35 heap=48952 
+[  273494] tcp broker:1883 -> CONNECTED (2 ms)
+[  274494] tcp broker:1883 -> CONNECTED (2 ms)
+[  274755] alive s4 rssi=-35 heap=48952 
+[  275495] tcp broker:1883 -> CONNECTED (3 ms)
+[  276495] tcp broker:1883 -> CONNECTED (3 ms)
+[  276755] alive s4 rssi=-37 heap=48952 
+[  277495] tcp broker:1883 -> CONNECTED (3 ms)
+[  278494] tcp broker:1883 -> CONNECTED (2 ms)
+[  278755] alive s4 rssi=-37 heap=48952 
+[  279494] tcp broker:1883 -> CONNECTED (2 ms)
+[  280495] tcp broker:1883 -> CONNECTED (3 ms)
+[  280755] alive s4 rssi=-36 heap=48952 
+[  281494] tcp broker:1883 -> CONNECTED (2 ms)
+[  282494] tcp broker:1883 -> CONNECTED (2 ms)
+[  282755] alive s4 rssi=-36 heap=48952 
+[  283495] tcp broker:1883 -> CONNECTED (3 ms)
+[  284505] tcp broker:1883 -> CONNECTED (13 ms)
+[  284755] alive s4 rssi=-37 heap=48952 
+[  285494] tcp broker:1883 -> CONNECTED (2 ms)
+[  286496] tcp broker:1883 -> CONNECTED (4 ms)
+[  286755] alive s4 rssi=-36 heap=48952 
+[  287495] tcp broker:1883 -> CONNECTED (3 ms)
+[  288495] tcp broker:1883 -> CONNECTED (3 ms)
+[  288755] alive s4 rssi=-37 heap=48952 
+[  289496] tcp broker:1883 -> CONNECTED (4 ms)
+[  290496] tcp broker:1883 -> CONNECTED (4 ms)
+[  290755] alive s4 rssi=-36 heap=48952 
+[  291494] tcp broker:1883 -> CONNECTED (2 ms)
+[  292495] tcp broker:1883 -> CONNECTED (3 ms)
+[  292755] alive s4 rssi=-36 heap=48952 
+[  293495] tcp broker:1883 -> CONNECTED (3 ms)
+[  294495] tcp broker:1883 -> CONNECTED (3 ms)
+[  294755] alive s4 rssi=-36 heap=48952 
+[  295496] tcp broker:1883 -> CONNECTED (4 ms)
+[  296494] tcp broker:1883 -> CONNECTED (2 ms)
+[  296755] alive s4 rssi=-37 heap=48952 
+[  297494] tcp broker:1883 -> CONNECTED (2 ms)
+[  298494] tcp broker:1883 -> CONNECTED (2 ms)
+[  298755] alive s4 rssi=-36 heap=48952 
+[  299496] tcp broker:1883 -> CONNECTED (4 ms)
+[  300495] tcp broker:1883 -> CONNECTED (3 ms)
+[  300755] alive s4 rssi=-37 heap=48952 
+[  301495] tcp broker:1883 -> CONNECTED (3 ms)
+[  302497] tcp broker:1883 -> CONNECTED (5 ms)
+[  302755] alive s4 rssi=-36 heap=48952 
+[  303495] tcp broker:1883 -> CONNECTED (3 ms)
+[  304495] tcp broker:1883 -> CONNECTED (3 ms)
+[  304755] alive s4 rssi=-36 heap=48952 
+[  305496] tcp broker:1883 -> CONNECTED (4 ms)
+[  306497] tcp broker:1883 -> CONNECTED (5 ms)
+[  306755] alive s4 rssi=-37 heap=48952 
+[  307494] tcp broker:1883 -> CONNECTED (2 ms)
+[  308494] tcp broker:1883 -> CONNECTED (2 ms)
+[  308755] alive s4 rssi=-37 heap=48952 
+[  309495] tcp broker:1883 -> CONNECTED (3 ms)
+[  310494] tcp broker:1883 -> CONNECTED (2 ms)
+[  310755] alive s4 rssi=-39 heap=48952 
+[  311495] tcp broker:1883 -> CONNECTED (3 ms)
+[  312495] tcp broker:1883 -> CONNECTED (3 ms)
+[  312755] alive s4 rssi=-36 heap=48952 
+[  313494] tcp broker:1883 -> CONNECTED (2 ms)
+[  314498] tcp broker:1883 -> CONNECTED (6 ms)
+[  314755] alive s4 rssi=-36 heap=48952 
+[  315497] tcp broker:1883 -> CONNECTED (5 ms)
+[  316494] tcp broker:1883 -> CONNECTED (2 ms)
+[  316755] alive s4 rssi=-36 heap=48952 
+[  317497] tcp broker:1883 -> CONNECTED (5 ms)
+[  318508] tcp broker:1883 -> CONNECTED (16 ms)
+[  318755] alive s4 rssi=-36 heap=48952 
+[  319501] tcp broker:1883 -> CONNECTED (9 ms)
+[  320495] tcp broker:1883 -> CONNECTED (3 ms)
+[  320755] alive s4 rssi=-37 heap=48952 
+[  321495] tcp broker:1883 -> CONNECTED (3 ms)
+[  322494] tcp broker:1883 -> CONNECTED (2 ms)
+[  322755] alive s4 rssi=-38 heap=48952 
+[  323495] tcp broker:1883 -> CONNECTED (3 ms)
+[  324496] tcp broker:1883 -> CONNECTED (4 ms)
+[  324755] alive s4 rssi=-36 heap=48952 
+[  325494] tcp broker:1883 -> CONNECTED (2 ms)
+[  326495] tcp broker:1883 -> CONNECTED (3 ms)
+[  326755] alive s4 rssi=-37 heap=48952 
+[  327495] tcp broker:1883 -> CONNECTED (3 ms)
+[  328495] tcp broker:1883 -> CONNECTED (3 ms)
+[  328755] alive s4 rssi=-36 heap=48952 
+[  329495] tcp broker:1883 -> CONNECTED (3 ms)
+[  330495] tcp broker:1883 -> CONNECTED (3 ms)
+[  330755] alive s4 rssi=-37 heap=48952 
+[  331498] tcp broker:1883 -> CONNECTED (6 ms)
+[  332495] tcp broker:1883 -> CONNECTED (3 ms)
+[  332755] alive s4 rssi=-36 heap=48952 
+[  333494] tcp broker:1883 -> CONNECTED (2 ms)
+[  334495] tcp broker:1883 -> CONNECTED (3 ms)
+[  334755] alive s4 rssi=-37 heap=48952 
+[  335494] tcp broker:1883 -> CONNECTED (2 ms)
+[  336496] tcp broker:1883 -> CONNECTED (4 ms)
+[  336755] alive s4 rssi=-37 heap=48952 
+[  337496] tcp broker:1883 -> CONNECTED (4 ms)
+[  338494] tcp broker:1883 -> CONNECTED (2 ms)
+[  338755] alive s4 rssi=-37 heap=48952 
+[  339494] tcp broker:1883 -> CONNECTED (2 ms)
+[  340495] tcp broker:1883 -> CONNECTED (3 ms)
+[  340755] alive s4 rssi=-36 heap=48952 
+[  341494] tcp broker:1883 -> CONNECTED (2 ms)
+[  342496] tcp broker:1883 -> CONNECTED (4 ms)
+[  342755] alive s4 rssi=-36 heap=48952 
+[  343494] tcp broker:1883 -> CONNECTED (2 ms)
+[  344496] tcp broker:1883 -> CONNECTED (4 ms)
+[  344755] alive s4 rssi=-36 heap=48952 
+[  345494] tcp broker:1883 -> CONNECTED (2 ms)
+[  346498] tcp broker:1883 -> CONNECTED (6 ms)
+[  346755] alive s4 rssi=-37 heap=48952 
+[  347496] tcp broker:1883 -> CONNECTED (4 ms)
+[  348498] tcp broker:1883 -> CONNECTED (6 ms)
+[  348755] alive s4 rssi=-37 heap=48952 
+[  349494] tcp broker:1883 -> CONNECTED (2 ms)
+[  350495] tcp broker:1883 -> CONNECTED (3 ms)
+[  350755] alive s4 rssi=-37 heap=48952 
+[  351495] tcp broker:1883 -> CONNECTED (3 ms)
+[  352503] tcp broker:1883 -> CONNECTED (11 ms)
+[  352755] alive s4 rssi=-37 heap=48952 
+[  353494] tcp broker:1883 -> CONNECTED (2 ms)
+[  354496] tcp broker:1883 -> CONNECTED (4 ms)
+[  354755] alive s4 rssi=-36 heap=48952 

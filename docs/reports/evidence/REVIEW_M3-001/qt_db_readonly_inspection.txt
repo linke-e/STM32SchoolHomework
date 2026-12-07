@@ -1,0 +1,13 @@
+devices      : [('stm32_001', 'online', '1.0.0')]
+sensors      : [('stm32_001', 'sensor_001', 'DHT22'), ('stm32_001', 'sensor_002', 'BH1750')]
+counts       : messages=409 values=1225 events=2 commands=1
+values cols  : ['id', 'message_id', 'device_id', 'sensor_id', 'metric_key', 'value', 'unit', 'status']
+metrics      : [('sensor_001', 'humidity_rh', '%RH', 408), ('sensor_001', 'temperature_c', 'Â°C', 408), ('sensor_002', 'illuminance_lux', 'lx', 409)]
+device_ts    : [('integer', 409)]
+telemetry    : rows=409 span=2039s seq 558..966 seq_breaks=0
+latest lux   : [(0.2,)]
+events       : [('device_status_changed', 'info', 1), ('sensor_error', 'warning', 1)]
+command cols : ['command_id', 'device_id', 'command', 'request_json', 'response_json', 'status', 'created_at_utc_ms', 'completed_at_utc_ms']
+commands     : [('140f91b8c915489aa053c874133e6dd7', 'stm32_001', 'set_sampling_interval', '{"schema_version":"1.0","message_id":"b4b1a882-52f9-4cdd-a4e6-c73028a5ca9d","timestamp_utc_ms":1796640216754,"command_id":"140f91b8c915489aa053c874133e6dd7","device_id":"stm32_001","type":"command","command":"set_sampling_interval","parameters":{"interval_ms":5000}}', '{"schema_version":"1.0","message_id":"1d0b1397-97ef-40a9-8010-69b6fb2acf5b","device_id":"stm32_001","timestamp_utc_ms":1796640214593,"gateway_uptime_ms":2339676,"type":"response","command_id":"140f91b8c915489aa053c874133e6dd7","result":"success","error_code":0,"message":"sampling interval updated","applied":{"interval_ms":5000}}', 'success', 1796640216754, 1796640216817)]
+unit hex     : [('C382C2B043',), ('255248',), ('6C78',)]
+lux stats    : [(0.0, 75.9, 0.3704156479217604)]

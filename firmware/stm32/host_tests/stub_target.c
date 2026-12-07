@@ -65,6 +65,7 @@ uint16_t stub_cap_len(void) { return cap_len; }
 
 /* ---- sensor manager stubs (hardware-free; used by command_handler) ---- */
 #include "../app/sensors/sensor.h"
+#include "../app/sensors/sensor_manager.h"
 #include "../app/app_config.h"
 
 static uint32_t g_period = APP_SAMPLING_DEFAULT_MS;
@@ -99,25 +100,73 @@ void stub_set_polluted(uint8_t on)
     fprintf(stderr, "STUB: polluted_mode=%u\n", (unsigned)polluted_mode); fflush(stderr);
 }
 
+/* CR-T01-54-A: mirror the TARGET storage layout — each sensor's sample
+ * lives INSIDE a per-sensor entry (driver pointer in front, cycle state
+ * bytes behind), so consecutive samples are NOT adjacent. On target
+ * sizeof(smgr_entry_t)=52 vs sizeof(sensor_sample_t)=44; here the entry
+ * stride is likewise != sizeof(sensor_sample_t). Any egress caller that
+ * reintroduces the CR-T01-54 bug (passing smgr_sample(0) as an array
+ * base) reads out-of-entry bytes for slot 1 — id/type become NULL and
+ * the egress gate downgrades to sensor_corrupt, which the runner case
+ * cmd_egress_identity_crt0154a asserts as failure. drv stays NULL: the
+ * correct path never dereferences it, and the buggy path trips the
+ * gate's NULL checks BEFORE any strcmp (no host fault). */
+typedef struct {
+    const sensor_driver_t *drv;
+    sensor_sample_t       last;
+    uint8_t               pending;
+    uint8_t               ever_done;
+} host_smgr_entry_t;
+
+static host_smgr_entry_t g_slots[2];
+
 const sensor_sample_t *smgr_sample(uint8_t idx)
 {
-    /* contiguous pair: msg_build_* uses s[i] array semantics over the
-     * returned base pointer, so both entries live in ONE array */
-    static sensor_sample_t pair[2];
-    pair[0] = mk_dht(); pair[1] = mk_bh_err();
+    g_slots[0].last = mk_dht();
+    g_slots[1].last = mk_bh_err();
     if (polluted_mode) {          /* pollute regardless of requested idx */
-        /* (the sample BASE is returned; msg_build_* reads s[i] across it) */
         /* simulate a stack-smashed ent[1].last (M3 finding): garbage
          * identity pointers, illegal enum, Flash-address error code —
          * readable memory so the host does not fault */
         static char g_id[7] = {(char)1,(char)7,(char)0xDA,(char)'E',
                                (char)1,(char)0xD1,0};
         static char g_ty[3] = {0x60,0x62,0};
-        pair[1].id = g_id;
-        pair[1].type = g_ty;
-        pair[1].status = (sensor_status_t)3;
-        pair[1].error_code = 0x08003664;
-        pair[1].error_message = "";
+        g_slots[1].last.id = g_id;
+        g_slots[1].last.type = g_ty;
+        g_slots[1].last.status = (sensor_status_t)3;
+        g_slots[1].last.error_code = 0x08003664;
+        g_slots[1].last.error_message = "";
     }
-    return &pair[idx];
+    return &g_slots[idx].last;
 }
+
+/* CR-T01-54: product call sites feed egress builders via the snapshot
+ * copy; stub mirrors the product contract (copy out of internal storage,
+ * pollution included). */
+uint8_t smgr_snapshot(sensor_sample_t *out, uint8_t max)
+{
+    uint8_t i;
+    uint8_t n = smgr_count();
+
+    if (n > max) {
+        n = max;
+    }
+    for (i = 0; i < n; i++) {
+        out[i] = *smgr_sample(i);
+    }
+    return n;
+}
+
+/* ---- CR-T01-54-A-2: app_main.c is compiled into the harness TU; these
+ * product entry points need host stubs. The smgr_on_* registrations are
+ * no-ops because the harness drives the app_main statics directly
+ * (EGTEL/EGSTA); smgr_boot is a no-op because smgr_sample() rebuilds
+ * both slots on every call. ---- */
+void bsp_dbg_init(void) { }
+void bsp_uart_init(void) { }
+uint8_t app_selftest_run(void) { return 0u; }   /* boot gate passes */
+void smgr_boot(void) { }
+void smgr_start(uint32_t period_ms, uint32_t now) { (void)period_ms; (void)now; }
+void smgr_service(uint32_t now) { (void)now; }
+void smgr_on_cycle_done(smgr_cycle_done_t cb) { (void)cb; }
+void smgr_on_status_changed(smgr_status_changed_t cb) { (void)cb; }

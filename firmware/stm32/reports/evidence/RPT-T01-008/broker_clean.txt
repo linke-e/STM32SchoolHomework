@@ -1,0 +1,288 @@
+- Connecting...
+✔ Connected
+- Subscribing to iot/v1/devices/+/telemetry...
+- Subscribing to iot/v1/devices/+/status...
+✔ Subscribed to iot/v1/devices/+/telemetry
+✔ Subscribed to iot/v1/devices/+/status
+received_at: 2026-12-07T08:56:41.940Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B, retain: true
+{"schema_version":"1.0","message_id":"24c91be9-ffd4-40c6-8ca4-07ef36c7f920","device_id":"stm32_001","timestamp_utc_ms":1796633778372,"gateway_uptime_ms":2640085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T08:56:45.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"a349ae38-09f5-4a0c-989f-7dd539701a05","device_id":"stm32_001","timestamp_utc_ms":1796633803175,"gateway_uptime_ms":2664888,"type":"telemetry","data":{"sequence":48,"mcu_uptime_ms":240025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:56:50.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"507390e8-6a18-447b-bc49-58c307dccb53","device_id":"stm32_001","timestamp_utc_ms":1796633808175,"gateway_uptime_ms":2669888,"type":"telemetry","data":{"sequence":49,"mcu_uptime_ms":245024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:56:55.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"1c03ed66-9f23-4361-8170-c2b3f9564ac3","device_id":"stm32_001","timestamp_utc_ms":1796633813174,"gateway_uptime_ms":2674887,"type":"telemetry","data":{"sequence":50,"mcu_uptime_ms":250024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:00.063Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e95a4664-5579-40b4-8773-698a49c1f6c3","device_id":"stm32_001","timestamp_utc_ms":1796633818174,"gateway_uptime_ms":2679887,"type":"telemetry","data":{"sequence":51,"mcu_uptime_ms":255024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:05.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"fb665990-e6a2-473a-a8f7-5056716b7b42","device_id":"stm32_001","timestamp_utc_ms":1796633823174,"gateway_uptime_ms":2684887,"type":"telemetry","data":{"sequence":52,"mcu_uptime_ms":260024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:10.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"691fed9d-73ec-427e-931c-a809ed6d300e","device_id":"stm32_001","timestamp_utc_ms":1796633828174,"gateway_uptime_ms":2689887,"type":"telemetry","data":{"sequence":53,"mcu_uptime_ms":265025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:15.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"bf1a5f1d-e133-4aea-9d3c-e66b2f4bb217","device_id":"stm32_001","timestamp_utc_ms":1796633833173,"gateway_uptime_ms":2694886,"type":"telemetry","data":{"sequence":54,"mcu_uptime_ms":270025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:20.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"c9537cc0-0020-4248-9e4c-fed8b327d65d","device_id":"stm32_001","timestamp_utc_ms":1796633838173,"gateway_uptime_ms":2699886,"type":"telemetry","data":{"sequence":55,"mcu_uptime_ms":275025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:20.259Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"50a8b1fb-1777-4d5a-84f9-3bc1ff37fa55","device_id":"stm32_001","timestamp_utc_ms":1796633838372,"gateway_uptime_ms":2700085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T08:57:25.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"5d2955f1-78d7-4069-a992-22e148610c15","device_id":"stm32_001","timestamp_utc_ms":1796633843173,"gateway_uptime_ms":2704886,"type":"telemetry","data":{"sequence":56,"mcu_uptime_ms":280024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:30.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e6b00691-bfc8-4b33-9d9a-d1d3940dd562","device_id":"stm32_001","timestamp_utc_ms":1796633848173,"gateway_uptime_ms":2709886,"type":"telemetry","data":{"sequence":57,"mcu_uptime_ms":285024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:35.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"49ed2a61-1246-485a-b615-079f90e0d29d","device_id":"stm32_001","timestamp_utc_ms":1796633853172,"gateway_uptime_ms":2714885,"type":"telemetry","data":{"sequence":58,"mcu_uptime_ms":290025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:40.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"24ba0805-d1c2-4451-82e2-b8a80aae84ba","device_id":"stm32_001","timestamp_utc_ms":1796633858172,"gateway_uptime_ms":2719885,"type":"telemetry","data":{"sequence":59,"mcu_uptime_ms":295024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:45.075Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"0f651414-1008-4c86-a18e-9cecc5c3e8b4","device_id":"stm32_001","timestamp_utc_ms":1796633863187,"gateway_uptime_ms":2724900,"type":"telemetry","data":{"sequence":60,"mcu_uptime_ms":300031,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:50.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"69e473f0-d887-407d-a3b2-a948a1e8255f","device_id":"stm32_001","timestamp_utc_ms":1796633868172,"gateway_uptime_ms":2729885,"type":"telemetry","data":{"sequence":61,"mcu_uptime_ms":305024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:57:55.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"9e5260ae-466d-4cec-add4-6c0aa7d20187","device_id":"stm32_001","timestamp_utc_ms":1796633873171,"gateway_uptime_ms":2734884,"type":"telemetry","data":{"sequence":62,"mcu_uptime_ms":310024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:00.063Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"1a11db57-95c9-4d18-af8b-1bfdbd2fa833","device_id":"stm32_001","timestamp_utc_ms":1796633878171,"gateway_uptime_ms":2739884,"type":"telemetry","data":{"sequence":63,"mcu_uptime_ms":315024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:05.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"56f954be-9336-45ae-8d74-477291d7628c","device_id":"stm32_001","timestamp_utc_ms":1796633883171,"gateway_uptime_ms":2744883,"type":"telemetry","data":{"sequence":64,"mcu_uptime_ms":320024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:10.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"65168d25-2b53-425b-b61a-07f441fd344d","device_id":"stm32_001","timestamp_utc_ms":1796633888171,"gateway_uptime_ms":2749883,"type":"telemetry","data":{"sequence":65,"mcu_uptime_ms":325024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:15.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"c343f82b-7491-4f66-85ae-1598580b54d7","device_id":"stm32_001","timestamp_utc_ms":1796633893170,"gateway_uptime_ms":2754883,"type":"telemetry","data":{"sequence":66,"mcu_uptime_ms":330024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:20.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"ee2c8b72-58e6-4a79-b451-b8d96d79349f","device_id":"stm32_001","timestamp_utc_ms":1796633898170,"gateway_uptime_ms":2759883,"type":"telemetry","data":{"sequence":67,"mcu_uptime_ms":335025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.3,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:20.262Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"2e6d97ef-4ec2-49bf-b598-b24e1f4d2b0b","device_id":"stm32_001","timestamp_utc_ms":1796633898372,"gateway_uptime_ms":2760085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T08:58:25.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"c97dbf94-0744-4307-8261-27e205bb039c","device_id":"stm32_001","timestamp_utc_ms":1796633903170,"gateway_uptime_ms":2764882,"type":"telemetry","data":{"sequence":68,"mcu_uptime_ms":340024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:30.063Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"a319b3ac-345a-42df-96e3-e3e4fd90b4c9","device_id":"stm32_001","timestamp_utc_ms":1796633908170,"gateway_uptime_ms":2769882,"type":"telemetry","data":{"sequence":69,"mcu_uptime_ms":345024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:35.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"fda68fff-d0c6-472e-8d80-674dcdea21d6","device_id":"stm32_001","timestamp_utc_ms":1796633913169,"gateway_uptime_ms":2774882,"type":"telemetry","data":{"sequence":70,"mcu_uptime_ms":350024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:40.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"5f0ef85d-520c-4bf5-ab54-e0e05bc7f28e","device_id":"stm32_001","timestamp_utc_ms":1796633918169,"gateway_uptime_ms":2779882,"type":"telemetry","data":{"sequence":71,"mcu_uptime_ms":355024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:45.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"f1fc4d6c-9aad-428a-822e-f4a62093d0f4","device_id":"stm32_001","timestamp_utc_ms":1796633923169,"gateway_uptime_ms":2784881,"type":"telemetry","data":{"sequence":72,"mcu_uptime_ms":360024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:50.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"747ac37b-57a4-43b0-abbf-bdd04d91988c","device_id":"stm32_001","timestamp_utc_ms":1796633928169,"gateway_uptime_ms":2789881,"type":"telemetry","data":{"sequence":73,"mcu_uptime_ms":365024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:58:55.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"5e974c6a-865f-4ad7-bb19-277e90641a5e","device_id":"stm32_001","timestamp_utc_ms":1796633933168,"gateway_uptime_ms":2794881,"type":"telemetry","data":{"sequence":74,"mcu_uptime_ms":370024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:00.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"d5d1ea4a-3ba7-4369-a93d-24c564ecf1ac","device_id":"stm32_001","timestamp_utc_ms":1796633938168,"gateway_uptime_ms":2799881,"type":"telemetry","data":{"sequence":75,"mcu_uptime_ms":375024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:05.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"564365e2-8d17-4779-a03d-515efadcbb35","device_id":"stm32_001","timestamp_utc_ms":1796633943168,"gateway_uptime_ms":2804881,"type":"telemetry","data":{"sequence":76,"mcu_uptime_ms":380024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:10.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e3420c3e-b9c1-46d7-a0f2-d608d829aacc","device_id":"stm32_001","timestamp_utc_ms":1796633948168,"gateway_uptime_ms":2809880,"type":"telemetry","data":{"sequence":77,"mcu_uptime_ms":385024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:15.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"3faec6b9-a692-4284-99cc-1a419207ef55","device_id":"stm32_001","timestamp_utc_ms":1796633953167,"gateway_uptime_ms":2814880,"type":"telemetry","data":{"sequence":78,"mcu_uptime_ms":390024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:20.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"1c1077d3-80af-4600-83a1-ba73302bc3e2","device_id":"stm32_001","timestamp_utc_ms":1796633958167,"gateway_uptime_ms":2819880,"type":"telemetry","data":{"sequence":79,"mcu_uptime_ms":395024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:20.265Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"f2e1770a-6bd4-4925-96ef-ea0f985a52dd","device_id":"stm32_001","timestamp_utc_ms":1796633958372,"gateway_uptime_ms":2820085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T08:59:25.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"ca866a79-b243-4cf7-b79e-3b28eef1551f","device_id":"stm32_001","timestamp_utc_ms":1796633963167,"gateway_uptime_ms":2824879,"type":"telemetry","data":{"sequence":80,"mcu_uptime_ms":400024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:30.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"72bc401c-eb2b-4717-90d7-fe5efc57ef2d","device_id":"stm32_001","timestamp_utc_ms":1796633968167,"gateway_uptime_ms":2829879,"type":"telemetry","data":{"sequence":81,"mcu_uptime_ms":405024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:35.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"67fac246-dc83-4810-859c-89efe8564f5f","device_id":"stm32_001","timestamp_utc_ms":1796633973166,"gateway_uptime_ms":2834879,"type":"telemetry","data":{"sequence":82,"mcu_uptime_ms":410024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:40.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"eae69d05-eeac-43d5-b826-204c1b53b259","device_id":"stm32_001","timestamp_utc_ms":1796633978166,"gateway_uptime_ms":2839879,"type":"telemetry","data":{"sequence":83,"mcu_uptime_ms":415024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:45.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"ce95e71c-414f-42ae-be41-125c61de4a92","device_id":"stm32_001","timestamp_utc_ms":1796633983166,"gateway_uptime_ms":2844878,"type":"telemetry","data":{"sequence":84,"mcu_uptime_ms":420024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:50.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e082bc42-3c97-40b2-b818-0d94ed5b63cd","device_id":"stm32_001","timestamp_utc_ms":1796633988165,"gateway_uptime_ms":2849878,"type":"telemetry","data":{"sequence":85,"mcu_uptime_ms":425024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T08:59:55.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e8b9db4c-8193-4834-97d2-d10e631ad84d","device_id":"stm32_001","timestamp_utc_ms":1796633993165,"gateway_uptime_ms":2854878,"type":"telemetry","data":{"sequence":86,"mcu_uptime_ms":430024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:00.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"e0dd4bf9-4a1d-460f-8655-41a2b02fcbbd","device_id":"stm32_001","timestamp_utc_ms":1796633998165,"gateway_uptime_ms":2859878,"type":"telemetry","data":{"sequence":87,"mcu_uptime_ms":435024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:05.063Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"4b8d8631-4a21-47dc-aa90-0eeda8704c60","device_id":"stm32_001","timestamp_utc_ms":1796634003164,"gateway_uptime_ms":2864877,"type":"telemetry","data":{"sequence":88,"mcu_uptime_ms":440024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:10.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"2fad4384-bf7b-40ee-883f-ae5aca39e648","device_id":"stm32_001","timestamp_utc_ms":1796634008164,"gateway_uptime_ms":2869877,"type":"telemetry","data":{"sequence":89,"mcu_uptime_ms":445024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:15.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"7cd0b16e-46ba-42f1-9d97-23f22f76f32b","device_id":"stm32_001","timestamp_utc_ms":1796634013164,"gateway_uptime_ms":2874877,"type":"telemetry","data":{"sequence":90,"mcu_uptime_ms":450024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:20.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"ddc43578-22ce-46e9-8eb2-cd285a5d0ba2","device_id":"stm32_001","timestamp_utc_ms":1796634018164,"gateway_uptime_ms":2879877,"type":"telemetry","data":{"sequence":91,"mcu_uptime_ms":455024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:20.268Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"1c686104-53d5-437c-b325-f8518cf8516b","device_id":"stm32_001","timestamp_utc_ms":1796634018372,"gateway_uptime_ms":2880085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T09:00:25.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"8e929403-7e6c-4890-bfd0-9b8bbe2e2ded","device_id":"stm32_001","timestamp_utc_ms":1796634023163,"gateway_uptime_ms":2884876,"type":"telemetry","data":{"sequence":92,"mcu_uptime_ms":460024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:30.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"25ff1253-1a8f-4ba0-bd09-ec3d2c598795","device_id":"stm32_001","timestamp_utc_ms":1796634028163,"gateway_uptime_ms":2889876,"type":"telemetry","data":{"sequence":93,"mcu_uptime_ms":465024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:35.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"edc8ba44-5e39-4dd2-a059-dbfd83119863","device_id":"stm32_001","timestamp_utc_ms":1796634033163,"gateway_uptime_ms":2894876,"type":"telemetry","data":{"sequence":94,"mcu_uptime_ms":470024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:40.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"79ee6344-a09a-485e-87a6-e443e61c8950","device_id":"stm32_001","timestamp_utc_ms":1796634038163,"gateway_uptime_ms":2899876,"type":"telemetry","data":{"sequence":95,"mcu_uptime_ms":475024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:45.058Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"26cc47d6-1d57-4d66-8a0d-f34c6a1a73a5","device_id":"stm32_001","timestamp_utc_ms":1796634043162,"gateway_uptime_ms":2904875,"type":"telemetry","data":{"sequence":96,"mcu_uptime_ms":480024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:50.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"3207ba3b-e9b4-47d7-b0e8-dd8c621500bc","device_id":"stm32_001","timestamp_utc_ms":1796634048162,"gateway_uptime_ms":2909875,"type":"telemetry","data":{"sequence":97,"mcu_uptime_ms":485024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:00:55.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"a0517fe2-cd78-498a-8571-68d59fff5b7b","device_id":"stm32_001","timestamp_utc_ms":1796634053162,"gateway_uptime_ms":2914875,"type":"telemetry","data":{"sequence":98,"mcu_uptime_ms":490024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:00.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 486B
+{"schema_version":"1.0","message_id":"5e387cb6-56b5-4513-a6f7-4c32a5156dbb","device_id":"stm32_001","timestamp_utc_ms":1796634058162,"gateway_uptime_ms":2919875,"type":"telemetry","data":{"sequence":99,"mcu_uptime_ms":495024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:05.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"3615bd6f-c58f-4a3c-8477-244785ef224f","device_id":"stm32_001","timestamp_utc_ms":1796634063161,"gateway_uptime_ms":2924874,"type":"telemetry","data":{"sequence":100,"mcu_uptime_ms":500024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:10.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"942af6da-d0cb-4a29-96ba-112dc3fde2b0","device_id":"stm32_001","timestamp_utc_ms":1796634068162,"gateway_uptime_ms":2929874,"type":"telemetry","data":{"sequence":101,"mcu_uptime_ms":505024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:15.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"4d6f7e70-6a26-4f20-a53f-54448e260767","device_id":"stm32_001","timestamp_utc_ms":1796634073161,"gateway_uptime_ms":2934874,"type":"telemetry","data":{"sequence":102,"mcu_uptime_ms":510024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.3}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:20.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"9bfb11ff-e0d5-477c-b163-1ccec18e43ad","device_id":"stm32_001","timestamp_utc_ms":1796634078161,"gateway_uptime_ms":2939874,"type":"telemetry","data":{"sequence":103,"mcu_uptime_ms":515024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.3}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:20.271Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"97bf6338-d6f6-4acb-8cb8-aa4dbf8fbd97","device_id":"stm32_001","timestamp_utc_ms":1796634078372,"gateway_uptime_ms":2940085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T09:01:25.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"80e433b8-f429-479f-b21a-b9ebdb3f6630","device_id":"stm32_001","timestamp_utc_ms":1796634083160,"gateway_uptime_ms":2944873,"type":"telemetry","data":{"sequence":104,"mcu_uptime_ms":520024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:30.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"a04fdf28-018c-486b-9c6a-5fd412571c90","device_id":"stm32_001","timestamp_utc_ms":1796634088160,"gateway_uptime_ms":2949873,"type":"telemetry","data":{"sequence":105,"mcu_uptime_ms":525024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:35.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"39909de0-6e38-4e8e-ab96-f6e1d2ba618d","device_id":"stm32_001","timestamp_utc_ms":1796634093160,"gateway_uptime_ms":2954873,"type":"telemetry","data":{"sequence":106,"mcu_uptime_ms":530024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:40.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"1eee7840-fd70-4861-ac7f-7a2b7088e86d","device_id":"stm32_001","timestamp_utc_ms":1796634098160,"gateway_uptime_ms":2959873,"type":"telemetry","data":{"sequence":107,"mcu_uptime_ms":535024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:45.058Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"3b067d1c-f24d-4505-9580-d36c3c4d92db","device_id":"stm32_001","timestamp_utc_ms":1796634103159,"gateway_uptime_ms":2964872,"type":"telemetry","data":{"sequence":108,"mcu_uptime_ms":540024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:50.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"29c8f8eb-48fe-446c-9bf1-1d401082f46e","device_id":"stm32_001","timestamp_utc_ms":1796634108159,"gateway_uptime_ms":2969872,"type":"telemetry","data":{"sequence":109,"mcu_uptime_ms":545024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:01:55.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"80a39255-6dbf-4484-a8a6-ece84e5deda8","device_id":"stm32_001","timestamp_utc_ms":1796634113159,"gateway_uptime_ms":2974872,"type":"telemetry","data":{"sequence":110,"mcu_uptime_ms":550024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:00.061Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"eff08648-730b-4b5a-ad0d-d6e516d5e655","device_id":"stm32_001","timestamp_utc_ms":1796634118159,"gateway_uptime_ms":2979872,"type":"telemetry","data":{"sequence":111,"mcu_uptime_ms":555024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:05.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"ccd90bf2-ca5e-4f63-b8f7-dd71e15e176b","device_id":"stm32_001","timestamp_utc_ms":1796634123158,"gateway_uptime_ms":2984871,"type":"telemetry","data":{"sequence":112,"mcu_uptime_ms":560024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:10.062Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"558d43f3-61cd-4ead-8061-3d4e1807c4c4","device_id":"stm32_001","timestamp_utc_ms":1796634128158,"gateway_uptime_ms":2989871,"type":"telemetry","data":{"sequence":113,"mcu_uptime_ms":565024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:15.058Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"6c39c5fb-52e2-4e93-98e8-d2686ef2fe20","device_id":"stm32_001","timestamp_utc_ms":1796634133158,"gateway_uptime_ms":2994871,"type":"telemetry","data":{"sequence":114,"mcu_uptime_ms":570024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:20.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"261e9144-62cd-4183-ba68-898c20d79a24","device_id":"stm32_001","timestamp_utc_ms":1796634138158,"gateway_uptime_ms":2999871,"type":"telemetry","data":{"sequence":115,"mcu_uptime_ms":575024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:20.275Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"1919b655-1ea8-49e8-a6c5-a8cd609c9b99","device_id":"stm32_001","timestamp_utc_ms":1796634138372,"gateway_uptime_ms":3000085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-36,"broker_connected":true}}
+
+received_at: 2026-12-07T09:02:25.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"ff2e5d51-5c5d-4264-a0ed-ca046e2567a9","device_id":"stm32_001","timestamp_utc_ms":1796634143157,"gateway_uptime_ms":3004870,"type":"telemetry","data":{"sequence":116,"mcu_uptime_ms":580024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:30.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"c48c0968-d612-41ac-90e2-ea4d5e3c3536","device_id":"stm32_001","timestamp_utc_ms":1796634148157,"gateway_uptime_ms":3009870,"type":"telemetry","data":{"sequence":117,"mcu_uptime_ms":585024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:35.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"b7670601-92a8-4fd3-86dd-c0ad1605cc6f","device_id":"stm32_001","timestamp_utc_ms":1796634153157,"gateway_uptime_ms":3014870,"type":"telemetry","data":{"sequence":118,"mcu_uptime_ms":590024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:40.064Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"65a843fb-a9de-4b1e-a7a0-6af317db2d76","device_id":"stm32_001","timestamp_utc_ms":1796634158157,"gateway_uptime_ms":3019870,"type":"telemetry","data":{"sequence":119,"mcu_uptime_ms":595024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:45.076Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"a2a3c00b-51f6-430c-ba00-feed0c026c45","device_id":"stm32_001","timestamp_utc_ms":1796634163172,"gateway_uptime_ms":3024884,"type":"telemetry","data":{"sequence":120,"mcu_uptime_ms":600031,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:50.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"a67048bd-4a36-49e8-9095-954c102f4657","device_id":"stm32_001","timestamp_utc_ms":1796634168156,"gateway_uptime_ms":3029869,"type":"telemetry","data":{"sequence":121,"mcu_uptime_ms":605024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.7}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:02:55.058Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"7e02a5be-7d83-4b0c-843a-6541a5c029e5","device_id":"stm32_001","timestamp_utc_ms":1796634173156,"gateway_uptime_ms":3034868,"type":"telemetry","data":{"sequence":122,"mcu_uptime_ms":610024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.6}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:00.058Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"e4551828-407c-4277-82b4-67c4237f2ad3","device_id":"stm32_001","timestamp_utc_ms":1796634178156,"gateway_uptime_ms":3039869,"type":"telemetry","data":{"sequence":123,"mcu_uptime_ms":615024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.7}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:05.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"786a6713-b88e-4445-a324-7616c2d1862c","device_id":"stm32_001","timestamp_utc_ms":1796634183155,"gateway_uptime_ms":3044868,"type":"telemetry","data":{"sequence":124,"mcu_uptime_ms":620024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:10.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"7ff62daa-4621-46e4-9a02-71494f4cff28","device_id":"stm32_001","timestamp_utc_ms":1796634188155,"gateway_uptime_ms":3049868,"type":"telemetry","data":{"sequence":125,"mcu_uptime_ms":625024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:15.059Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"cf74d3b1-7b66-428a-8383-0e3521ea0db9","device_id":"stm32_001","timestamp_utc_ms":1796634193155,"gateway_uptime_ms":3054868,"type":"telemetry","data":{"sequence":126,"mcu_uptime_ms":630024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:20.060Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"10817c20-1095-4fdb-97d4-4b46e77c7347","device_id":"stm32_001","timestamp_utc_ms":1796634198155,"gateway_uptime_ms":3059868,"type":"telemetry","data":{"sequence":127,"mcu_uptime_ms":635024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.3}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:20.277Z, topic: iot/v1/devices/stm32_001/status, qos: 0, size: 274B
+{"schema_version":"1.0","message_id":"9ac5105d-c2bb-441f-8ef7-15d225895767","device_id":"stm32_001","timestamp_utc_ms":1796634198372,"gateway_uptime_ms":3060085,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-37,"broker_connected":true}}
+
+received_at: 2026-12-07T09:03:25.527Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 487B
+{"schema_version":"1.0","message_id":"2675f788-9c12-41c7-9b58-396ae85c72f3","device_id":"stm32_001","timestamp_utc_ms":1796634203622,"gateway_uptime_ms":3065334,"type":"telemetry","data":{"sequence":128,"mcu_uptime_ms":640024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.3}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:30.799Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 483B
+{"schema_version":"1.0","message_id":"8079d36c-baad-468c-ac11-398e1a206046","device_id":"stm32_001","timestamp_utc_ms":1796634208894,"gateway_uptime_ms":3070607,"type":"telemetry","data":{"sequence":1,"mcu_uptime_ms":5023,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:35.799Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 484B
+{"schema_version":"1.0","message_id":"9e3c8c99-675c-479d-aeec-40eabb263cff","device_id":"stm32_001","timestamp_utc_ms":1796634213893,"gateway_uptime_ms":3075606,"type":"telemetry","data":{"sequence":2,"mcu_uptime_ms":10023,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:40.798Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 484B
+{"schema_version":"1.0","message_id":"b6bb4b5d-8f6c-45fc-b8e1-61dfd0b174e6","device_id":"stm32_001","timestamp_utc_ms":1796634218893,"gateway_uptime_ms":3080606,"type":"telemetry","data":{"sequence":3,"mcu_uptime_ms":15023,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:45.798Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 484B
+{"schema_version":"1.0","message_id":"f1ccc826-29dd-45f7-9752-9b9e5a3b8c46","device_id":"stm32_001","timestamp_utc_ms":1796634223893,"gateway_uptime_ms":3085606,"type":"telemetry","data":{"sequence":4,"mcu_uptime_ms":20023,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+
+received_at: 2026-12-07T09:03:50.799Z, topic: iot/v1/devices/stm32_001/telemetry, qos: 0, size: 484B
+{"schema_version":"1.0","message_id":"6ab0d665-7b62-4a9e-91c0-2fc1db3e4325","device_id":"stm32_001","timestamp_utc_ms":1796634228893,"gateway_uptime_ms":3090606,"type":"telemetry","data":{"sequence":5,"mcu_uptime_ms":25023,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":43.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"unavailable","error_code":2003,"error_message":"not detected","values":{}}]}}
+

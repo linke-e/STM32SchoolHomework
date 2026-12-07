@@ -1,0 +1,144 @@
+Mappers.cpp sha256(before) = bbf8889b56df93987bd757c74124b19b7d53bf39b71050d509e27d20bc6fbbe6
+
+[counterexample] rebuild rc=0 compile_errors=0  ctest rc=8
+
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 2: tst_repository
+1/2 Test #2: tst_repository ...................***Failed    1.01 sec
+********* Start testing of TestRepository *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+PASS   : TestRepository::initTestCase()
+2026-12-07T12:17:05.130Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-VBdofr/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.134Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.135Z INFO  [7630] infra: db connection opened: conn_1_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb005_message_id_idempotent()
+2026-12-07T12:17:05.154Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-ayuClD/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.158Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.159Z INFO  [7630] infra: db connection opened: conn_2_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb006_upsert_auto_register()
+2026-12-07T12:17:05.179Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-jgCJyo/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.184Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.185Z INFO  [7630] infra: db connection opened: conn_3_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb007_only_ok_values()
+2026-12-07T12:17:05.203Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-rCHdpE/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.206Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.207Z INFO  [7630] infra: db connection opened: conn_4_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb008_out_of_range_rejected_per_metric()
+2026-12-07T12:17:05.225Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-LHcLOH/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.229Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.230Z INFO  [7630] infra: db connection opened: conn_5_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb009_null_timestamp()
+2026-12-07T12:17:05.247Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-xOjgMm/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.251Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.252Z INFO  [7630] infra: db connection opened: conn_6_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb010_transaction_atomicity()
+2026-12-07T12:17:05.270Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-zzCpdl/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.274Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.275Z INFO  [7630] infra: db connection opened: conn_7_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb011_forced_limit()
+2026-12-07T12:17:05.864Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-MiXsUP/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.868Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.869Z INFO  [7630] infra: db connection opened: conn_8_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb013_command_lifecycle()
+2026-12-07T12:17:05.888Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-ZLZFSc/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.892Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.893Z INFO  [7630] infra: db connection opened: conn_9_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb014_event_severity_closed_enum()
+2026-12-07T12:17:05.911Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-RBFfbp/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.914Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.915Z INFO  [7630] infra: db connection opened: conn_10_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb015_two_devices_same_sensor()
+2026-12-07T12:17:05.932Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-TysEtc/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.937Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.937Z INFO  [7630] infra: db connection opened: conn_11_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb017_status_not_deduplicated()
+2026-12-07T12:17:05.955Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-wkKsVf/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.959Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.960Z INFO  [7630] infra: db connection opened: conn_12_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb018_sensor_error_event_rate_limited()
+2026-12-07T12:17:05.976Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-tDzYNE/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:05.980Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:05.982Z INFO  [7630] infra: db connection opened: conn_13_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::tvdb019_value_device_fk_enforced()
+2026-12-07T12:17:05.998Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-xDnnmJ/t.db.backup-20261207T121705Z-v0.sqlite
+2026-12-07T12:17:06.002Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:06.003Z INFO  [7630] infra: db connection opened: conn_14_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::last_seen_updated_by_response_path()
+2026-12-07T12:17:06.020Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-XqAnsR/t.db.backup-20261207T121706Z-v0.sqlite
+2026-12-07T12:17:06.023Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:06.024Z INFO  [7630] infra: db connection opened: conn_15_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+PASS   : TestRepository::device_timestamp_null_and_value()
+2026-12-07T12:17:06.041Z INFO  [7630] infra: Ǩ��ǰ�������: C:/Windows/tst_repository-kbaRFk/t.db.backup-20261207T121706Z-v0.sqlite
+2026-12-07T12:17:06.045Z INFO  [7630] infra: Ǩ�� 0 �� 1 ���
+2026-12-07T12:17:06.047Z INFO  [7630] infra: db connection opened: conn_16_test_Qt mainThread-   1678264689536 (thread Qt mainThread-   1678264689536)
+FAIL!  : TestRepository::metric_unit_utf8_in_db() Compared values are not the same
+   Actual   (q.value(0).toString()): "\u00C2\u00B0C"
+   Expected (QStringLiteral("°C")): "\u00B0C"
+D:\BuildRequire\qtapp_src\tests\tst_repository.cpp(787) : failure location
+PASS   : TestRepository::cleanupTestCase()
+Totals: 17 passed, 1 failed, 0 skipped, 0 blacklisted, 970ms
+********* Finished testing of TestRepository *********
+
+    Start 3: tst_protocol_validation
+2/2 Test #3: tst_protocol_validation ..........***Failed    0.12 sec
+********* Start testing of TestProtocolValidation *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+PASS   : TestProtocolValidation::initTestCase()
+PASS   : TestProtocolValidation::strict_json_integer_literals()
+PASS   : TestProtocolValidation::strict_json_rejects()
+PASS   : TestProtocolValidation::strict_json_utf8_and_depth()
+PASS   : TestProtocolValidation::id_and_message_id_exact_match()
+PASS   : TestProtocolValidation::schema_version_rules()
+PASS   : TestProtocolValidation::telemetry_error_code_symmetry()
+PASS   : TestProtocolValidation::status_firmware_and_rssi_keys_required()
+PASS   : TestProtocolValidation::event_severity_must_equal_registry()
+PASS   : TestProtocolValidation::uint32_width_enforced()
+QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-018" NOT_APPLICABLE to Qt layer (ESP-side)
+QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-020" NOT_APPLICABLE to Qt layer (ESP-side)
+QDEBUG : TestProtocolValidation::replay_tv_mqtt() "TV-MQTT-037" NOT_APPLICABLE to Qt layer (ESP-side)
+QDEBUG : TestProtocolValidation::replay_tv_mqtt() TV-MQTT 1.2.0 replay: vectors= 37 replayed= 57 not_applicable= 4
+PASS   : TestProtocolValidation::replay_tv_mqtt()
+PASS   : TestProtocolValidation::query_response_data_structure()
+PASS   : TestProtocolValidation::dedup_device_scoped()
+PASS   : TestProtocolValidation::rate_limiter_window_boundary()
+PASS   : TestProtocolValidation::sequence_wrap_and_gaps()
+PASS   : TestProtocolValidation::command_envelope_build_and_mirror()
+PASS   : TestProtocolValidation::topic_manager_parse_and_filters()
+PASS   : TestProtocolValidation::device_timestamp_mapping()
+FAIL!  : TestProtocolValidation::metric_unit_is_utf8_degree_celsius() Compared values are not the same
+   Actual   (tempUnit)             : "\u00C2\u00B0C"
+   Expected (QStringLiteral("°C")): "\u00B0C"
+D:\BuildRequire\qtapp_src\tests\tst_protocol_validation.cpp(1057) : failure location
+PASS   : TestProtocolValidation::cleanupTestCase()
+Totals: 19 passed, 1 failed, 0 skipped, 0 blacklisted, 28ms
+********* Finished testing of TestProtocolValidation *********
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   1.14 sec
+
+The following tests FAILED:
+	  2 - tst_repository (Failed)
+	  3 - tst_protocol_validation (Failed)
+Errors while running CTest
+
+
+[restore] rebuild rc=0 compile_errors=0  ctest rc=0
+
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 2: tst_repository
+1/2 Test #2: tst_repository ...................   Passed    1.04 sec
+    Start 3: tst_protocol_validation
+2/2 Test #3: tst_protocol_validation ..........   Passed    0.13 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.18 sec
+
+
+Mappers.cpp sha256(after restore) = bbf8889b56df93987bd757c74124b19b7d53bf39b71050d509e27d20bc6fbbe6
+
+RESTORE_IDENTICAL = True

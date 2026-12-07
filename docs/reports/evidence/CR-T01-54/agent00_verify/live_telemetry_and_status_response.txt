@@ -1,0 +1,22 @@
+TELEMETRY frames captured: 6
+  seq=269 gw_up=4410538 mcu_up=1345023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 43.8}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+  seq=270 gw_up=4415537 mcu_up=1350023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 43.8}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+  seq=271 gw_up=4420537 mcu_up=1355023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 43.8}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+  seq=272 gw_up=4425537 mcu_up=1360023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.0, 'humidity_rh': 43.9}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+  seq=273 gw_up=4430536 mcu_up=1365023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 44.0}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+  seq=274 gw_up=4435536 mcu_up=1370023
+     sensor_id=sensor_001 type=DHT22 status=ok error_code=None values={'temperature_c': 17.1, 'humidity_rh': 44.0}
+     sensor_id=sensor_002 type=BH1750 status=unavailable error_code=2003 values={}
+COMMAND sent: True command_id= a00stat-68f449
+RESPONSE: {"schema_version": "1.0", "message_id": "ab1db9a1-e6bf-4ecc-9494-2d81c7dbf3aa", "device_id": "stm32_001", "timestamp_utc_ms": 1796635554895, "gateway_uptime_ms": 4416593, "type": "response", "command_id": "a00stat-68f449", "result": "success", "error_code": 0, "message": "ok", "data": {"mcu_uptime_ms": 1351083, "sensors": [{"sensor_id": "sensor_001", "sensor_type": "DHT22", "status": "ok", "error_code": 0}, {"sensor_id": "sensor_002", "sensor_type": "BH1750", "status": "unavailable", "error_code": 2003, "error_message": "not detected"}]}}
+EVENTS: []

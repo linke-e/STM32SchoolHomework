@@ -1,0 +1,25 @@
+# qt_app DB 快照（§3-8 证据，Agent 06 导出于 2026-12-07 18:57:34）
+
+{
+ "devices": 1,
+ "sensors": 2,
+ "telemetry_messages": 211,
+ "telemetry_values": 631,
+ "device_events": 2,
+ "command_history": 1,
+ "devices_rows": [
+  "('stm32_001', 'stm32_001', 'online', '1.0.0', 1796641051835, 1796640002112, 1796641051835)"
+ ],
+ "sensors_rows": [
+  "('stm32_001', 'sensor_001', 'DHT22', 'sensor_001', 1)",
+  "('stm32_001', 'sensor_002', 'BH1750', 'sensor_002', 1)"
+ ],
+ "command_rows": [
+  "('140f91b8c915489aa053c874133e6dd7', 'set_sampling_interval', 'success', 1796640216754, 1796640216817)"
+ ],
+ "latest_values": [
+  "('sensor_002', 'illuminance_lux', 0.2, 'lx')",
+  "('sensor_001', 'humidity_rh', 42.5, '%RH')",
+  "('sensor_001', 'temperature_c', 17.2, 'Â°C')"
+ ]
+}

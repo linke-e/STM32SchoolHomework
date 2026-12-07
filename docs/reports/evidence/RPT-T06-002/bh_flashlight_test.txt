@@ -1,0 +1,66 @@
+T0 connected_at=2026-12-07T10:04:50.352+00:00 connected=True
+subscribed (granted=[1, 1, 1, 1])
+1796638022.6 | status | online | gw_up=120084
+1796638023.6 | telemetry | seq=162 gw_up=146210
+  DATA {"schema_version":"1.0","message_id":"56c00d9f-d8b4-4ca3-9f02-f4a97e12f20b","device_id":"stm32_001","timestamp_utc_ms":1796638021127,"gateway_uptime_ms":146210,"type":"telemetry","data":{"sequence":162,"mcu_uptime_ms":810024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.5}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638028.6 | telemetry | seq=163 gw_up=151210
+  DATA {"schema_version":"1.0","message_id":"ba0e6a7c-d3ce-4560-8e6e-6fa22d046acc","device_id":"stm32_001","timestamp_utc_ms":1796638026128,"gateway_uptime_ms":151210,"type":"telemetry","data":{"sequence":163,"mcu_uptime_ms":815025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":44.6}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":56.1}}]}}
+1796638033.7 | telemetry | seq=164 gw_up=156210
+  DATA {"schema_version":"1.0","message_id":"85aa6ead-943c-4491-a515-aa004f577d40","device_id":"stm32_001","timestamp_utc_ms":1796638031127,"gateway_uptime_ms":156210,"type":"telemetry","data":{"sequence":164,"mcu_uptime_ms":820024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":45.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":21.7}}]}}
+1796638038.7 | telemetry | seq=165 gw_up=161210
+  DATA {"schema_version":"1.0","message_id":"b2bf4614-eb4c-4e1d-8d1a-65ce1f597f5b","device_id":"stm32_001","timestamp_utc_ms":1796638036127,"gateway_uptime_ms":161210,"type":"telemetry","data":{"sequence":165,"mcu_uptime_ms":825024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":45.3}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":281.0}}]}}
+1796638043.7 | telemetry | seq=166 gw_up=166209
+  DATA {"schema_version":"1.0","message_id":"46cfde83-49e1-468b-8d85-f8fdd707b950","device_id":"stm32_001","timestamp_utc_ms":1796638041126,"gateway_uptime_ms":166209,"type":"telemetry","data":{"sequence":166,"mcu_uptime_ms":830024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":45.7}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":161.7}}]}}
+1796638048.8 | telemetry | seq=167 gw_up=171210
+  DATA {"schema_version":"1.0","message_id":"5d46cfaf-7381-439e-8f47-a928d255362a","device_id":"stm32_001","timestamp_utc_ms":1796638046127,"gateway_uptime_ms":171210,"type":"telemetry","data":{"sequence":167,"mcu_uptime_ms":835024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.2,"humidity_rh":45.8}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":168.1}}]}}
+1796638051.8 | [progress] tel=6 events=0 status=1 buf=0B
+1796638053.8 | telemetry | seq=168 gw_up=176209
+  DATA {"schema_version":"1.0","message_id":"77f2ee51-0761-4bd6-932a-df4d0b3f142a","device_id":"stm32_001","timestamp_utc_ms":1796638051126,"gateway_uptime_ms":176209,"type":"telemetry","data":{"sequence":168,"mcu_uptime_ms":840025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638057.9 | status | online | gw_up=180084
+1796638058.9 | telemetry | seq=169 gw_up=181209
+  DATA {"schema_version":"1.0","message_id":"6d92b304-0ff3-4d6d-8c27-b9aaadc9dc9c","device_id":"stm32_001","timestamp_utc_ms":1796638056126,"gateway_uptime_ms":181209,"type":"telemetry","data":{"sequence":169,"mcu_uptime_ms":845024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":46.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638063.9 | telemetry | seq=170 gw_up=186208
+  DATA {"schema_version":"1.0","message_id":"25116773-f76a-4d06-a076-31bb9462a8f6","device_id":"stm32_001","timestamp_utc_ms":1796638061125,"gateway_uptime_ms":186208,"type":"telemetry","data":{"sequence":170,"mcu_uptime_ms":850024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":46.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638069.0 | telemetry | seq=171 gw_up=191208
+  DATA {"schema_version":"1.0","message_id":"eacc39c8-cbd5-4f9a-82b4-9ea88fa64862","device_id":"stm32_001","timestamp_utc_ms":1796638066125,"gateway_uptime_ms":191208,"type":"telemetry","data":{"sequence":171,"mcu_uptime_ms":855025,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.9}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638074.0 | telemetry | seq=172 gw_up=196208
+  DATA {"schema_version":"1.0","message_id":"1fa272be-3a1a-4203-9da2-b11c539c9796","device_id":"stm32_001","timestamp_utc_ms":1796638071125,"gateway_uptime_ms":196208,"type":"telemetry","data":{"sequence":172,"mcu_uptime_ms":860024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.6}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638079.0 | telemetry | seq=173 gw_up=201208
+  DATA {"schema_version":"1.0","message_id":"460b41f8-8700-4df4-b5f6-fc8dc587fd96","device_id":"stm32_001","timestamp_utc_ms":1796638076125,"gateway_uptime_ms":201208,"type":"telemetry","data":{"sequence":173,"mcu_uptime_ms":865024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.4}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638082.1 | [progress] tel=12 events=0 status=2 buf=0B
+1796638084.1 | telemetry | seq=174 gw_up=206207
+  DATA {"schema_version":"1.0","message_id":"10642a0d-f9c7-4210-a1ad-bbf4018acd73","device_id":"stm32_001","timestamp_utc_ms":1796638081124,"gateway_uptime_ms":206207,"type":"telemetry","data":{"sequence":174,"mcu_uptime_ms":870024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.1}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638089.1 | telemetry | seq=175 gw_up=211207
+  DATA {"schema_version":"1.0","message_id":"e7e53185-4a2d-4385-b669-71b31bdcd55a","device_id":"stm32_001","timestamp_utc_ms":1796638086124,"gateway_uptime_ms":211207,"type":"telemetry","data":{"sequence":175,"mcu_uptime_ms":875024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.0}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+1796638094.2 | telemetry | seq=176 gw_up=216207
+  DATA {"schema_version":"1.0","message_id":"e7336a93-a9d1-426c-8035-b3f32084232b","device_id":"stm32_001","timestamp_utc_ms":1796638091124,"gateway_uptime_ms":216207,"type":"telemetry","data":{"sequence":176,"mcu_uptime_ms":880024,"sensors":[{"sensor_id":"sensor_001","sensor_type":"DHT22","status":"ok","values":{"temperature_c":17.1,"humidity_rh":45.2}},{"sensor_id":"sensor_002","sensor_type":"BH1750","status":"ok","values":{"illuminance_lux":0.0}}]}}
+T1 connected_at=2026-12-07T10:04:50.352+00:00 connected=True
+=== VERDICT ===
+{
+ "T0_connected_at": "2026-12-07T10:04:50.352+00:00",
+ "T1_connected_at": "2026-12-07T10:04:50.352+00:00",
+ "T1_connected": true,
+ "telemetry_frames": 15,
+ "events": [],
+ "status_lines": 2,
+ "stats": {
+  "reconnects": 0,
+  "partial_retained": 0,
+  "parse_errors": 0,
+  "pings_sent": 0,
+  "other_msgs": 0
+ },
+ "span_s": 70.5,
+ "max_gap_s": 5.04,
+ "seq_first": 162,
+ "seq_last": 176,
+ "seq_gap_count": 0,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "status_coverage": "1/1 minutes covered",
+ "B1_pass": false,
+ "B2_pass": true,
+ "T8_pass": true,
+ "D2_status_coverage_ok": true,
+ "overall": "FAIL"
+}

@@ -44,7 +44,11 @@ static uint8_t dispatch(const fdec_t *f, uint32_t at_ms)
 
 static void on_cycle_done(uint32_t seq, uint32_t at_ms)
 {
-    (void)app_tx_telemetry(seq, at_ms, smgr_sample(0), smgr_count());
+    sensor_sample_t snap[2];    /* CR-T01-54: contiguous copy, not the
+                                 * sparse smgr_sample() member address */
+    uint8_t n = smgr_snapshot(snap, 2u);
+
+    (void)app_tx_telemetry(seq, at_ms, snap, n);
 }
 
 static void on_status_changed(uint32_t at_ms)
@@ -63,7 +67,10 @@ static void on_status_changed(uint32_t at_ms)
         }
     }
     if (changed != 0u && booted != 0u) {
-        (void)app_tx_sensor_status(at_ms, smgr_sample(0), smgr_count());
+        sensor_sample_t snap[2];    /* CR-T01-54: contiguous copy */
+        uint8_t n = smgr_snapshot(snap, 2u);
+
+        (void)app_tx_sensor_status(at_ms, snap, n);
     }
 }
 
@@ -116,7 +123,12 @@ void APP_Init(void)
 
     /* §7 fixed startup order: DEVICE_INFO -> SENSOR_STATUS -> sampling */
     (void)app_tx_device_info();
-    (void)app_tx_sensor_status(now, smgr_sample(0), smgr_count());
+    {
+        sensor_sample_t snap[2];    /* CR-T01-54: contiguous copy */
+        uint8_t n = smgr_snapshot(snap, 2u);
+
+        (void)app_tx_sensor_status(now, snap, n);
+    }
     smgr_start(APP_SAMPLING_DEFAULT_MS, now);
     utx_kick();
 
