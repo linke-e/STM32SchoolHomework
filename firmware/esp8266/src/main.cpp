@@ -63,6 +63,7 @@ static uint32_t g_last_heap_ms = 0;
 static uint32_t g_last_diag_ms = 0;
 static bool g_heap_emergency_prev = false;
 static bool g_crc_ok = false;
+static uint32_t g_cont_min_free = 0xFFFFFFFFu; // CR-T02-7：遥测链 CONT 栈最小余量
 static bool g_gateway_started_published = false;
 
 // ---- 桥接函数（前置声明）--------------------------------------------------
@@ -85,11 +86,19 @@ static void frame_dispatch(const FrameEvent& ev) {
     }
     switch (ev.message_type) {
         case MSG_TELEMETRY: {
-            // 槽内直拼装（零拷贝；栈占用仅前缀 ~230 B）：
-            // 槽缓冲 = [envelope 前缀（open + ,"data":）][data 原样透传]['}']
-            char mid[37];
+            // 槽内直拼装（零拷贝）：槽缓冲 = [envelope 前缀（open + ,"data":）]
+            // [data 原样透传]['}']
+#ifdef ESP8266
+            {
+                // CR-T02-7 验收观测：遥测转发链（本 CR 崩溃点）最深处的
+                // CONT 栈余量，运行最小值入 60s 诊断行
+                uint32_t fcs = ESP.getFreeContStack();
+                if (fcs < g_cont_min_free) g_cont_min_free = fcs;
+            }
+#endif
+            static char mid[37];        // CR-T02-7 降栈深（遥测转发链，单线程）
+            static char prefix[288];
             msgid_bridge(mid);
-            char prefix[288];
             uint16_t pn = 0;
             if (!build_telemetry_prefix(prefix, sizeof(prefix), &pn, GW_DEVICE_ID,
                                         mid, ts_bridge(), uptime_bridge())) {
@@ -151,11 +160,12 @@ static void bus_publish_bridge(void* /*ctx*/, EventTypeId type, const char* mess
     // A1（ADR-0004 §11）：成对 recovered 优先置换排队中的 lost 条目（同类置换、
     // 不计丢失）；无排队 lost → 按现行关键类路径入队。
     if (reg.is_recovered) {
+        static char mid_a1[37];     // CR-T02-7 降栈深（单线程）
         EventTypeId lost;
         if (event_recovery_reset(type, &lost)) {
             char* slot = g_txq.replace_event_begin((uint8_t)lost);
             if (slot) {
-                char mid[37];
+                char* mid = mid_a1;
                 msgid_bridge(mid);
                 if (build_event_envelope(slot, GW_TXQ_ENTRY_CAP, GW_DEVICE_ID, mid,
                                          ts_bridge(), uptime_bridge(), type,
@@ -167,9 +177,9 @@ static void bus_publish_bridge(void* /*ctx*/, EventTypeId type, const char* mess
             }
         }
     }
-    char mid[37];
+    static char mid[37];        // CR-T02-7 降栈深（事件发布链，单线程）
+    static char envelope[512];
     msgid_bridge(mid);
-    char envelope[512];
     if (!build_event_envelope(envelope, sizeof(envelope), GW_DEVICE_ID, mid,
                               ts_bridge(), uptime_bridge(), type, message)) {
         logport::line("[evt] WARNING event envelope build failed");
@@ -217,6 +227,11 @@ static void msgid_bridge(char* out) {
     msgid::generate(out);
 }
 
+// CR-T02-7 降栈深：status envelope 构建共享 scratch（连接沿与周期刷新顺序
+// 使用，单线程主循环）
+static char s_status_mid[37];
+static char s_status_payload[512];
+
 // ---- 连接沿处理 ------------------------------------------------------------
 static void on_wifi_connected(uint32_t now) {
     g_stats.wifi_reconnects++;
@@ -231,10 +246,10 @@ static void on_mqtt_connected(uint32_t now) {
     g_stats.mqtt_reconnects++;
     g_bus.publish(EV_TYPE_MQTT_CONNECTED, "broker connection established", now);
     // retained online status：直发，先于队列倾泻（ADR-0004 §3.2）
-    char mid[37];
+    char* mid = s_status_mid;
+    char* payload = s_status_payload;
     msgid_bridge(mid);
-    char payload[512];
-    if (build_status_envelope(payload, sizeof(payload), GW_DEVICE_ID, mid,
+    if (build_status_envelope(payload, sizeof(s_status_payload), GW_DEVICE_ID, mid,
                               ts_bridge(), uptime_bridge(), "online",
                               GW_FIRMWARE_VERSION, g_wifi.rssi_dbm(), true)) {
         if (!g_mqtt.publish_direct(QC_STATUS, payload, (uint16_t)strlen(payload)))
@@ -283,10 +298,10 @@ static void status_refresh(uint32_t now) {
     if (!g_mqtt.connected()) return;
     if ((uint32_t)(now - g_last_status_ms) < GW_STATUS_PERIOD_MS) return;
     g_last_status_ms = now;
-    char mid[37];
+    char* mid = s_status_mid;
+    char* payload = s_status_payload;
     msgid_bridge(mid);
-    char payload[512];
-    if (build_status_envelope(payload, sizeof(payload), GW_DEVICE_ID, mid,
+    if (build_status_envelope(payload, sizeof(s_status_payload), GW_DEVICE_ID, mid,
                               ts_bridge(), uptime_bridge(), "online",
                               GW_FIRMWARE_VERSION, g_wifi.rssi_dbm(), true)) {
         if (!g_txq.push(QC_STATUS, payload, (uint16_t)strlen(payload), now))
@@ -391,8 +406,11 @@ void loop() {
     g_router.tick(now);
 
     // 5) 心跳看门狗（lost 边沿 → 事件）
+    // CR-T02-8：必须用**新鲜**时间戳巡检——上面的 g_uart.poll() 可能刚分发过
+    // HEARTBEAT 并把 last_valid 更新到 now 之后，沿用本轮起始的 now 会回绕误判
+    // （真机现象：每 10 s 一对 recovered/lost 抖动）。
     bool lost_edge = false;
-    g_hb.tick(now, &lost_edge);
+    g_hb.tick(millis(), &lost_edge);
     if (lost_edge)
         g_bus.publish(EV_TYPE_STM32_HEARTBEAT_LOST,
                       "stm32 heartbeat timeout exceeded", now);
@@ -443,5 +461,11 @@ void loop() {
                  (unsigned long)q.tx_publish_failed_exhausted,
                  (unsigned)g_txq.count());
         logport::line(qc);
+#ifdef ESP8266
+        char stk[96];
+        snprintf(stk, sizeof(stk), "[cont] min-free-cont-stack=%lu (telemetry path)",
+                 (unsigned long)g_cont_min_free);
+        logport::line(stk);
+#endif
     }
 }

@@ -1,0 +1,9 @@
+# device_timestamp_utc_ms storage check (read-only sqlite, 2026-12-07)
+# columns: value, typeof, row_count   -- db1 = Qt live run 05:04-05:17Z, db2 = Qt live run 04:42-04:47Z
+0r5\live13\data\telemetry.db [(0, 'integer', 156)]
+tapp-build\data\telemetry.db [(0, 'integer', 64)]
+
+# sample row (db2), column order: message_id, device_id, sequence, device_timestamp_utc_ms, received_at_utc_ms, raw_json
+seq  dev_ts_col  recv(UTC)        gap_recv  mcu_up_s  gw_up_s   ts_json-recv  dt_mcu  nsens
+1047 0           05:04:45.343    0.000     5238.9    4118.1          1185   0.000     2
+1048 0           05:04:50.341    4.998     5243.9    4123.1          1184   5.000     2

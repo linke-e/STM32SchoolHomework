@@ -162,6 +162,9 @@ private slots:
     void tvdb018_sensor_error_event_rate_limited();
     void tvdb019_value_device_fk_enforced();
     void last_seen_updated_by_response_path();
+    // CR-T03-5 判据（§5.2②）：null 时间戳入库为 SQL NULL（typeof=null，
+    // 非 integer 0）；合法时间戳入库值 == 网关值。
+    void device_timestamp_null_and_value();
 };
 
 // TV-DB-005：同 message_id 第二次到达 → 整条跳过（不更新任何行）
@@ -675,6 +678,78 @@ void TestRepository::last_seen_updated_by_response_path()
         "SELECT status FROM devices WHERE device_id='stm32_009'"));
     QVERIFY(st.next());
     QCOMPARE(st.value(0).toString(), QLatin1String("unknown")); // gateway touch 不改状态
+}
+
+// CR-T03-5 判据（§5.2②）：入库层的时间戳语义。
+// 原缺陷走完整链路：校验层恒 0 → Mappers 得有效 epoch → 仓储存 integer 0
+//（HARDWARE 实测 220/220 行 typeof=integer 值 0）。本判据走"校验→映射→入库"
+// 产品管线，SQL typeof 双断言锁死。
+void TestRepository::device_timestamp_null_and_value()
+{
+    test::TestDb t;
+    QVERIFY(t.initMigrated());
+    TelemetryRepository repo(t.db, QStringLiteral("test"));
+
+    // ① null 时间戳 → SQL NULL（typeof='null'；TV-DB-009 契约：非 epoch 0）
+    {
+        const QString env = envelopeOf("tel-cr5-null", "stm32_001", 900,
+                                       QStringLiteral(
+                                           "[{\"sensor_id\":\"sensor_001\","
+                                           "\"sensor_type\":\"DHT22\","
+                                           "\"status\":\"ok\",\"values\":{"
+                                           "\"temperature_c\":25.0}}]"),
+                                       "null");
+        MessageValidator validator;
+        ValidateResult v = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/telemetry"), env.toUtf8());
+        QVERIFY2(v.ok, qPrintable(v.failure.detail));
+        QVERIFY(!v.message.hasDeviceTimestamp);
+        TelemetryMapping m = mapTelemetry(v.message, T0);
+        QVERIFY(!m.data.deviceTimestampUtc.isValid()); // 无效 QDateTime
+        QVERIFY(repo.insertTelemetry(m.data, env, {}).isOk());
+
+        auto conn = t.db.connection(QStringLiteral("test"));
+        QVERIFY(conn.isOk());
+        QSqlQuery q = exec(conn.value(), QStringLiteral(
+            "SELECT typeof(device_timestamp_utc_ms),"
+            " device_timestamp_utc_ms FROM telemetry_messages"
+            " WHERE message_id='tel-cr5-null'"));
+        QVERIFY(q.next());
+        QCOMPARE(q.value(0).toString(), QLatin1String("null")); // SQL NULL
+        QVERIFY(q.value(1).isNull());
+    }
+    // ② 合法网关时间戳 → 入库值精确等于网关值（非 0 非 NULL）
+    {
+        const QString env = envelopeOf("tel-cr5-val", "stm32_001", 901,
+                                       QStringLiteral(
+                                           "[{\"sensor_id\":\"sensor_001\","
+                                           "\"sensor_type\":\"DHT22\","
+                                           "\"status\":\"ok\",\"values\":{"
+                                           "\"temperature_c\":25.0}}]"),
+                                       "1796618859196");
+        MessageValidator validator;
+        ValidateResult v = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/telemetry"), env.toUtf8());
+        QVERIFY2(v.ok, qPrintable(v.failure.detail));
+        // 反证关键断言：修复缺失时此处 deviceTimestampUtcMs 为无效（0 映射前
+        // 即被 has=false 拦截的概率为 0——原缺陷 has=true 值 0）→ 精确等值
+        QCOMPARE(v.message.deviceTimestampUtcMs, qint64(1796618859196));
+        TelemetryMapping m = mapTelemetry(v.message, T0);
+        QVERIFY(m.data.deviceTimestampUtc.isValid());
+        QCOMPARE(m.data.deviceTimestampUtc.toMSecsSinceEpoch(),
+                 qint64(1796618859196));
+        QVERIFY(repo.insertTelemetry(m.data, env, {}).isOk());
+
+        auto conn = t.db.connection(QStringLiteral("test"));
+        QVERIFY(conn.isOk());
+        QSqlQuery q = exec(conn.value(), QStringLiteral(
+            "SELECT typeof(device_timestamp_utc_ms),"
+            " device_timestamp_utc_ms FROM telemetry_messages"
+            " WHERE message_id='tel-cr5-val'"));
+        QVERIFY(q.next());
+        QCOMPARE(q.value(0).toString(), QLatin1String("integer"));
+        QCOMPARE(q.value(1).toLongLong(), qint64(1796618859196));
+    }
 }
 
 QTEST_MAIN(TestRepository)

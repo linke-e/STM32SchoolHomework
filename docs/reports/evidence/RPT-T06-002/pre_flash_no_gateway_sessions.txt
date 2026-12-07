@@ -1,0 +1,4 @@
+connect rc=0
+subscribe: {'iot/v1/devices/stm32_001/status': 1, 'iot/v1/devices/stm32_001/event': 1}
+1796465856.461 | [!] conn error: connection closed by broker — reconnect
+reconnect rc=0

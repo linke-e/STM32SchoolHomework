@@ -75,9 +75,9 @@
 - §3.1 两告警排除结论（DLL 混配伪影）采信：其 QT_FATAL_WARNINGS 判决实验与 00 的 Release 日志一致；**Debug×Release 混配构建禁止用作判据/排障**——此纪律以本节为准（03 可在 BUILD_AND_DEBUG 文档补一行）。
 - 所有权记录采信：六页头文件 + main.cpp 属 Agent 04（CR §6.1 转交条款 + 用户指令统一执行）；**请用户向 Agent 04 转达追认**。
 
-### 7.2 gui_smoke 判据：附条件冻结（CR-T03-3-A，Owner: Agent 03，一行修复）
+### 7.2 gui_smoke 判据：**已冻结（2026-12-04，CR-T03-3-A 闭环）**
 
-00 在**干净环境**独立复跑 ctest：11/12——`gui_smoke` FAIL（0xc0000135 找不到 DLL）。根因：`tests/CMakeLists.txt` 中 `harness_tvdb_product` 有 `ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"`，**gui_smoke 漏配同款**——该判据目前依赖"Qt bin 已在 PATH"的宿主环境，不可移植（判据盲区反例：在作者环境绿、干净环境红）。修复 = 补同款一行；修复后 00 干净环境复跑 12/12 方可宣告**判据冻结**（CR §6.3 的审查义务以此附带项收口）。
+CR-T03-3-A（Agent 03 一行修复：gui_smoke 补 `ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"`）经 00 验证关闭：**干净环境（PATH 无 Qt）单跑 gui_smoke PASS（7.17 s）+ 全量 ctest 12/12 PASS（rc=0）**——判据不再依赖宿主环境，**冻结生效**。证据：`docs/reports/evidence/CR-T03-3/agent00_verify/`（qt_guismoke_final.txt / qt_ctest_r3_12of12.txt）。
 
 ### 7.3 非阻塞观察（登记不阻断）
 

@@ -1,0 +1,56 @@
+T0 connect rc=0 cid=soak06-3511620d
+T0 connected_at=2026-12-07T03:56:20.448+00:00 connected=True
+1796616639.373 | [!] broker drop — reconnect #1
+1796616642.466 | status | {"schema_version":"1.0","message_id":"64c82e73-d467-498f-8c57-fd97b0a515ed","device_id":"stm32_001","timestamp_utc_ms":1796616606093,"gateway_uptime_ms":840087,"type":"status","dat
+1796616646.510 | telemetry | {"schema_version":"1.0","message_id":"8668096c-201d-4896-a579-5c992a0478c6","device_id":"stm32_001","timestamp_utc_ms":1796616645415,"gateway_uptime_ms":879408,"type":"telemetry","
+1796616651.555 | telemetry | {"schema_version":"1.0","message_id":"a7364fdf-8be6-464d-9d09-e17305137dc7","device_id":"stm32_001","timestamp_utc_ms":1796616650415,"gateway_uptime_ms":884408,"type":"telemetry","
+1796616656.602 | telemetry | {"schema_version":"1.0","message_id":"a0ab947d-eec5-46e4-8213-02e76793854a","device_id":"stm32_001","timestamp_utc_ms":1796616655414,"gateway_uptime_ms":889408,"type":"telemetry","
+1796616661.657 | telemetry | {"schema_version":"1.0","message_id":"f6523c9a-d586-4454-b3e0-5ae74b87bb75","device_id":"stm32_001","timestamp_utc_ms":1796616660414,"gateway_uptime_ms":894408,"type":"telemetry","
+1796616666.708 | telemetry | {"schema_version":"1.0","message_id":"0da7328b-cfbf-4c40-9d6f-be46b88690e0","device_id":"stm32_001","timestamp_utc_ms":1796616665414,"gateway_uptime_ms":899407,"type":"telemetry","
+1796616667.720 | status | {"schema_version":"1.0","message_id":"c7a33477-7d30-4547-8c8e-770ef947937d","device_id":"stm32_001","timestamp_utc_ms":1796616666093,"gateway_uptime_ms":900087,"type":"status","dat
+1796616671.755 | telemetry | {"schema_version":"1.0","message_id":"7b28c0af-e909-40f4-bf10-6ea8520c74b2","device_id":"stm32_001","timestamp_utc_ms":1796616670414,"gateway_uptime_ms":904407,"type":"telemetry","
+1796616676.808 | telemetry | {"schema_version":"1.0","message_id":"69fcea09-7479-4033-b539-b97e4f388214","device_id":"stm32_001","timestamp_utc_ms":1796616675413,"gateway_uptime_ms":909406,"type":"telemetry","
+1796616681.865 | telemetry | {"schema_version":"1.0","message_id":"70bd9993-8c1c-4251-ba39-3bfd943deab5","device_id":"stm32_001","timestamp_utc_ms":1796616680413,"gateway_uptime_ms":914406,"type":"telemetry","
+1796616686.921 | telemetry | {"schema_version":"1.0","message_id":"b5655b6a-fe1d-4346-a663-6bfe6bfda39e","device_id":"stm32_001","timestamp_utc_ms":1796616685413,"gateway_uptime_ms":919406,"type":"telemetry","
+1796616691.978 | telemetry | {"schema_version":"1.0","message_id":"6fcb9625-685c-473d-8e21-1037d57ce19d","device_id":"stm32_001","timestamp_utc_ms":1796616690413,"gateway_uptime_ms":924406,"type":"telemetry","
+1796616697.029 | telemetry | {"schema_version":"1.0","message_id":"0181c5b9-238c-490f-bcf1-8a7943cd6862","device_id":"stm32_001","timestamp_utc_ms":1796616695412,"gateway_uptime_ms":929405,"type":"telemetry","
+1796616702.079 | telemetry | {"schema_version":"1.0","message_id":"627a6c70-fc09-45a7-b547-ce6490486e45","device_id":"stm32_001","timestamp_utc_ms":1796616700412,"gateway_uptime_ms":934405,"type":"telemetry","
+1796616707.123 | telemetry | {"schema_version":"1.0","message_id":"3f02b925-3240-45ef-96f3-c8e0a5ba0f27","device_id":"stm32_001","timestamp_utc_ms":1796616705412,"gateway_uptime_ms":939405,"type":"telemetry","
+1796616712.180 | telemetry | {"schema_version":"1.0","message_id":"733863e4-755e-4d03-9a70-737ddc6b73fd","device_id":"stm32_001","timestamp_utc_ms":1796616710412,"gateway_uptime_ms":944405,"type":"telemetry","
+1796616717.236 | telemetry | {"schema_version":"1.0","message_id":"4df84037-51ae-4f37-8a43-94e7b829292c","device_id":"stm32_001","timestamp_utc_ms":1796616715411,"gateway_uptime_ms":949404,"type":"telemetry","
+1796616722.285 | telemetry | {"schema_version":"1.0","message_id":"7de84fc3-83ec-4b8e-816e-9bb8f5c1d400","device_id":"stm32_001","timestamp_utc_ms":1796616720411,"gateway_uptime_ms":954405,"type":"telemetry","
+1796616727.336 | telemetry | {"schema_version":"1.0","message_id":"e433827b-c56d-411e-9096-7a9dd89c8da1","device_id":"stm32_001","timestamp_utc_ms":1796616725411,"gateway_uptime_ms":959404,"type":"telemetry","
+1796616727.336 | status | {"schema_version":"1.0","message_id":"bc219b52-5be8-42d7-b321-1e023fe827da","device_id":"stm32_001","timestamp_utc_ms":1796616726093,"gateway_uptime_ms":960087,"type":"status","dat
+1796616732.398 | telemetry | {"schema_version":"1.0","message_id":"33792231-ba66-4e88-8060-4468b26850f2","device_id":"stm32_001","timestamp_utc_ms":1796616730411,"gateway_uptime_ms":964404,"type":"telemetry","
+1796616737.454 | telemetry | {"schema_version":"1.0","message_id":"2487137d-507d-4b37-94c8-4012b767810e","device_id":"stm32_001","timestamp_utc_ms":1796616735410,"gateway_uptime_ms":969403,"type":"telemetry","
+1796616741.506 | telemetry | {"schema_version":"1.0","message_id":"ac7dd3aa-bd72-4c1d-bdc2-3a1a02b0bd97","device_id":"stm32_001","timestamp_utc_ms":1796616740410,"gateway_uptime_ms":974403,"type":"telemetry","
+1796616746.548 | telemetry | {"schema_version":"1.0","message_id":"1197832b-97f7-4ca6-8016-fa2e0d9ef327","device_id":"stm32_001","timestamp_utc_ms":1796616745425,"gateway_uptime_ms":979418,"type":"telemetry","
+1796616751.609 | telemetry | {"schema_version":"1.0","message_id":"b70678c0-0c78-4faf-8278-1afbc95bb30c","device_id":"stm32_001","timestamp_utc_ms":1796616750410,"gateway_uptime_ms":984403,"type":"telemetry","
+1796616756.664 | telemetry | {"schema_version":"1.0","message_id":"4a85de52-2e2c-4795-9a4e-c56d93ea4dea","device_id":"stm32_001","timestamp_utc_ms":1796616755409,"gateway_uptime_ms":989402,"type":"telemetry","
+1796616761.720 | telemetry | {"schema_version":"1.0","message_id":"1803346f-28a0-46fe-be64-6505353410e5","device_id":"stm32_001","timestamp_utc_ms":1796616760409,"gateway_uptime_ms":994402,"type":"telemetry","
+1796616766.774 | telemetry | {"schema_version":"1.0","message_id":"db91b925-d623-4b67-8bac-69bf6a6fa98d","device_id":"stm32_001","timestamp_utc_ms":1796616765409,"gateway_uptime_ms":999402,"type":"telemetry","
+1796616771.833 | telemetry | {"schema_version":"1.0","message_id":"12b2e5f5-4d8b-44f1-8ad5-e613ae004954","device_id":"stm32_001","timestamp_utc_ms":1796616770409,"gateway_uptime_ms":1004402,"type":"telemetry",
+1796616776.889 | telemetry | {"schema_version":"1.0","message_id":"9d59c961-a6d7-4f53-8524-8c02590e9445","device_id":"stm32_001","timestamp_utc_ms":1796616775408,"gateway_uptime_ms":1009401,"type":"telemetry",
+1796616781.932 | telemetry | {"schema_version":"1.0","message_id":"0f61641a-300f-44d0-8160-e052586c1336","device_id":"stm32_001","timestamp_utc_ms":1796616780408,"gateway_uptime_ms":1014401,"type":"telemetry",
+1796616786.983 | telemetry | {"schema_version":"1.0","message_id":"9bfd89b8-d88d-4d2e-8e0a-39a0b5f76c1a","device_id":"stm32_001","timestamp_utc_ms":1796616785408,"gateway_uptime_ms":1019401,"type":"telemetry",
+T1 connected_at=2026-12-07T03:56:20.448+00:00 connected=True
+=== VERDICT ===
+{
+ "T0_connected_at": "2026-12-07T03:56:20.448+00:00",
+ "T1_connected_at": "2026-12-07T03:56:20.448+00:00",
+ "T1_connected": true,
+ "reconnects": 1,
+ "telemetry_frames": 41,
+ "hb_events": [],
+ "span_s": 200.2,
+ "max_gap_s": 5.07,
+ "seq_first": 400,
+ "seq_last": 440,
+ "seq_gap_count": 0,
+ "B1_pass": false,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "T8_pass": true,
+ "B2_pass": true,
+ "overall": "FAIL"
+}

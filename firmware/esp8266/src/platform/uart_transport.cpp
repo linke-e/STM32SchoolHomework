@@ -40,8 +40,8 @@ void UartTransport::poll(uint32_t now_ms) {
         head_ = next;
     }
     // 2) ring → parser（≤GW_FEED_CHUNK_MAX 字节/次）
+    static uint8_t chunk[GW_FEED_CHUNK_MAX]; // CR-T02-7 降栈深（单线程主循环）
     while (tail_ != head_) {
-        uint8_t chunk[GW_FEED_CHUNK_MAX];
         uint16_t n = 0;
         while (tail_ != head_ && n < GW_FEED_CHUNK_MAX) {
             chunk[n++] = ring_[tail_];

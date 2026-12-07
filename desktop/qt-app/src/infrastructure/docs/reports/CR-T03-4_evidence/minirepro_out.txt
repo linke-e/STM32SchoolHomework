@@ -1,0 +1,11 @@
+fake broker @127.0.0.1:50065
+== 模式 A：主线程构造 QMqttClient → moveToThread → queued connect ==
+  [A] connectToHost（worker 线程）
+  [WARN-P1] QSocketNotifier: Socket notifiers cannot be enabled or disabled from another thread
+== 模式 B：QMqttClient 在 worker 线程内构造 ==
+  [B] connectToHost（同线程）
+  [BROKER] CONNECT 收到（第 1 次）→ 回 CONNACK rc=0
+  [B] CONNECTED ✓
+  [BROKER] SUBSCRIBE 收到（第 1 次）→ 回 SUBACK
+== 结果：broker 见 CONNECT 1 次 / SUBSCRIBE 1 次 ==
+done rc=0

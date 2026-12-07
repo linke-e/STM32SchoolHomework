@@ -175,6 +175,9 @@ private slots:
     void sequence_wrap_and_gaps();
     void command_envelope_build_and_mirror();
     void topic_manager_parse_and_filters();
+    // CR-T03-5 判据（§5.2①②）：合法时间戳必须映射到 deviceTimestampUtcMs
+    //（四类消息）；null → hasDeviceTimestamp=false。
+    void device_timestamp_mapping();
 };
 
 void TestProtocolValidation::strict_json_integer_literals()
@@ -925,6 +928,85 @@ void TestProtocolValidation::topic_manager_parse_and_filters()
                 == QLatin1String("iot/v1/devices/stm32_001/command"));
     QVERIFY(TopicManager::deviceTopic(QStringLiteral("BAD"), QStringLiteral("command")).isEmpty());
     QCOMPARE(TopicManager::subscriptionFilters().size(), 4);
+}
+
+// CR-T03-5 判据（§5.2①②）：设备时间戳映射。
+// 原缺陷：步骤 7 非命令分支只校验不赋值 tsVal → deviceTimestampUtcMs 恒 0
+//（epoch 1970），且现有 TV-MQTT-028 只断言错误聚合文本，拦不住。
+// 注意：期望值**不硬编码 0**——断言精确等值，修复回退时必 FAIL（反证）。
+void TestProtocolValidation::device_timestamp_mapping()
+{
+    // ① telemetry：合法整数字面量
+    {
+        const auto r = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/telemetry"),
+            QStringLiteral(
+                "{\"schema_version\":\"1.0\",\"message_id\":\"m-cr5a\","
+                "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796618859196,"
+                "\"gateway_uptime_ms\":1000,\"type\":\"telemetry\","
+                "\"data\":{\"sequence\":1,\"mcu_uptime_ms\":2,\"sensors\":[]}}")
+                .toUtf8());
+        QVERIFY2(r.ok, qPrintable(r.failure.detail));
+        QVERIFY(r.message.hasDeviceTimestamp);
+        // 反证关键断言：精确等值。修复缺失时 r.message.deviceTimestampUtcMs==0
+        QCOMPARE(r.message.deviceTimestampUtcMs, qint64(1796618859196));
+    }
+    // ② status / event / response：三类同走步骤 7
+    {
+        const auto rs = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/status"),
+            QStringLiteral(
+                "{\"schema_version\":\"1.0\",\"message_id\":\"m-cr5b\","
+                "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796618860000,"
+                "\"gateway_uptime_ms\":1000,\"type\":\"status\","
+                "\"data\":{\"state\":\"online\",\"firmware_version\":\"1.0.0\","
+                "\"wifi_rssi_dbm\":-58,\"broker_connected\":true}}")
+                .toUtf8());
+        QVERIFY2(rs.ok, qPrintable(rs.failure.detail));
+        QVERIFY(rs.message.hasDeviceTimestamp);
+        QCOMPARE(rs.message.deviceTimestampUtcMs, qint64(1796618860000));
+    }
+    {
+        const auto re = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/event"),
+            QStringLiteral(
+                "{\"schema_version\":\"1.0\",\"message_id\":\"m-cr5c\","
+                "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796618861000,"
+                "\"gateway_uptime_ms\":1000,\"type\":\"event\","
+                "\"data\":{\"event_type\":\"mqtt_connected\",\"severity\":\"info\","
+                "\"message\":\"ok\"}}")
+                .toUtf8());
+        QVERIFY2(re.ok, qPrintable(re.failure.detail));
+        QCOMPARE(re.message.deviceTimestampUtcMs, qint64(1796618861000));
+    }
+    {
+        const auto rr = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/response"),
+            QStringLiteral(
+                "{\"schema_version\":\"1.0\",\"message_id\":\"m-cr5d\","
+                "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796618862000,"
+                "\"gateway_uptime_ms\":1000,\"type\":\"response\","
+                "\"command_id\":\"cmd-cr5\",\"result\":\"timeout\","
+                "\"error_code\":1006,\"message\":\"late\"}")
+                .toUtf8());
+        QVERIFY2(rr.ok, qPrintable(rr.failure.detail));
+        QCOMPARE(rr.message.deviceTimestampUtcMs, qint64(1796618862000));
+    }
+    // ③ null → hasDeviceTimestamp=false（不得视为有效时刻，更不得 0）
+    {
+        const auto rn = validator.validate(
+            QStringLiteral("iot/v1/devices/stm32_001/telemetry"),
+            QStringLiteral(
+                "{\"schema_version\":\"1.0\",\"message_id\":\"m-cr5e\","
+                "\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":null,"
+                "\"gateway_uptime_ms\":1000,\"type\":\"telemetry\","
+                "\"data\":{\"sequence\":2,\"mcu_uptime_ms\":2,\"sensors\":[]}}")
+                .toUtf8());
+        QVERIFY2(rn.ok, qPrintable(rn.failure.detail));
+        QVERIFY(!rn.message.hasDeviceTimestamp);
+        // null 时值无意义；但禁止被置成"有效 0"以外的错误语义——契约由
+        // Mappers（无效 QDateTime）与仓储（SQL NULL）承载，本函数只锁 has 标志
+    }
 }
 
 QTEST_MAIN(TestProtocolValidation)

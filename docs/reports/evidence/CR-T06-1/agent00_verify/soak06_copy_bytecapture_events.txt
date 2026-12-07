@@ -1,0 +1,10 @@
+soak06_instr3_out.txt:1796622010.335 | [!] broker drop — reconnect #1
+soak06_instr3_out.txt:1796622105.338 | [!] broker drop — reconnect #2
+soak06_instr3_out.txt: "reconnects": 2,
+soak06_instr3_trace.txt:1796622010.334 ODD-PACKET type=8 flags=13 len=4 body=00 22 69 6f
+soak06_instr3_trace.txt:1796622010.334 ODD-PACKET type=7 flags=4 len=47 body=76 31 2f 64 65 76 69 63 65 73 2f 73 74 6d 3
+soak06_instr3_trace.txt:1796622010.335 SEND e0 00
+soak06_instr3_trace.txt:1796622105.336 ODD-PACKET type=8 flags=13 len=4 body=00 22 69 6f
+soak06_instr3_trace.txt:1796622105.337 ODD-PACKET type=7 flags=4 len=47 body=76 31 2f 64 65 76 69 63 65 73 2f 73 74 6d 3
+soak06_instr3_trace.txt:1796622105.338 SEND e0 00
+soak06_instr3_trace.txt:1796622272.670 SEND 40 02 00 01

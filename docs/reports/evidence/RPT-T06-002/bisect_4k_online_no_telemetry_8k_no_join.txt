@@ -1,0 +1,8 @@
+connect rc=0 cid=watch-bf921ec8
+1796472157.439 | [!] connection closed by broker — reconnect
+reconnect rc=0 cid=watch-a003dbb3
+1796472159.527 | iot/v1/devices/stm32_001/status | qos=0 retain=1 | {"schema_version":"1.0","message_id":"65704cb9-6608-478c-8b64-d6cf9fd95ced","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":84089,"type":"status","data":{"state":"online","firmware_version":"1.0.0","wifi_rssi_dbm":-31,"broker_connected":true}}
+1796472164.576 | iot/v1/devices/stm32_001/status | qos=1 retain=0 | {"schema_version":"1.0","message_id":"eab17194-9fc8-43b2-8ca6-8310b33ecac2","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":83990,"type":"status","data":{"state":"offline","firmware_version":null,"wifi_rssi_dbm":null,"broker_connected":false}}
+1796472213.887 | [!] connection closed by broker — reconnect
+reconnect rc=0 cid=watch-654fdaad
+1796472215.983 | iot/v1/devices/stm32_001/status | qos=1 retain=1 | {"schema_version":"1.0","message_id":"eab17194-9fc8-43b2-8ca6-8310b33ecac2","device_id":"stm32_001","timestamp_utc_ms":null,"gateway_uptime_ms":83990,"type":"status","data":{"state":"offline","firmware_version":null,"wifi_rssi_dbm":null,"broker_connected":false}}

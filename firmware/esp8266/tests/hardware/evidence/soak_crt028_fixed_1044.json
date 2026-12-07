@@ -1,0 +1,51 @@
+{
+ "telemetry_frames": 62,
+ "window_ms": 308233,
+ "first_rel_ms": 2030,
+ "last_rel_ms": 306219,
+ "continuous_span_s": 304.2,
+ "max_gap_ms": 5969,
+ "gaps_over_limit": [],
+ "sequence_first": 26,
+ "sequence_last": 87,
+ "seq_delta": 61,
+ "gw_uptime_first": 129988,
+ "gw_uptime_last": 434170,
+ "gw_uptime_delta_s": 304.2,
+ "criterion_frames": "FAIL",
+ "criterion_span": "FAIL",
+ "criterion_gap": "PASS",
+ "criterion": "FAIL",
+ "status_msgs": 6,
+ "status_states": [
+  "online"
+ ],
+ "status_last": {
+  "rel_ms": 292125,
+  "state": "online",
+  "rssi": -34,
+  "uptime": 420084,
+  "ts": 1796611735647
+ },
+ "events": [],
+ "responses": [
+  {
+   "schema_version": "1.0",
+   "message_id": "ca23253b-7b81-45b7-8b50-bc6b094f077d",
+   "device_id": "stm32_001",
+   "timestamp_utc_ms": 1796611743695,
+   "gateway_uptime_ms": 428132,
+   "type": "response",
+   "command_id": "cmd-5c42cbb4fffd",
+   "result": "success",
+   "error_code": 0,
+   "message": "sampling interval updated",
+   "applied": {
+    "interval_ms": 6000
+   }
+  }
+ ],
+ "parse_errors": [],
+ "device": "stm32_001",
+ "command_id_sent": "cmd-5c42cbb4fffd"
+}

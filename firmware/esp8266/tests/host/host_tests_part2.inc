@@ -797,6 +797,17 @@ static void test_event_bus_and_watchdog() {
     hb.on_valid_heartbeat(40001, &recovered);
     check(recovered, "recovered edge on next heartbeat");
     check(!hb.is_lost(), "monitor rearmed");
+
+    // CR-T02-8（真机回归）：心跳到达后，同一轮循环用**较旧**的 now 快照巡检
+    // 不得回绕误判。真机现象 = 每 10 s 一对 recovered/lost，遥测节拍正常。
+    hb.tick(40000, &edge);
+    check(!edge && !hb.is_lost(), "stale now snapshot after heartbeat: no lost");
+    hb.tick(40001, &edge);
+    check(!edge && !hb.is_lost(), "same-ms tick after heartbeat: no lost");
+    hb.tick(40001 + 30000, &edge);
+    check(!edge, "exactly timeout from heartbeat: still no lost");
+    hb.tick(40001 + 30001, &edge);
+    check(edge && hb.is_lost(), "lost only after timeout+1 from heartbeat");
 }
 
 static void test_error_window() {

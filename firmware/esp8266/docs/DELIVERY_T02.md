@@ -84,7 +84,7 @@ docs/decisions/ADR/ADR-0004-esp8266-outbound-queue-full-policy.md   （O4 提案
   2. STM32→ESP 的 DEVICE_INFO/SENSOR_STATUS 在查询等待窗内**首帧**即作为响应数据（主动上报帧语义等价，无需区分）；
   3. **查询类命令（get_*）STM32 侧以信息帧作为应答，不要求（也不禁止）额外 RESPONSE 帧**——若发送，ESP 记录并忽略，行为仍正确；
   4. UART RESPONSE 若在禁止场合携带 `applied`、或 result↔error_code 类别不符 → ESP 按 payload 校验失败处理（dropped_frames，不发布）——请确认 STM32 侧生成逻辑与之对齐；
-  5. 字符串枚举（status/command/result）按字面量整串匹配（不接受等值转义形态）；
+  5. 字符串枚举（status/command/result）按**解码后**整串匹配：接收方先做 JSON 字符串解码（`json_decode_string`）再 `strcmp`，因此**接受**等值转义形态（如 `"ok"` 与 `"\u006f\u006b"` 等价）；不要求发送侧必须是裸字面量。**唯一约束是解码结果整串相等**（O-1 措辞更正，2026-12-07）；
   6. ESP Boot ROM 启动噪声（74880 baud）可能造成 STM32 侧个别 crc/length 计数——五计数器噪声不计数规则已覆盖，若实测超出预期再评估。
 
 ## 5. 构建与测试记录

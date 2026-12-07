@@ -46,18 +46,13 @@ MqttWorker::MqttWorker(DatabaseManager& db, QObject* parent)
     , m_telemetry(db, QStringLiteral("mqtt"))
     , m_commands(db, QStringLiteral("mqtt"))
 {
-    m_client = new QMqttClient(this);
-    m_client->setProtocolVersion(QMqttClient::MQTT_3_1_1);
-    m_client->setCleanSession(true); // MQTT §1 冻结
-    connect(m_client, &QMqttClient::connected, this, &MqttWorker::onConnected);
-    connect(m_client, &QMqttClient::disconnected, this, &MqttWorker::onDisconnected);
-    connect(m_client, &QMqttClient::errorChanged, this, &MqttWorker::onError);
-    connect(m_client, &QMqttClient::messageReceived, this, &MqttWorker::onMessage);
+    // 注：QMqttClient 不在此处构造（本对象构造于主线程）——见 createClient()
+    // 的 CR-T03-4 根因说明。重连定时器仅在实际断开后触发，届时 client 已存在。
 
     m_reconnectTimer = new QTimer(this);
     m_reconnectTimer->setSingleShot(true);
     connect(m_reconnectTimer, &QTimer::timeout, this, [this]() {
-        if (!m_stopping) {
+        if (!m_stopping && m_client) {
             INFRA_LOG.info(QStringLiteral("重连尝试（backoff=%1ms）").arg(m_backoffMs));
             m_client->connectToHost();
         }
@@ -66,6 +61,25 @@ MqttWorker::MqttWorker(DatabaseManager& db, QObject* parent)
     m_tickTimer = new QTimer(this);
     m_tickTimer->setInterval(250);
     connect(m_tickTimer, &QTimer::timeout, this, &MqttWorker::tick);
+}
+
+void MqttWorker::createClient()
+{
+    // CR-T03-4 根因修复：QMqttConnection 为 QMqttClientPrivate 值成员
+    //（qmqttclient_p.h:40，非 QObject child）——moveToThread 不迁移其亲和。
+    // 主线程构造会使内部连接对象亲和留驻主线程：socket 回调经 queued 跨线程
+    // 进主线程状态机、notifier 使能来自错误线程（QSocketNotifier 告警）、
+    // CONNECT 包永不发出、并伴发 UB 崩溃（最小复现台判决：
+    // CR-T03-4_evidence——主线程构造 0 CONNECT+告警；worker 线程构造全链干净）。
+    if (m_client)
+        return;
+    m_client = new QMqttClient(this);
+    m_client->setProtocolVersion(QMqttClient::MQTT_3_1_1);
+    m_client->setCleanSession(true); // MQTT §1 冻结
+    connect(m_client, &QMqttClient::connected, this, &MqttWorker::onConnected);
+    connect(m_client, &QMqttClient::disconnected, this, &MqttWorker::onDisconnected);
+    connect(m_client, &QMqttClient::errorChanged, this, &MqttWorker::onError);
+    connect(m_client, &QMqttClient::messageReceived, this, &MqttWorker::onMessage);
 }
 
 MqttWorker::~MqttWorker()
@@ -83,6 +97,7 @@ void MqttWorker::startConnect(const MqttConfig& config)
     m_config = config;
     m_stopping = false;
     m_backoffMs = m_config.reconnectInitialMs;
+    createClient(); // 本线程（worker）内构造——CR-T03-4
     m_client->setHostname(m_config.host);
     m_client->setPort(m_config.port);
     m_client->setUsername(m_config.username);
@@ -100,6 +115,7 @@ void MqttWorker::stop()
         m_stopping = true;
         m_reconnectTimer->stop();
         m_tickTimer->stop();
+        // m_client 可能为 null（startConnect 从未执行的关停路径）
         if (m_client && m_client->state() != QMqttClient::Disconnected)
             m_client->disconnectFromHost();
     }
@@ -420,6 +436,16 @@ void MqttWorker::handlePublishCommand(const CommandRequest& requestIn)
                   QStringLiteral("device_id=%1 command_id=%2 pending=%3")
                       .arg(request.deviceId, request.commandId)
                       .arg(m_book.pendingCount(request.deviceId)));
+        return;
+    }
+
+    // 防御：connectToBroker 从未执行（未创建 client）时拒绝发布（兜底；
+    // 业务层发送闸门已先行阻断）
+    if (!m_client) {
+        emitError(5004, QStringLiteral("Broker 未连接（连接尚未初始化），拒绝发布"),
+                  false,
+                  QStringLiteral("device_id=%1 command_id=%2")
+                      .arg(request.deviceId, request.commandId));
         return;
     }
 

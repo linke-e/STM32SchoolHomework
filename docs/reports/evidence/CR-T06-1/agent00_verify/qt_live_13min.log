@@ -1,0 +1,16 @@
+2026-12-07T05:04:40.530Z INFO  [363c] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-07T05:04:40.553Z INFO  [363c] infra: 迁移前备份完成: C:/Windows/TEMP/a00r5/live13/data/telemetry.db.backup-20261207T050440Z-v0.sqlite
+2026-12-07T05:04:40.556Z INFO  [363c] infra: 迁移 0 → 1 完成
+2026-12-07T05:04:40.557Z INFO  [363c] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-07T05:04:40.557Z INFO  [363c] infra: db connection opened: conn_1_startup_Qt mainThread-   2199438755520 (thread Qt mainThread-   2199438755520)
+2026-12-07T05:04:40.563Z INFO  [2db4] infra: db connection opened: conn_1_ui-query_ui-query-   2199439305584 (thread ui-query-   2199439305584)
+2026-12-07T05:04:40.831Z INFO  [782c] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-07T05:04:40.919Z INFO  [782c] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-07T05:04:40.926Z INFO  [782c] infra: db connection opened: conn_1_mqtt_mqtt-worker-   2199439305872 (thread mqtt-worker-   2199439305872)
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+2026-12-07T05:17:41.640Z WARN  [782c] infra: Broker 连接断开
+2026-12-07T05:17:41.646Z INFO  [363c] biz.app: 退出收尾完成（线程已停，WAL checkpoint）
+2026-12-07T05:17:41.646Z INFO  [363c] infra: 退出（rc=0）

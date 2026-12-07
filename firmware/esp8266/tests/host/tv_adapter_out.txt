@@ -1,3 +1,60 @@
+[on_uart] enter type=17 len=103
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
+[on_uart] enter type=2 len=289
+[on_uart] validate ok, dispatch
+[on_uart] dispatch done
 TV-FRAME-001  PASS  as expected
 TV-FRAME-002  PASS  as expected
 TV-FRAME-003  PASS  as expected

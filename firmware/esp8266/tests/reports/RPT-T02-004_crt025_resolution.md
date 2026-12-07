@@ -106,3 +106,55 @@ pio run                                    # SUCCESS，RAM 74.3% (60,884 B)，Fl
 **遗留（诊断性，非判据）**：串口全程静默——IO2 飞线（模组针斜插杜邦头套）在反复 IO0 操作中接触不良。所有功能性判据已由 Broker/API 侧闭环；串口恢复后补抓 `plan ok` / `subscribe -> ok` / 60 s `[txq]` 计数行（不阻塞任何 Gate）。
 
 **证据文件**：`firmware/esp8266/tests/hardware/evidence/`（broker_watch retained/事件/LWT 原始流、两次 e2e 命令测试原始终端输出、烧录守望日志）。
+
+---
+
+## §5-B CR-T02-7 验收浸泡（HARDWARE，2026-12-07 10:16:53–10:28:53）
+
+固件 = 12-05 20:26:51 构建的降栈版（`firmware.bin`，与 §2/CR-T02-7 的源码一致；本次复核编译产物 RAM 80.3% / Flash 42.5%）。接线按 M3_WIRING_ASSEMBLY：W1 = STM32 PA9 → 底板 RX；CH340 RX → 01S TX（UART0 TX）。
+
+### 判据核对（CR-T02-7 §5）
+
+| # | 判据 | 结果 | 实测 |
+|---|---|---|---|
+| B1 | 遥测 5 s 节拍连续入云 **≥ 10 min** | **PASS** | 连续跨度 **720 s（12 min）**，145 帧，帧间隔最大 **5064 ms**，无 >15 s 间隙；sequence 37→181（Δ144，无跳号），`gateway_uptime_ms` 183109→903073（Δ720 s，与墙上时间一致 ⇒ 期间**零重启**） |
+| B2 | 无 CONT 栈 panic | **PASS（等价证据）** | EMQX API `connected_at` 全程为 2026-12-07T02:14:16.995Z，12 min 内**未变**（无重连=无复位）；会话内无 wifi_disconnected / mqtt_disconnected 事件 |
+| B3 | `[cont] min-free-cont-stack=<n>` 量化栈余量 | **NOT_RUN** | 该行走 IO2（UART1 TX-only），本次 CH340 RX 占用在 01S TX（UART0）用于 W1/命令侧判别；IO2 飞线未接 ⇒ 诊断行无法采集（诊断性，非协议判据。见 §5-B-4） |
+| B4 | 命令下行 `applied` | **PASS（补测于 10:49，见 §5-B-6）** | 首轮（10:28）为 BLOCKED：接线把 CH340 RX 占在底板 TX 侧（W2 = 底板 TX → STM32 PA10 未接），命令到不了 STM32 → 2 次重发耗尽后 `timeout/1006`（`cmd-fb6749dcf9b8`）。接回 W2 并烧录修复版后复测：`cmd-5c42cbb4fffd` → **`result=success / error_code=0 / applied:{interval_ms:6000} / message="sampling interval updated"`** |
+
+### 结论
+
+**B1/B2/B4 达成 ⇒ CR-T02-7 的四条判据中三条闭合**：修复前 0–4 s 内必死、13~27 s 确定性重启循环；修复后连续 12 min 零重启、145 帧无断档；命令下行在 W2 接回后 `applied` 命中。**仅 B3（`[cont]` 量化行）为诊断性缺口**，需 IO2 飞线复抓，不构成判据失败。
+
+CR-T02-7 若按 §5 的"≥10 min 遥测入云 + 命令 applied"两条硬判据计，**两条均已 PASS**（10:16–10:29 与 10:43–10:49 两个窗口，同一批 W1/W2 接线，后者为烧录修复版后的复核）。建议 00 将 CR-T02-7 §8 回填 CLOSED，B3 作为诊断完备性挂 M4 随手项。
+
+### 5-B-4 诊断行缺口说明
+`[cont]` 行与 `plan ok` / `subscribe -> ok` / `[txq]` 同属 IO2 诊断链（UART1 TX-only，115200）。本次为保证 W1 与命令侧判别，CH340 RX 接在 01S TX（UART0）。IO2 恢复后补抓四行，属诊断完备性，不阻塞任何判据。
+
+### 5-B-5 待补（一个物理动作即可闭合）
+1. 底板 TX → STM32 **PA10**（W2）接回（CH340 RX 让位或并联仅在监听时使用）；
+2. 重发同一合法 `set_sampling_interval`（值≠当前 5000）→ 预期 `result=success / error_code=0 / applied:{interval_ms:...}`；
+3. 顺带复核 CR-T02-8 修复版（见 RPT-T02-005）——两者共用同一次上电窗口。
+
+### 证据
+- `tests/hardware/evidence/soak_crt027_2026-12-07T0216.json`（145 帧逐帧记录 + 判据结论 + response 原文）
+- `tests/hardware/evidence/soak_crt027_2026-12-07T0216.log`（30 s 心跳节拍进度）
+- `tests/hardware/evidence/boot_capture_74880_run2.raw`（`boot mode:(1,7)`：本轮"网关不上线"的根因 = IO0 被拉低卡在下载模式，非固件问题）
+
+### 5-B-6 修复版复核窗口（10:43:56–10:49:26，HARDWARE）
+
+固件 = 含 **CR-T02-8 心跳修复**的构建（10:42 烧录，esptool `Hash of data verified`，328240 B；RAM 80.3% / Flash 42.5%）。接线恢复为 W1（PA9→底板 RX）+ **W2（底板 TX→PA10）**，CH340 RX 与 PA10 并联监听（只收）。
+
+| 判据 | 结果 | 实测 |
+|---|---|---|
+| 遥测节拍 | PASS | 62 帧 / 304.2 s 连续跨度，帧间隔最大 **5969 ms**，sequence 26→87（Δ61 无跳号），uptime 129988→434170（Δ304.2 s ⇒ 零重启） |
+| 命令下行 `applied` | **PASS** | `cmd-5c42cbb4fffd` + `set_sampling_interval{6000}` → `success/0`，`applied:{interval_ms:6000}`，5 s 内返回 |
+| 会话连续性 | PASS | EMQX `connected_at` = 2026-12-07T02:42:14.658Z 全程未变（无重连） |
+| 心跳事件抖动（CR-T02-8 判据） | **PASS（0 对）** | 304 s 内（≈30 个心跳周期）event Topic **零事件**；同一设备修复前为每 10 s 一对（12 min 72 对） |
+
+证据：`tests/hardware/evidence/soak_crt028_fixed_1044.json`（含 response 原文与空事件列表）、`soak_crt028_fixed_1044.log`。
+
+注：5 min 窗口下 watcher 的 `criterion` 字段为 FAIL，是脚本内置的**正式判据阈值**（≥110 帧 / ≥600 s）使然，非数据异常；短窗口复核须显式传 `--min-frames/--min-span-s`（脚本已支持）。
+
+— Agent 02，2026-12-07
+

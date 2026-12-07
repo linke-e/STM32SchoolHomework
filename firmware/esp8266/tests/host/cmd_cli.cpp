@@ -81,9 +81,13 @@ static int64_t ts_fixed() { return 1795750000000LL; }
 static uint32_t g_up = 100;
 static uint32_t uptime_walk() { return ++g_up; }
 static void msgid_gen(char* out) {
+    // CR-T02-7 整改中修复的测试工具缺陷：one-shot 注入原为
+    // strncpy(out, src, 64)——调用方缓冲为 char[37]，越界 28 字节触发宿主
+    // /GS cookie（0xC0000409）。与 ESP cont_check 同型问题的宿主版。
+    // 判据向量的一性次 id 均为短 id，界内；仍按缓冲上限裁剪。
     if (g_has_oneshot) {
-        strncpy(out, g_oneshot_mid, 64);
-        out[64] = 0;
+        strncpy(out, g_oneshot_mid, 36);
+        out[36] = 0;
         g_has_oneshot = false;
         return;
     }
@@ -142,10 +146,13 @@ static void do_cmd(const char* topic, const uint8_t* payload, uint16_t len) {
 
 static void on_uart(uint8_t type, const uint8_t* payload, uint16_t len) {
     if (!g_codec.validate(type, payload, len)) {
+        fprintf(stderr, "[on_uart] validate FAIL\n");
         emit_obs();
         return;
     }
+    fprintf(stderr, "[on_uart] validate ok, dispatch\n");
     g_router.on_uart_frame(type, payload, len, 0);
+    fprintf(stderr, "[on_uart] dispatch done\n");
     emit_obs();
 }
 

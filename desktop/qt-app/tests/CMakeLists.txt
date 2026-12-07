@@ -74,6 +74,22 @@ target_compile_definitions(harness_tvdb_product PRIVATE SIO_REPO_ROOT="${SIO_REP
 target_link_libraries(harness_tvdb_product PRIVATE iot_infrastructure Qt6::Sql)
 add_test(NAME harness_tvdb_product COMMAND harness_tvdb_product --out "${CMAKE_CURRENT_BINARY_DIR}/tvdb_product_report")
 
+# ---- broker_smoke（CR-T03-4 §4.5 判据：真实 CONNACK 级握手）----
+# 进程内 QTcpServer 假 broker（CONNECT→CONNACK / SUBSCRIBE→SUBACK /
+# PINGREQ→PINGRESP）+ QProcess 启动 qt_app（SIO_SMOKE_MS=33000，覆盖
+# keepAlive=15s 的两个 ping 周期）。判据：CONNECT≥1、SUBSCRIBE≥4、
+# PINGREQ≥2、qt_app rc=0、无跨线程告警。与 gui_smoke 的不可达档互补——
+# 本档产生真实 socket 生命周期（CR-T03-4 类缺陷的藏身处）。
+add_executable(broker_smoke tst_broker_smoke.cpp)
+target_compile_definitions(broker_smoke PRIVATE
+    SIO_QT_APP_EXE="$<TARGET_FILE:qt_app>")
+target_link_libraries(broker_smoke PRIVATE Qt6::Core Qt6::Network)
+add_test(NAME broker_smoke COMMAND broker_smoke)
+set_tests_properties(broker_smoke PROPERTIES
+    ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"
+    TIMEOUT 120
+    RUN_SERIAL TRUE)
+
 # ---- GUI 冒烟（CR-T03-3 §5 新增判据，M2/M3 发布门）----
 # qt_app headful 启动存活 ≥6 s（SIO_SMOKE_MS 存活窗）后干净退出 rc=0；
 # --config 注入隔离配置（broker=127.0.0.1:1 不可达端口；DB/日志在测试目录），

@@ -1,0 +1,39 @@
+{
+ "telemetry_frames": 5,
+ "window_ms": 30389,
+ "first_rel_ms": 4375,
+ "last_rel_ms": 28375,
+ "continuous_span_s": 24.0,
+ "max_gap_ms": 6014,
+ "gaps_over_limit": [],
+ "sequence_first": 107,
+ "sequence_last": 111,
+ "seq_delta": 4,
+ "gw_uptime_first": 554164,
+ "gw_uptime_last": 578163,
+ "gw_uptime_delta_s": 24.0,
+ "criterion_frames": "PASS",
+ "criterion_span": "PASS",
+ "thresholds": {
+  "min_frames": 5,
+  "min_span_s": 20.0
+ },
+ "criterion_gap": "PASS",
+ "criterion": "PASS",
+ "status_msgs": 1,
+ "status_states": [
+  "online"
+ ],
+ "status_last": {
+  "rel_ms": 93,
+  "state": "online",
+  "rssi": -35,
+  "uptime": 540084,
+  "ts": 1796611855647
+ },
+ "events": [],
+ "responses": [],
+ "parse_errors": [],
+ "device": "stm32_001",
+ "command_id_sent": null
+}

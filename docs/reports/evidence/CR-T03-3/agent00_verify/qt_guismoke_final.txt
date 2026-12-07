@@ -1,0 +1,10 @@
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 12: gui_smoke
+1/1 Test #12: gui_smoke ........................   Passed    7.17 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   7.19 sec
+
+---STDERR---

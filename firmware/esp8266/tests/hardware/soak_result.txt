@@ -1,0 +1,1 @@
+telemetry frames in 12min window: 0

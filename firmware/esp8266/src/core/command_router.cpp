@@ -203,7 +203,8 @@ bool CommandRouter::publish_small(const char* device_id, const char* message_id,
                                   ResultEnum result, int32_t error_code,
                                   const char* message, bool has_applied,
                                   uint32_t applied_interval) {
-    char buf[640];
+    // CR-T02-7 降栈深：640 B envelope 缓冲改文件级静态（主循环单线程，无重入）
+    static char buf[640];
     if (!build_response_envelope(buf, sizeof(buf), device_id, message_id, ts, uptime,
                                  command_id, result, error_code, message, has_applied,
                                  applied_interval, NULL))
@@ -211,13 +212,17 @@ bool CommandRouter::publish_small(const char* device_id, const char* message_id,
     return queue_->push(QC_RESPONSE, buf, (uint16_t)strlen(buf), now_last_);
 }
 
+// CR-T02-7 降栈深：envelope 前缀构建共享 scratch（republish/generate 两条
+// 响应路径顺序使用，单线程主循环；不复用栈数组是为避免 CONT 溢出复发）
+static char s_resp_prefix[512];
+
 // 重发缓存命中：带 data 的逐字节一致重发（槽内拼装：prefix + 池中 cached data）
 void CommandRouter::republish_cached(const CacheEntry& e) {
     char* slot = queue_->push_begin(QC_RESPONSE, now_last_);
     if (!slot) return;
-    char prefix[512];
+    char* prefix = s_resp_prefix;
     // 与首次发布逐字节一致的关键：缓存保存了原始 message_id 与两个时间字段。
-    if (!build_response_envelope(prefix, sizeof(prefix), self_id_, e.message_id,
+    if (!build_response_envelope(prefix, sizeof(s_resp_prefix), self_id_, e.message_id,
                                  e.ts, e.uptime, e.command_id,
                                  (ResultEnum)e.result, e.error_code, e.message,
                                  e.has_applied, e.applied_interval, NULL)) {
@@ -271,9 +276,9 @@ void CommandRouter::generate_response(const char* command_id, ResultEnum result,
         // 带数据路径：槽内拼装
         char* slot = queue_->push_begin(QC_RESPONSE, now_last_);
         if (!slot) return;
-        char prefix[512];
+        char* prefix = s_resp_prefix;
         uint16_t pn = 0;
-        if (!build_response_envelope(prefix, sizeof(prefix), self_id_, mid, ts, up,
+        if (!build_response_envelope(prefix, sizeof(s_resp_prefix), self_id_, mid, ts, up,
                                      command_id, result, code, message, false, 0,
                                      NULL)) {
             queue_->push_abort();
@@ -456,11 +461,16 @@ void CommandRouter::start_pipeline(PendingKind kind, const char* command_id) {
     query_data_len_ = 0;
 }
 
+namespace {
+// CR-T02-7 降栈深：UART COMMAND 帧构造缓冲（send/resend 串行使用，单线程）
+uint8_t s_uart_frame[523];
+} // namespace
+
 void CommandRouter::send_and_arm(const char* command_id, const char* command,
                                  bool has_interval, uint32_t interval, uint32_t now) {
     pending_interval_ = interval;
-    uint8_t frame[523];
-    uint16_t flen = build_uart_command_frame(frame, sizeof(frame), tx_seq_,
+    uint8_t* frame = s_uart_frame;
+    uint16_t flen = build_uart_command_frame(frame, sizeof(s_uart_frame), tx_seq_,
                                              command_id, command, has_interval,
                                              interval);
     tx_seq_++; // 每发送一帧自增（uint16 回绕；重发亦自增，§2.1）
@@ -601,7 +611,7 @@ void CommandRouter::complete_query_from_frame(uint8_t type, const uint8_t* paylo
         pending_kind_ = PK_NONE;
         return;
     }
-    char prefix[384];
+    static char prefix[384]; // CR-T02-7 降栈深（单线程主循环）
     uint16_t pn = 0;
     if (!build_query_response_prefix(prefix, sizeof(prefix), &pn, self_id_, mid, ts,
                                      up, done_id)) {
@@ -644,8 +654,8 @@ void CommandRouter::resend_pending(uint32_t now) {
                                : (pending_kind_ == PK_GET_DEVICE_INFO
                                       ? CMD_GET_DEVICE_INFO
                                       : CMD_GET_SENSOR_STATUS);
-    uint8_t frame[523];
-    uint16_t flen = build_uart_command_frame(frame, sizeof(frame), tx_seq_,
+    uint8_t* frame = s_uart_frame;
+    uint16_t flen = build_uart_command_frame(frame, sizeof(s_uart_frame), tx_seq_,
                                              pending_command_id_, cmd_name,
                                              pending_kind_ == PK_SET_SAMPLING,
                                              pending_interval_);

@@ -1,0 +1,106 @@
+{
+ "telemetry_frames": 9,
+ "window_ms": 45297,
+ "first_rel_ms": 2280,
+ "last_rel_ms": 42280,
+ "continuous_span_s": 40.0,
+ "max_gap_ms": 5046,
+ "gaps_over_limit": [],
+ "sequence_first": 24,
+ "sequence_last": 32,
+ "seq_delta": 8,
+ "gw_uptime_first": 118112,
+ "gw_uptime_last": 158110,
+ "gw_uptime_delta_s": 40.0,
+ "criterion_frames": "FAIL",
+ "criterion_span": "FAIL",
+ "criterion_gap": "PASS",
+ "criterion": "FAIL",
+ "status_msgs": 2,
+ "status_states": [
+  "online"
+ ],
+ "status_last": {
+  "rel_ms": 4203,
+  "state": "online",
+  "rssi": -66,
+  "uptime": 120085,
+  "ts": 1796609754843
+ },
+ "events": [
+  {
+   "rel_ms": 2186,
+   "event_type": "stm32_heartbeat_recovered",
+   "severity": "info",
+   "message": "stm32 heartbeat recovered",
+   "uptime": 118072
+  },
+  {
+   "rel_ms": 2234,
+   "event_type": "stm32_heartbeat_lost",
+   "severity": "error",
+   "message": "stm32 heartbeat timeout exceeded",
+   "uptime": 118073
+  },
+  {
+   "rel_ms": 12186,
+   "event_type": "stm32_heartbeat_recovered",
+   "severity": "info",
+   "message": "stm32 heartbeat recovered",
+   "uptime": 128071
+  },
+  {
+   "rel_ms": 12234,
+   "event_type": "stm32_heartbeat_lost",
+   "severity": "error",
+   "message": "stm32 heartbeat timeout exceeded",
+   "uptime": 128073
+  },
+  {
+   "rel_ms": 22186,
+   "event_type": "stm32_heartbeat_recovered",
+   "severity": "info",
+   "message": "stm32 heartbeat recovered",
+   "uptime": 138071
+  },
+  {
+   "rel_ms": 22234,
+   "event_type": "stm32_heartbeat_lost",
+   "severity": "error",
+   "message": "stm32 heartbeat timeout exceeded",
+   "uptime": 138072
+  },
+  {
+   "rel_ms": 32186,
+   "event_type": "stm32_heartbeat_recovered",
+   "severity": "info",
+   "message": "stm32 heartbeat recovered",
+   "uptime": 148070
+  },
+  {
+   "rel_ms": 32234,
+   "event_type": "stm32_heartbeat_lost",
+   "severity": "error",
+   "message": "stm32 heartbeat timeout exceeded",
+   "uptime": 148072
+  },
+  {
+   "rel_ms": 42186,
+   "event_type": "stm32_heartbeat_recovered",
+   "severity": "info",
+   "message": "stm32 heartbeat recovered",
+   "uptime": 158070
+  },
+  {
+   "rel_ms": 42234,
+   "event_type": "stm32_heartbeat_lost",
+   "severity": "error",
+   "message": "stm32 heartbeat timeout exceeded",
+   "uptime": 158071
+  }
+ ],
+ "responses": [],
+ "parse_errors": [],
+ "device": "stm32_001",
+ "command_id_sent": null
+}

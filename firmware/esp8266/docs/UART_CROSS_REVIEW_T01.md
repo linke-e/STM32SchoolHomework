@@ -15,7 +15,7 @@
 | 1 | ESP→STM32 COMMAND：`{command_id,command,parameters}`、flags 任意（接收方忽略）、帧头 sequence 仅观察 | `command_handler.c` gate1–5 全部经 payload JSON 判定；`frame_decoder.c` 仅存 `frame_seq`（无任何业务去重/范围检查——§2.1 合规） | ✅ |
 | 2 | 查询命令（get_*）以 DEVICE_INFO/SENSOR_STATUS **信息帧**应答，不要求（不禁止）额外 RESPONSE | `command_handler.c` §9 注释 + `app_tx_device_info()`/`app_tx_sensor_status()` 直发——与 ESP 关联规则（首帧同类型）精确匹配 | ✅ |
 | 3 | UART RESPONSE 若携带越权 `applied` 或 result↔码类别不符 → ESP 按 payload 校验失败处理；T-01 生成侧应对齐 | `msg_build_response`：`applied` 仅 `with_applied!=0`（仅 set_sampling success 传入 1u，见 `command_handler.c:137`）；`message` 恒写（必填，Q3）；result 枚举仅 success/rejected/error（`messages.h` §4.5 注释明确 accepted 废弃、timeout 不出现）——**不会触发 ESP 拒绝路径** | ✅ |
-| 4 | 枚举/ID 等字符串按字面量整串匹配（不接受等值转义形态） | T-01 输出全部为字面量（`pwr_str` 直写 C 字符串常量）；ID 校验 `jl_id_format_ok` 自有实现 | ✅ |
+| 4 | 枚举/ID 等字符串按**解码后**整串匹配（接受等值转义形态；O-1 措辞更正 2026-12-07） | T-01 输出全部为字面量（`pwr_str` 直写 C 字符串常量）；ID 校验 `jl_id_format_ok` 自有实现 | ✅ |
 | 5 | ESP Boot ROM 噪声（74880 baud）落在 STM32 解析器上不得计入错帧 | `frame_decoder.c` ST_SOF1："non-SOF noise is not counted (§6.2)"——与 ESP 侧行为对称 | ✅ |
 | 6 | 重发同一命令时帧头 sequence 自增；接收方不得因 sequence 回退/重复丢帧 | `frame_decoder.c` 对 `frame_seq` 无比较逻辑；`frame_encoder.c` 提供任意 seq 编码（供其 TX 侧自增） | ✅ |
 

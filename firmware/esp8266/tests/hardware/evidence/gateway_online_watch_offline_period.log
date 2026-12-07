@@ -1,0 +1,10 @@
+10:09:43 clients=[]
+10:14:17 clients=["gateway_stm32_001"]
+10:14:58 clients=["gateway_stm32_001", "desktop_soak_68e6c9f6"]
+10:15:38 clients=["gateway_stm32_001"]
+10:15:59 clients=["gateway_stm32_001", "desktop_soak_7c8d49d3"]
+10:16:39 clients=["gateway_stm32_001"]
+10:17:00 clients=["gateway_stm32_001", "desktop_soak_9f2c5184"]
+10:29:12 clients=["gateway_stm32_001"]
+10:34:17 clients=[]
+10:39:52 watcher end

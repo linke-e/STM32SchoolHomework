@@ -27,7 +27,7 @@ void line(const char* s) {
 
 void printf_line(const char* fmt, ...) {
     if (!inited) return;
-    char buf[256];
+    static char buf[256]; // CR-T02-7 降栈深（日志嵌在深链路中，单线程）
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(buf, sizeof(buf), fmt, ap);

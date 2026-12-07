@@ -49,6 +49,10 @@ MqttService::MqttService(DatabaseManager& db, QObject* parent)
     m_worker = new MqttWorker(db); // 无 parent：所有权归线程迁移
     m_thread = new WorkerThread(m_worker);
     m_worker->moveToThread(m_thread);
+    // CR-T03-4 关停路径规范化（§4.4）：worker 在**自身线程**析构
+    //（Qt 规范 worker 模式）——主线程 delete 跨线程亲和会产生
+    // killTimer/~QObject "Timers cannot be stopped from another thread" 告警。
+    connect(m_thread, &QThread::finished, m_worker, &QObject::deleteLater);
     m_thread->start();
 
     // 信号转发：worker 在工作线程发射 → 排队投递到本对象所在线程。
@@ -68,11 +72,11 @@ MqttService::MqttService(DatabaseManager& db, QObject* parent)
 MqttService::~MqttService()
 {
     if (m_thread) {
-        m_thread->shutdown();
+        m_thread->shutdown(); // stop(queued) → quit → wait；finished 触发
+                              // worker 的 deleteLater（在 worker 线程析构）
         delete m_thread; // QThread 析构要求线程已结束
         m_thread = nullptr;
-        delete m_worker;
-        m_worker = nullptr;
+        m_worker = nullptr; // 已由 deleteLater 在工作线程内删除
     }
 }
 

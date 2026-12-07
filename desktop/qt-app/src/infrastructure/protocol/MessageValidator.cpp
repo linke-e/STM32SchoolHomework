@@ -607,6 +607,10 @@ ValidateResult MessageValidator::validate(const QString& topic,
                     "timestamp_utc_ms 必须为 JSON 整数字面量或 null");
             else if (tsPtr->toInt() < 0)
                 tfErrs << QStringLiteral("timestamp_utc_ms 必须 ≥0");
+            else
+                tsVal = tsPtr->toInt(); // CR-T03-5 修复：合法整数写回（原缺陷
+                                        // 只校验不赋值 → deviceTimestampUtcMs
+                                        // 恒 0 = epoch 0，违 DomainModels 契约）
 
             const Value* up = root.find(QStringLiteral("gateway_uptime_ms"));
             if (!up)

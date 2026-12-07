@@ -1,0 +1,24 @@
+EMQX: REACHABLE
+BUILD rc=0 warnings=0
+BUILD exe=12-05 12:50 size=768512
+CTEST rc=0
+   1/13 Test  #1: tst_migration ....................   Passed    1.20 sec
+   2/13 Test  #2: tst_repository ...................   Passed    1.08 sec
+   3/13 Test  #3: tst_protocol_validation ..........   Passed    0.19 sec
+   4/13 Test  #4: tst_command_flow .................   Passed    0.33 sec
+   5/13 Test  #5: tst_queryplans ...................   Passed    2.96 sec
+   6/13 Test  #6: tst_wal_recovery .................   Passed    0.76 sec
+   7/13 Test  #7: tst_business_commands ............   Passed    1.16 sec
+   8/13 Test  #8: tst_business_telemetry ...........   Passed    0.31 sec
+   9/13 Test  #9: tst_business_history .............   Passed    2.93 sec
+  10/13 Test #10: tst_presentation_widgets .........   Passed    0.48 sec
+  11/13 Test #11: harness_tvdb_product .............   Passed    1.82 sec
+  12/13 Test #12: broker_smoke .....................   Passed   37.20 sec
+  13/13 Test #13: gui_smoke ........................   Passed    7.58 sec
+  100% tests passed, 0 tests failed out of 13
+LIVE: exited after 322.2s rc=0
+LIVE connected      : 0
+LIVE disconnected   : 0
+LIVE xthread warns  : 0
+LIVE clean exit rc0 : True
+DONE

@@ -89,10 +89,12 @@ void FrameParser::feed(const uint8_t* data, uint16_t len, uint32_t now_ms) {
         if (pending_len_ > 0)
             memmove(pending_, pending_ + 1, pending_len_); // pop(0)
 
-        uint8_t staged_before[STAGED_CAP];
+        // CR-T02-7 降栈深：回扫重排字节不再经过两个 STAGED_CAP 栈数组
+        //（原 staged_before[525]+replay[525] 使遥测转发链峰值逼近 4KB CONT
+        // 上限）。错误帧字节仍完好保存在 staged_（reset_state 只清长度），
+        // 失败后直接从 staged_+2 重建回扫序列，写入文件级静态 scratch
+        //（feed 仅由主循环单线程调用，无重入）。
         uint16_t staged_before_len = staged_len_;
-        if (staged_before_len > 0)
-            memcpy(staged_before, staged_, staged_before_len);
         uint32_t crc_before = counters_.crc_errors;
         uint32_t len_before = counters_.length_errors;
 
@@ -101,9 +103,9 @@ void FrameParser::feed(const uint8_t* data, uint16_t len, uint32_t now_ms) {
         if (counters_.crc_errors != crc_before || counters_.length_errors != len_before) {
             // (a) 完整性未建立：回扫 = staged[SOF 之后] + 触发失败的字节
             if (staged_before_len >= 2) {
-                uint8_t replay[STAGED_CAP];
+                static uint8_t replay[STAGED_CAP]; // CR-T02-7：原位降栈深
                 uint16_t rn = (uint16_t)(staged_before_len - 2);
-                memcpy(replay, staged_before + 2, rn);
+                memcpy(replay, staged_ + 2, rn);
                 replay[rn++] = b;
                 // 前置插回 pending（若防御性截断发生，计溢出）
                 if ((uint16_t)(pending_len_ + rn) > PENDING_CAP) {
@@ -115,7 +117,7 @@ void FrameParser::feed(const uint8_t* data, uint16_t len, uint32_t now_ms) {
                     pending_prepend(pending_, &pending_len_, replay, rn, PENDING_CAP);
                 }
             }
-            // staged_before < 2（理论上不可达：长度/CRC 错误至少需 9 字节帧头）
+            // staged_before_len < 2（理论上不可达：长度/CRC 错误至少需 9 字节帧头）
         }
     }
     last_byte_ms_ = now_ms;

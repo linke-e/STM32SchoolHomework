@@ -1,0 +1,46 @@
+T0 connect rc=0 cid=soak06-f627521a
+T0 connected_at=2026-12-07T03:56:20.448+00:00 connected=True
+1796621018.079 | status | {"schema_version":"1.0","message_id":"8769eee0-5e0d-48c0-b427-572c28604bba","device_id":"stm32_001","timestamp_utc_ms":1796620986107,"gateway_uptime_ms":5220087,"type":"status","da
+1796621021.093 | telemetry | {"schema_version":"1.0","message_id":"7bf710ed-647a-494e-9ede-96f68bd20ff4","device_id":"stm32_001","timestamp_utc_ms":1796621019100,"gateway_uptime_ms":5253079,"type":"telemetry",
+1796621026.117 | telemetry | {"schema_version":"1.0","message_id":"6b01bf42-4290-4da1-8f4f-c1942958897f","device_id":"stm32_001","timestamp_utc_ms":1796621024099,"gateway_uptime_ms":5258079,"type":"telemetry",
+1796621031.168 | telemetry | {"schema_version":"1.0","message_id":"41a99249-0bd2-4003-a400-53fb7160b328","device_id":"stm32_001","timestamp_utc_ms":1796621029099,"gateway_uptime_ms":5263078,"type":"telemetry",
+1796621036.207 | telemetry | {"schema_version":"1.0","message_id":"be12b84a-6b22-4a63-bec5-cb6d7ee708ef","device_id":"stm32_001","timestamp_utc_ms":1796621034099,"gateway_uptime_ms":5268078,"type":"telemetry",
+1796621041.254 | telemetry | {"schema_version":"1.0","message_id":"94daf1e2-5018-41fa-aaf2-dfe790cbbcd8","device_id":"stm32_001","timestamp_utc_ms":1796621039098,"gateway_uptime_ms":5273078,"type":"telemetry",
+1796621046.289 | telemetry | {"schema_version":"1.0","message_id":"5785afc3-63cc-47ff-ab0d-b532c1695572","device_id":"stm32_001","timestamp_utc_ms":1796621044098,"gateway_uptime_ms":5278078,"type":"telemetry",
+1796621048.307 | status | {"schema_version":"1.0","message_id":"83042f5d-f89c-4344-b6e2-dd5ce58e18ad","device_id":"stm32_001","timestamp_utc_ms":1796621046107,"gateway_uptime_ms":5280087,"type":"status","da
+1796621051.318 | telemetry | {"schema_version":"1.0","message_id":"bf08869c-6222-4eb6-a9e4-b4e46e1c20be","device_id":"stm32_001","timestamp_utc_ms":1796621049098,"gateway_uptime_ms":5283078,"type":"telemetry",
+1796621055.339 | [!] broker drop — reconnect #1
+1796621058.447 | status | {"schema_version":"1.0","message_id":"83042f5d-f89c-4344-b6e2-dd5ce58e18ad","device_id":"stm32_001","timestamp_utc_ms":1796621046107,"gateway_uptime_ms":5280087,"type":"status","da
+1796621060.468 | telemetry | {"schema_version":"1.0","message_id":"e507253b-8337-4b71-9343-ef3818da6cf3","device_id":"stm32_001","timestamp_utc_ms":1796621059097,"gateway_uptime_ms":5293077,"type":"telemetry",
+1796621065.507 | telemetry | {"schema_version":"1.0","message_id":"d8779b40-c3cc-44f5-92ed-3ff0755d56d0","device_id":"stm32_001","timestamp_utc_ms":1796621064097,"gateway_uptime_ms":5298077,"type":"telemetry",
+1796621070.540 | telemetry | {"schema_version":"1.0","message_id":"c4c76562-be34-4c7a-bd25-3b7405121487","device_id":"stm32_001","timestamp_utc_ms":1796621069097,"gateway_uptime_ms":5303076,"type":"telemetry",
+1796621075.582 | telemetry | {"schema_version":"1.0","message_id":"fcfe11ab-cd4e-461a-9294-1e62cf664497","device_id":"stm32_001","timestamp_utc_ms":1796621074097,"gateway_uptime_ms":5308076,"type":"telemetry",
+1796621080.618 | telemetry | {"schema_version":"1.0","message_id":"b4bafd6d-a401-41dd-a8fb-77a1cd1f2f42","device_id":"stm32_001","timestamp_utc_ms":1796621079096,"gateway_uptime_ms":5313076,"type":"telemetry",
+1796621085.652 | telemetry | {"schema_version":"1.0","message_id":"8bfa72b9-c619-475f-8741-90a5952b7235","device_id":"stm32_001","timestamp_utc_ms":1796621084096,"gateway_uptime_ms":5318076,"type":"telemetry",
+1796621090.705 | telemetry | {"schema_version":"1.0","message_id":"efefb2e1-7c65-40e3-8595-9a6bc43b2a02","device_id":"stm32_001","timestamp_utc_ms":1796621089096,"gateway_uptime_ms":5323075,"type":"telemetry",
+1796621095.736 | telemetry | {"schema_version":"1.0","message_id":"3b1ff7ea-53e9-4f20-9797-bd6d54a30685","device_id":"stm32_001","timestamp_utc_ms":1796621094096,"gateway_uptime_ms":5328076,"type":"telemetry",
+1796621100.768 | telemetry | {"schema_version":"1.0","message_id":"5a32d989-7219-46f7-ab43-404fed68f495","device_id":"stm32_001","timestamp_utc_ms":1796621099095,"gateway_uptime_ms":5333075,"type":"telemetry",
+1796621105.797 | telemetry | {"schema_version":"1.0","message_id":"b6f3ee91-f690-49d3-9b1b-d33028948580","device_id":"stm32_001","timestamp_utc_ms":1796621104095,"gateway_uptime_ms":5338075,"type":"telemetry",
+1796621545.338 | [!] broker drop — reconnect #2
+1796621645.335 | [!] broker drop — reconnect #3
+T1 connected_at=2026-12-07T03:56:20.448+00:00 connected=True
+=== VERDICT ===
+{
+ "T0_connected_at": "2026-12-07T03:56:20.448+00:00",
+ "T1_connected_at": "2026-12-07T03:56:20.448+00:00",
+ "T1_connected": true,
+ "reconnects": 3,
+ "telemetry_frames": 129,
+ "hb_events": [],
+ "span_s": 654.6,
+ "max_gap_s": 9.23,
+ "seq_first": 1274,
+ "seq_last": 1405,
+ "seq_gap_count": 3,
+ "B1_pass": false,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "T8_pass": true,
+ "B2_pass": true,
+ "overall": "FAIL"
+}

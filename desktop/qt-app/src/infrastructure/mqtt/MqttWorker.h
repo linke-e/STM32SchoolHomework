@@ -61,6 +61,11 @@ private slots:
     void onMessage(const QByteArray& message, const QMqttTopicName& topic);
 
 private:
+    // CR-T03-4：QMqttClient 必须在使用线程构造——其 QMqttConnection 为
+    // QMqttClientPrivate 值成员（qmqttclient_p.h:40，非 child），moveToThread
+    // 不迁移；主线程构造会导致 socket/notifier/状态机全链跨线程（告警+握手
+    // 失败+UB）。由 startConnect 在本线程首次调用（幂等）。
+    void createClient();
     void subscribeAll();
     void scheduleReconnect();
     void emitError(int code, const QString& message, bool retryable,

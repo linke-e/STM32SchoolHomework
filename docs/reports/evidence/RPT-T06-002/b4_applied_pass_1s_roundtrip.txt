@@ -1,0 +1,7 @@
+connect rc=0
+subscribe: {'iot/v1/devices/stm32_001/response': 1, 'iot/v1/devices/stm32_001/event': 1, 'iot/v1/devices/stm32_001/status': 1}
+phase-gate: gateway uptime=1980087ms retain=1
+publish t=1796617750.269 cmd_id=cmd-06b4-7748
+payload: {"schema_version":"1.0","message_id":"733b08ac-f8ba-442b-a968-9b925a36711e","device_id":"stm32_001","type":"command","timestamp_utc_ms":1796617750269,"command_id":"cmd-06b4-7748","command":"set_sampling_interval","parameters":{"interval_ms":5000}}
+publish acked (PUBACK) t=1796617750.271
+1796617751.271 | iot/v1/devices/stm32_001/response | qos=0 | {"schema_version":"1.0","message_id":"159179c1-db35-43d9-a6e3-58d77f27e902","device_id":"stm32_001","timestamp_utc_ms":1796617749213,"gateway_uptime_ms":1983207,"type":"response","command_id":"cmd-06b4-7748","result":"success","error_code":0,"message":"sampling interval updated","applied":{"interval_ms":5000}}

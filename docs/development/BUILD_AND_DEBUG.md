@@ -28,6 +28,10 @@
 - 验证 Qt SQL SQLite driver。
 - 如使用 Qt Charts，核实单独安装。
 - CMake configure/build；在目标环境验证 SQL/platform plugins。
+- **QtMqtt 线程模型约束（CR-T03-4 判决，必须遵守）**：`QMqttClient` **禁止"构造后 `moveToThread` 跨线程使用"**——其内部连接对象是私有值成员而非 QObject child，不随 child 树迁移线程亲和；跨线程使用会导致 socket notifier 违例（未定义行为：连接失败循环/偶发崩溃）。**必须在实际使用它的线程内构造并使用**（本项目的做法：worker 槽内首次调用时延迟构造）。
+- QObject 析构线程纪律：工作线程亲和的对象必须在其自身线程析构（`QThread::finished → deleteLater`），不得在主线程直接 `delete`。
+- 判据：`gui_smoke`（不可达 Broker，headful 存活 + 干净退出）与 `broker_smoke`（进程内假 Broker，CONNECT/CONNACK/订阅/keepalive 级握手）并存；两者都需要交互桌面会话，无人值守环境应显式跳过而非放宽。
+- **禁止用"Debug 可执行文件 + Release Qt DLL"的混配构建做判据或排障依据**（会制造伪告警）；调试须用配套的 Debug Qt Kit。
 
 ## 调试顺序
 STM32 传感器 → UART 模拟器 → ESP Wi-Fi → ESP MQTT/EMQX → MQTTX → Qt 接收/入库 → Qt 命令 → 真实硬件端到端。

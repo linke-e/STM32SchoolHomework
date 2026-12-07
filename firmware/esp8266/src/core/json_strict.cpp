@@ -301,7 +301,9 @@ bool json_scan(const uint8_t* buf, uint16_t len, JsonScanResult* out) {
         strncpy(out->error, "empty or oversize payload", sizeof(out->error) - 1);
         return false;
     }
-    Scanner s;
+    // CR-T02-7 降栈深：Scanner（含 20 条目顶层 span 表）改函数级静态——
+    // json_scan 仅由主循环顺序调用，无重入；每次调用重新初始化全部字段。
+    static Scanner s;
     s.p = buf;
     s.len = len;
     s.i = 0;

@@ -37,4 +37,17 @@ gateway_state.cpp
 mqtt_plan.cpp
 cmd_cli.cpp
 [OK] built E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\esp8266\tests\host\build\cmd_cli.exe
+crc16.cpp
+json_strict.cpp
+frame_parser.cpp
+payload_codec.cpp
+envelope.cpp
+command_router.cpp
+event_bus.cpp
+heartbeat_monitor.cpp
+outbound_queue.cpp
+gateway_state.cpp
+mqtt_plan.cpp
+debug_crash7.cpp
+[OK] built E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\firmware\esp8266\tests\host\build\debug_crash7.exe
 [OK] all host binaries built

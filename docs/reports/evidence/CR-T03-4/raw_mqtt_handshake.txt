@@ -1,0 +1,3 @@
+anon   : CONNACK rc=5 (not authorized)
+creds  : CONNACK rc=0 (accepted)
+badpwd : CONNACK rc=4 (bad user/pass)
