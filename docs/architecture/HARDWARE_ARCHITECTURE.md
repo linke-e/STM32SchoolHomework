@@ -1,6 +1,6 @@
 # 硬件架构与接口
 
-> **M3 接线与装配总表**：端到端 pin-to-pin 接线、供电/共地、烧录期差异、实物核对清单见 [M3_WIRING_ASSEMBLY.md](M3_WIRING_ASSEMBLY.md)（2026-12-02 起为接线文档入口；引脚权威 = `firmware/stm32/stm32_iot_node.ioc`）。带图片的接线说明另见 `firmware/运行态接线表.md`、`firmware/测试态接线表A.md`、`firmware/测试态接线表B.md`。
+> **M3 接线与装配总表**：端到端 pin-to-pin 接线、供电/共地、烧录期差异、实物核对清单见 [M3_WIRING_ASSEMBLY.md](M3_WIRING_ASSEMBLY.md)（2026-12-02 起为接线文档入口；引脚权威 = `firmware/stm32/stm32_iot_node.ioc`）。按状态的完整接线表（运行态、测试态 A、测试态 B、烧录态 C）另见 `firmware/接线表.md`。
 
 ## 1. 组成
 STM32F103C8T6、ESP8266 ESP-01S + 转接底板、DHT22、BH1750FVI、ST-Link、USB 转串口模块（CH340）。供电方式按实测确定：ESP 底板由 STM32 开发板的 5V 引脚供电（底板自带的稳压器把 5V 降到 3.3V），3.3V 只供给两个传感器。

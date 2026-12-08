@@ -14,6 +14,7 @@
 
 #include <QDateTime>
 #include <QMetaEnum>
+#include <QtMqtt/qmqttsubscription.h>
 #include <QUuid>
 #include <QVariant>
 
@@ -21,6 +22,9 @@ namespace sio {
 
 namespace {
 const char* kSubsystem = "infra.mqtt";
+// CR-T03-8：SUBACK 确认超时。本机/局域网 Broker 的 SUBACK 在毫秒级返回，
+// 5 s 仍无确认即视为「订阅请求未被确认」，记录逐过滤器状态并断开重连重订阅。
+constexpr int kSubscribeConfirmTimeoutMs = 5000;
 
 QString newMessageId()
 {
@@ -62,6 +66,11 @@ MqttWorker::MqttWorker(DatabaseManager& db, QObject* parent)
     m_tickTimer = new QTimer(this);
     m_tickTimer->setInterval(250);
     connect(m_tickTimer, &QTimer::timeout, this, &MqttWorker::tick);
+
+    // CR-T03-8：订阅确认超时定时器（单次；每次连接/重订阅重新计时）
+    m_subscribeTimer = new QTimer(this);
+    m_subscribeTimer->setSingleShot(true);
+    connect(m_subscribeTimer, &QTimer::timeout, this, &MqttWorker::onSubscribeTimeout);
 }
 
 void MqttWorker::createClient()
@@ -125,16 +134,89 @@ void MqttWorker::stop()
 void MqttWorker::subscribeAll()
 {
     // CleanSession=true：每次连接后必须重新订阅（MQTT §1）
-    for (QMqttSubscription* old : m_subscriptions)
-        old->deleteLater();
-    m_subscriptions.clear();
-    for (const QString& filter : TopicManager::subscriptionFilters()) {
+    m_subscribeTimer->stop();
+    m_confirmedSubscriptions.clear();
+    m_subscribeConfirmed = false;
+    ++m_subscribeAttempt;
+    // 正常路径：旧订阅已在 onConnected() 开头同步回收，这里必然为空。
+    Q_ASSERT(m_subscriptions.isEmpty());
+
+    const QList<QString> filters = TopicManager::subscriptionFilters();
+    for (const QString& filter : filters) {
         QMqttSubscription* sub = m_client->subscribe(filter, 1); // QoS 1
-        if (!sub)
-            INFRA_LOG.error(QStringLiteral("订阅失败：%1").arg(filter));
-        else
-            m_subscriptions.append(sub);
+        if (!sub) {
+            INFRA_LOG.error(QStringLiteral("订阅请求失败（subscribe() 返回空）：%1").arg(filter));
+            continue;
+        }
+        // CR-T03-8：只有收到 SUBACK（state → Subscribed）才记确认；Error 立即告警。
+        connect(sub, &QMqttSubscription::stateChanged, this,
+                [this, sub](QMqttSubscription::SubscriptionState st) {
+                    if (st == QMqttSubscription::Subscribed) {
+                        m_confirmedSubscriptions.insert(sub->topic().filter());
+                        checkSubscribeConfirmed();
+                    } else if (st == QMqttSubscription::Error) {
+                        INFRA_LOG.error(
+                            QStringLiteral("订阅被 Broker 拒绝：%1（reason_code=%2）")
+                                .arg(sub->topic().filter())
+                                .arg(int(sub->reasonCode())));
+                    }
+                });
+        m_subscriptions.append(sub);
     }
+    INFRA_LOG.info(QStringLiteral("已发出订阅请求（%1 过滤器，QoS1），等待 SUBACK 确认（订阅尝试 #%2）")
+                       .arg(filters.size())
+                       .arg(m_subscribeAttempt));
+    m_subscribeTimer->start(kSubscribeConfirmTimeoutMs);
+}
+
+QString MqttWorker::subscriptionStateName(int state)
+{
+    static const QMetaEnum meta =
+        QMetaEnum::fromType<QMqttSubscription::SubscriptionState>();
+    const char* key = meta.valueToKey(state);
+    return key ? QString::fromLatin1(key) : QStringLiteral("Unknown");
+}
+
+void MqttWorker::checkSubscribeConfirmed()
+{
+    if (!m_connected || m_subscribeConfirmed)
+        return;
+    const int need = TopicManager::subscriptionFilters().size();
+    if (m_confirmedSubscriptions.size() < need)
+        return;
+    m_subscribeTimer->stop();
+    m_subscribeConfirmed = true;
+    m_subscribeAttempt = 0;
+    // CR-T03-8：这行日志只能在 4/4 SUBACK 确认之后出现（此前它紧跟订阅请求）。
+    INFRA_LOG.info(QStringLiteral("订阅已完成（%1/%1 SUBACK 确认，QoS1）").arg(need));
+}
+
+void MqttWorker::onSubscribeTimeout()
+{
+    if (!m_connected || m_subscribeConfirmed)
+        return;
+    // CR-T03-8：逐过滤器记录订阅对象状态（取证：收到 SUBACK 的、仍 Pending 的、Error 的）
+    QStringList states;
+    for (QMqttSubscription* sub : m_subscriptions) {
+        if (!sub)
+            continue;
+        states << QStringLiteral("%1=%2")
+                      .arg(sub->topic().filter(),
+                           subscriptionStateName(int(sub->state())));
+    }
+    const int need = TopicManager::subscriptionFilters().size();
+    INFRA_LOG.warn(
+        QStringLiteral("订阅未确认（%1/%2，%3 ms 内无 SUBACK）：%4 —— 断开重连并重新订阅（订阅尝试 #%5）")
+            .arg(m_confirmedSubscriptions.size())
+            .arg(need)
+            .arg(kSubscribeConfirmTimeoutMs)
+            .arg(states.join(QStringLiteral("，")),
+                 QString::number(m_subscribeAttempt)));
+    // 干净会话整体重建：不在「待确认」状态下删除订阅对象（QMqttConnection 的
+    // m_pendingSubscriptionAck 仍持有指针），一律走断线→重连→重新订阅。
+    m_subscribeTimer->stop();
+    if (m_client && m_client->state() != QMqttClient::Disconnected)
+        m_client->disconnectFromHost();
 }
 
 void MqttWorker::onConnected()
@@ -142,14 +224,33 @@ void MqttWorker::onConnected()
     m_connected = true;
     m_connectedSinceMs = QDateTime::currentMSecsSinceEpoch();
     m_backoffMs = m_config.reconnectInitialMs; // 成功连接后复位退避
-    subscribeAll();
+    // CR-T03-8 根因修复（顺序很关键）：QMqttSubscription 析构时若状态仍是
+    // Subscribed 会调用 unsubscribe()，而 unsubscribe 按 **topic** 查找「当前
+    // 活动订阅」。历史缺陷正是在重连后先建新订阅、再（deleteLater）销毁旧订阅，
+    // 于是旧对象的析构把刚建立的新订阅取消掉（UNSUBSCRIBE 发向 Broker，本地
+    // 仍显示已订阅 → 静默收不到任何消息）。
+    // 现在改为：在本槽（CONNACK 已执行 cleanSubscriptions，订阅表与待确认表
+    // 均为空）里**先同步回收旧对象，再创建新订阅**。此刻析构触发的 unsubscribe
+    // 找不到同名活动订阅，不会发出报文、也不会注册待确认项。
+    for (QMqttSubscription* old : m_subscriptions)
+        delete old;
+    m_subscriptions.clear();
     emit connectionStateChanged(true);
-    INFRA_LOG.info(QStringLiteral("Broker 已连接，订阅完成（4 过滤器，QoS1）"));
+    INFRA_LOG.info(QStringLiteral("Broker 已连接（CleanSession=true），开始订阅…"));
+    subscribeAll();
 }
 
 void MqttWorker::onDisconnected()
 {
     m_connected = false;
+    // CR-T03-8：连接一断，上一轮的 SUBACK 确认全部作废（CleanSession=true）
+    m_subscribeTimer->stop();
+    m_confirmedSubscriptions.clear();
+    m_subscribeConfirmed = false;
+    // 注意：这里**不销毁**订阅对象——Qt 的 m_pendingSubscriptionAck 可能仍
+    // 持有未确认（SUBSCRIBE 已发但 SUBACK 未到）的对象指针，断开时销毁会留下
+    // 悬垂指针，下次 CONNACK 的 cleanSubscriptions() 会解引用崩溃。
+    // 旧对象统一在下一轮 onConnected()（CONNACK 已清理订阅表之后）同步回收。
     emit connectionStateChanged(false);
     INFRA_LOG.warn(QStringLiteral("Broker 连接断开"));
     if (!m_stopping)

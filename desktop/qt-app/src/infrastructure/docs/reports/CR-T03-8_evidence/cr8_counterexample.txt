@@ -1,0 +1,78 @@
+[counterexample] build rc=0 errors=0
+
+[counterexample] ctest rc=8
+
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 15: tst_resubscribe
+1/1 Test #15: tst_resubscribe ..................***Failed   31.27 sec
+[T+155ms] [BROKER] CONNECT #1 -> CONNACK
+[T+155ms] [BROKER] SUBSCRIBE #1 -> SUBACK(QoS1)
+[T+156ms] [BROKER] SUBSCRIBE #2 -> SUBACK(QoS1)
+[T+156ms] [BROKER] SUBSCRIBE #3 -> SUBACK(QoS1)
+[T+156ms] [BROKER] SUBSCRIBE #4 -> SUBACK(QoS1)
+[BROKER] PUBLISH #1 msg_id=cr8-1-1796733274316
+[BROKER] 主动断开客户端 socket（模拟网络中断）
+[T+3507ms] [BROKER] CONNECT #2 -> CONNACK（本连接将忽略 SUBSCRIBE）
+[BROKER] SUBSCRIBE #5 被故意忽略（不回 SUBACK）
+[BROKER] SUBSCRIBE #6 被故意忽略（不回 SUBACK）
+[BROKER] SUBSCRIBE #7 被故意忽略（不回 SUBACK）
+[BROKER] SUBSCRIBE #8 被故意忽略（不回 SUBACK）
+[T+3507ms] [BROKER] UNSUBSCRIBE #1 收到（）
+[T+3507ms] [BROKER] UNSUBSCRIBE #2 收到（）
+[T+3507ms] [BROKER] UNSUBSCRIBE #3 收到（）
+[T+3507ms] [BROKER] UNSUBSCRIBE #4 收到（）
+[T+9029ms] [BROKER] CONNECT #3 -> CONNACK
+[T+9030ms] [BROKER] SUBSCRIBE #9 -> SUBACK(QoS1)
+[T+9030ms] [BROKER] SUBSCRIBE #10 -> SUBACK(QoS1)
+[T+9030ms] [BROKER] SUBSCRIBE #11 -> SUBACK(QoS1)
+[T+9030ms] [BROKER] SUBSCRIBE #12 -> SUBACK(QoS1)
+[BROKER] PUBLISH #2 msg_id=cr8-2-1796733283190
+[RESUB] 判定：CONNECT=3(需≥3) 忽略过SUBSCRIBE=是(需是) 入库行=2(需2) 告警后完成=是(需是) UNSUBSCRIBE=4(需0) rc=0 告警=无
+[RESUB] SUBSCRIBE 总次数=12，SUBACK=8，UNSUBSCRIBE=4，PUBLISH=2
+--- 订阅相关日志 ---
+2026-12-08T12:34:34.016Z INFO  [ae14] infra: 已发出订阅请求（4 过滤器，QoS1），等待 SUBACK 确认（订阅尝试 #1）
+2026-12-08T12:34:34.018Z INFO  [ae14] infra: 订阅已完成（4/4 SUBACK 确认，QoS1）
+2026-12-08T12:34:37.367Z INFO  [ae14] infra: 已发出订阅请求（4 过滤器，QoS1），等待 SUBACK 确认（订阅尝试 #1）
+2026-12-08T12:34:42.375Z WARN  [ae14] infra: 订阅未确认（0/4，5000 ms 内无 SUBACK）：iot/v1/devices/+/telemetry=Unsubscribed，iot/v1/devices/+/status=Unsubscribed，iot/v1/devices/+/event=Unsubscribed，iot/v1/devices/+/response=Unsubscribed —— 断开重连并重新订阅（订阅尝试 #1）
+2026-12-08T12:34:42.890Z INFO  [ae14] infra: 已发出订阅请求（4 过滤器，QoS1），等待 SUBACK 确认（订阅尝试 #2）
+2026-12-08T12:34:42.890Z INFO  [ae14] infra: 订阅已完成（4/4 SUBACK 确认，QoS1）
+--- app.err 尾部 ---
+���ӶϿ�
+2026-12-08T12:34:37.366Z INFO  [ae14] infra: �������ԣ�backoff=1000ms��
+2026-12-08T12:34:37.367Z INFO  [ae14] infra: Broker �����ӣ�CleanSession=true������ʼ���ġ�
+2026-12-08T12:34:37.367Z INFO  [ae14] infra: �ѷ�����������4 ��������QoS1�����ȴ� SUBACK ȷ�ϣ����ĳ��� #1��
+2026-12-08T12:34:42.375Z WARN  [ae14] infra: ����δȷ�ϣ�0/4��5000 ms ���� SUBACK����iot/v1/devices/+/telemetry=Unsubscribed��iot/v1/devices/+/status=Unsubscribed��iot/v1/devices/+/event=Unsubscribed��iot/v1/devices/+/response=Unsubscribed ���� �Ͽ����������¶��ģ����ĳ��� #1��
+2026-12-08T12:34:42.376Z WARN  [ae14] infra: Broker ���ӶϿ�
+2026-12-08T12:34:42.876Z INFO  [ae14] infra: �������ԣ�backoff=1000ms��
+2026-12-08T12:34:42.890Z INFO  [ae14] infra: Broker �����ӣ�CleanSession=true������ʼ���ġ�
+2026-12-08T12:34:42.890Z INFO  [ae14] infra: �ѷ�����������4 ��������QoS1�����ȴ� SUBACK ȷ�ϣ����ĳ��� #2��
+2026-12-08T12:34:42.890Z INFO  [ae14] infra: ��������ɣ�4/4 SUBACK ȷ�ϣ�QoS1��
+2026-12-08T12:35:04.902Z WARN  [ae14] infra: Broker ���ӶϿ�
+2026-12-08T12:35:04.908Z INFO  [1908] biz.app: �˳���β��ɣ��߳���ͣ��WAL checkpoint��
+2026-12-08T12:35:04.908Z INFO  [1908] infra: �˳���rc=0��
+
+[RESUB] FAIL
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  31.28 sec
+
+The following tests FAILED:
+	 15 - tst_resubscribe (Failed)
+Errors while running CTest
+
+
+[restore] build rc=0 errors=0
+
+[restore] ctest rc=0
+
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 15: tst_resubscribe
+1/1 Test #15: tst_resubscribe ..................   Passed   31.32 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  31.32 sec

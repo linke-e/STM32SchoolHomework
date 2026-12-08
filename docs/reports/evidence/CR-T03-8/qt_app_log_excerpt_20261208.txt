@@ -1,0 +1,67 @@
+CR-T03-8 evidence: qt-app.log excerpt (UTC timestamps; local time = UTC+8)
+source: C:/Users/lt/AppData/Local/stm32-iot/qt-app/logs/qt-app.log, copied 2026-12-08 18:30 local
+passwords are masked in the source log and were not altered here
+
+2026-12-08T09:52:25.282Z INFO  [7b70] infra: 配置文件：C:\Users\lt\AppData\Local\stm32-iot\qt-app\qt-app.ini
+2026-12-08T09:52:25.283Z INFO  [7b70] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T09:52:25.283Z INFO  [7b70] infra: 数据库文件：E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build/data/telemetry.db（进程工作目录：E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统）
+2026-12-08T09:52:25.500Z INFO  [7b70] infra: 迁移闸门：user_version=1 ≥ 目标 1，跳过
+2026-12-08T09:52:25.500Z INFO  [7b70] biz.app: 数据库就绪：user_version=1（闸门跳过）
+2026-12-08T09:52:25.501Z INFO  [7b70] infra: db connection opened: conn_1_startup_Qt mainThread-   3162510166288 (thread Qt mainThread-   3162510166288)
+2026-12-08T09:52:25.506Z INFO  [bd64] infra: db connection opened: conn_1_ui-query_ui-query-   3162510938288 (thread ui-query-   3162510938288)
+2026-12-08T09:52:25.610Z INFO  [9bac] infra: 连接 Broker：MqttConfig{host=192.168.0.102, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-08T09:52:25.701Z INFO  [9bac] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T09:52:25.859Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:53:25.875Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:54:25.898Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:55:25.905Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:55:25.906Z WARN  [9bac] infra: 已连接 180 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T09:55:39.415Z WARN  [9bac] infra: Broker 连接断开
+2026-12-08T09:55:40.428Z INFO  [9bac] infra: 重连尝试（backoff=2000ms）
+2026-12-08T09:55:42.956Z INFO  [9bac] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T09:56:25.966Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:57:25.979Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:58:26.047Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T09:58:43.044Z WARN  [9bac] infra: 已连接 180 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T09:59:26.071Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:00:26.091Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:00:43.096Z WARN  [9bac] infra: 已连接 300 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:01:26.141Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:02:26.175Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:02:43.178Z WARN  [9bac] infra: 已连接 420 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:03:26.419Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:04:26.464Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:04:43.207Z WARN  [9bac] infra: 已连接 540 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:05:26.709Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:06:26.744Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:06:43.245Z WARN  [9bac] infra: 已连接 660 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:07:26.755Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:08:26.756Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:08:43.256Z WARN  [9bac] infra: 已连接 780 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:09:26.814Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:10:26.847Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:10:43.353Z WARN  [9bac] infra: 已连接 900 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:11:27.016Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:12:27.261Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:12:43.511Z WARN  [9bac] infra: 已连接 1020 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:13:27.269Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:14:27.278Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:14:43.532Z WARN  [9bac] infra: 已连接 1140 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:15:27.286Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:16:27.305Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:16:43.549Z WARN  [9bac] infra: 已连接 1260 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:17:27.549Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:18:27.579Z INFO  [9bac] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T10:18:43.581Z WARN  [9bac] infra: 已连接 1380 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T10:19:29.640Z INFO  [9060] infra: 配置文件：C:\Users\lt\AppData\Local\stm32-iot\qt-app\qt-app.ini
+2026-12-08T10:19:29.640Z INFO  [9060] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T10:19:29.640Z INFO  [9060] infra: 数据库文件：E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build/data/telemetry.db（进程工作目录：E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build）
+2026-12-08T10:19:29.646Z INFO  [9060] infra: 迁移闸门：user_version=1 ≥ 目标 1，跳过
+2026-12-08T10:19:29.646Z INFO  [9060] biz.app: 数据库就绪：user_version=1（闸门跳过）
+2026-12-08T10:19:29.648Z INFO  [9060] infra: db connection opened: conn_1_startup_Qt mainThread-   2140256094528 (thread Qt mainThread-   2140256094528)
+2026-12-08T10:19:29.655Z INFO  [c734] infra: db connection opened: conn_1_ui-query_ui-query-   2140256825664 (thread ui-query-   2140256825664)
+2026-12-08T10:19:29.672Z INFO  [8f54] infra: 连接 Broker：MqttConfig{host=192.168.0.102, port=1883, username=desktop_app, password=1***(20 chars), keepAlive=30s, cmdTimeout=5000ms, backoff=1000..60000ms x2}
+2026-12-08T10:19:29.768Z INFO  [8f54] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T10:19:29.773Z INFO  [8f54] infra: db connection opened: conn_1_mqtt_mqtt-worker-   2140256817744 (thread mqtt-worker-   2140256817744)
+2026-12-08T10:19:29.933Z INFO  [8f54] infra: 接收统计：收 1（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 1 条/1 行 · 失败 0（连续 0）
+2026-12-08T10:20:29.940Z INFO  [8f54] infra: 接收统计：收 14（遥测 12）· 丢弃 0（校验 0 / 重复 0）· 入库 14 条/38 行 · 失败 0（连续 0）

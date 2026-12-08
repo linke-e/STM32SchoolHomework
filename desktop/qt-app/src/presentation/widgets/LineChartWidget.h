@@ -23,6 +23,7 @@ public:
 
     void setTitle(const QString& title);
     void setUnit(const QString& unit);
+    void setLineColor(const QColor& color); // 曲线颜色（主题角色，T-04R）
     void setPlaceholderText(const QString& text);
 
     // 样本序列（x = UTC ms，时间升序）。**y 为 NaN = 无效/缺失样本（断点）**。
@@ -58,6 +59,7 @@ private:
     QString m_unit;
     QString m_placeholder;
     QVector<QPointF> m_points; // 原始样本（时间升序；NaN = 断点）
+    QColor m_lineColor;        // 曲线颜色（主题常量，默认=第一条曲线主色）
     bool m_hasWindow = false;
     qint64 m_windowFromMs = 0;
     qint64 m_windowToMs = 0;

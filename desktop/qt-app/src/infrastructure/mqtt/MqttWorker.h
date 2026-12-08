@@ -21,6 +21,7 @@
 
 #include <QByteArray>
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 #include <QtMqtt/qmqttclient.h>
 
@@ -67,6 +68,10 @@ private:
     // 失败+UB）。由 startConnect 在本线程首次调用（幂等）。
     void createClient();
     void subscribeAll();
+    // CR-T03-8：订阅必须等到 Broker 的 SUBACK 确认才算完成
+    void onSubscribeTimeout();
+    void checkSubscribeConfirmed();
+    static QString subscriptionStateName(int state);
     void scheduleReconnect();
     void emitError(int code, const QString& message, bool retryable,
                    const QString& detail = QString());
@@ -82,6 +87,7 @@ private:
     QMqttClient* m_client = nullptr;
     QTimer* m_reconnectTimer = nullptr;
     QTimer* m_tickTimer = nullptr;
+    QTimer* m_subscribeTimer = nullptr; // SUBACK 确认超时（CR-T03-8）
     int m_backoffMs = 0;
     bool m_stopping = false;
     bool m_connected = false;
@@ -101,6 +107,10 @@ private:
     CommandRepository m_commands;
 
     QList<QMqttSubscription*> m_subscriptions;
+    // CR-T03-8：已收到 SUBACK 的过滤器 + 本轮订阅尝试计数
+    QSet<QString> m_confirmedSubscriptions;
+    int m_subscribeAttempt = 0;
+    bool m_subscribeConfirmed = false;
 };
 
 } // namespace sio

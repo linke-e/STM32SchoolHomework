@@ -6,6 +6,7 @@
 #include "business/HistoryService.h"
 #include "business/Validation.h"
 #include "presentation/widgets/PageFeedback.h"
+#include "presentation/theme/Theme.h"
 
 #include <QDateTime>
 #include <QHeaderView>
@@ -20,10 +21,12 @@ DevicesPage::DevicesPage(const PageServices& svc, QWidget* parent)
     , m_svc(svc)
 {
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(8);
 
     auto* topRow = new QHBoxLayout();
     auto* title = new QLabel(QStringLiteral("设备目录（DB 基线 ⊕ 实时状态合并）"), this);
+    title->setObjectName(QStringLiteral("pageTitle"));
     m_refreshButton = new QPushButton(QStringLiteral("刷新"), this);
     connect(m_refreshButton, &QPushButton::clicked, this,
             [this]() { m_requestSeq = m_svc.history.requestDevices(); });
@@ -47,6 +50,7 @@ DevicesPage::DevicesPage(const PageServices& svc, QWidget* parent)
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setMinimumHeight(180);
+    theme::styleTable(m_table);
     connect(m_table, &QTableWidget::currentCellChanged, this,
             [this](int row, int, int, int) {
                 if (row < 0) {
@@ -71,6 +75,7 @@ DevicesPage::DevicesPage(const PageServices& svc, QWidget* parent)
     m_sensorTable->horizontalHeader()->setStretchLastSection(true);
     m_sensorTable->verticalHeader()->setVisible(false);
     m_sensorTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    theme::styleTable(m_sensorTable);
     layout->addWidget(m_sensorTable, 1);
 
     m_overlay = new ui::OverlayLabel(m_table);
@@ -92,7 +97,7 @@ DevicesPage::DevicesPage(const PageServices& svc, QWidget* parent)
                 if (result.rows.isEmpty())
                     m_overlay->showText(QStringLiteral("暂无设备——连接 Broker 并收到"
                                                        "遥测/status 后自动注册"),
-                                        QColor(0x8a, 0x94, 0xa0));
+                                        theme::c(theme::kTextSecondary));
                 else
                     m_overlay->hideOverlay();
             });
@@ -159,7 +164,7 @@ void DevicesPage::rebuildTable()
     }
     if (summaries.isEmpty())
         m_overlay->showText(QStringLiteral("暂无设备——连接 Broker 并收到遥测/status 后自动注册"),
-                            QColor(0x8a, 0x94, 0xa0));
+                            theme::c(theme::kTextSecondary));
     else
         m_overlay->hideOverlay();
 }

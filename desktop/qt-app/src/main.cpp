@@ -11,6 +11,7 @@
 #include "infrastructure/config/AppConfig.h"
 #include "infrastructure/logging/Logger.h"
 #include "presentation/MainWindow.h"
+#include "presentation/theme/Theme.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -58,6 +59,9 @@ int main(int argc, char* argv[])
     INFRA_LOG.info(QStringLiteral("启动：%1（Qt %2）")
                        .arg(QApplication::applicationName())
                        .arg(QString::fromLatin1(qVersion())));
+
+    // ---- 界面主题（T-04R：普鲁士蓝＋雾灰；应用级字体与样式表一次装配） ----
+    theme::apply(&app);
 
     // ---- 业务装配（DB/迁移/启动恢复/MQTT/用例互连 + connectToBroker） ----
     AppContext ctx;

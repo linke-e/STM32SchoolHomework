@@ -2,6 +2,7 @@
 #include "presentation/MainWindow.h"
 
 #include "business/AppContext.h"
+#include "presentation/theme/Theme.h"
 #include "infrastructure/diagnostics/IngestStats.h"
 #include "presentation/pages/CommandsPage.h"
 #include "presentation/pages/DashboardPage.h"
@@ -17,7 +18,6 @@
 #include <QListWidget>
 #include <QStackedWidget>
 #include <QStatusBar>
-#include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -36,9 +36,9 @@ MainWindow::MainWindow(AppContext& ctx, QWidget* parent)
                 m_connLabel->setText(
                     up ? QStringLiteral("● Broker 已连接")
                        : QStringLiteral("● Broker 未连接（自动重连中）"));
-                m_connLabel->setStyleSheet(
-                    up ? QStringLiteral("color:#1e8e3e; font-weight:600;")
-                       : QStringLiteral("color:#c02c2c; font-weight:600;"));
+                theme::setPropertyState(m_connLabel, "conn",
+                                        up ? QStringLiteral("up")
+                                           : QStringLiteral("down"));
             });
     connect(&ctx.connectionState(), &ConnectionState::errorOccurred, this,
             [this](const AppError& error) {
@@ -49,9 +49,9 @@ MainWindow::MainWindow(AppContext& ctx, QWidget* parent)
     const bool up = ctx.brokerConnected();
     m_connLabel->setText(up ? QStringLiteral("● Broker 已连接")
                             : QStringLiteral("● Broker 未连接（自动重连中）"));
-    m_connLabel->setStyleSheet(
-        up ? QStringLiteral("color:#1e8e3e; font-weight:600;")
-           : QStringLiteral("color:#c02c2c; font-weight:600;"));
+    theme::setPropertyState(m_connLabel, "conn",
+                            up ? QStringLiteral("up")
+                               : QStringLiteral("down"));
 
     // CR-T03-7：接收/丢弃/入库计数常驻状态栏（1 s 刷新）。用途：区分
     // 「没收到 / 收到被丢弃 / 写库失败」——2026-12-07 那次「在线但不入库」
@@ -83,10 +83,9 @@ void MainWindow::updateIngestStats()
                                  : now - s.firstReceiveUtcMs)
                             / 1000;
         text += QStringLiteral(" · ⚠ 已 %1 秒无入库").arg(idle);
-        m_statsLabel->setStyleSheet(QStringLiteral("color:#c02c2c; font-weight:600;"));
+        theme::setPropertyState(m_statsLabel, "alert", true);
     } else {
-        // 与状态栏次级文案同一色板（原 #555 与全局 #6b7786 不一致，复核时统一）
-        m_statsLabel->setStyleSheet(QStringLiteral("color:#6b7786;"));
+        theme::setPropertyState(m_statsLabel, "alert", false);
     }
     m_statsLabel->setText(text);
     const auto fmt = [](qint64 ms) {
@@ -125,11 +124,7 @@ void MainWindow::buildUi()
     };
     m_nav->addItems(entries);
     m_nav->setCurrentRow(0);
-    m_nav->setStyleSheet(QStringLiteral(
-        "QListWidget { background:#1f2937; color:#cfd8e3; border:none; "
-        "font-size: 11pt; outline: 0; }"
-        "QListWidget::item { height: 44px; padding-left: 16px; }"
-        "QListWidget::item:selected { background:#1f6feb; color:white; }"));
+    theme::styleNavList(m_nav); // 每项高度 ≥44px（§4）；配色由 theme.qss 提供
 
     // ---- 页面栈（页面依赖 = PageServices；不触达装配根） ----
     const PageServices svc = m_ctx.services();
@@ -150,8 +145,10 @@ void MainWindow::buildUi()
 
     // ---- 状态栏 ----
     m_connLabel = new QLabel(QStringLiteral("● 初始化…"), this);
+    m_connLabel->setObjectName(QStringLiteral("connLabel"));
     m_errorLabel = new QLabel(QString(), this);
-    m_errorLabel->setStyleSheet(QStringLiteral("color:#c02c2c;"));
+    m_errorLabel->setObjectName(QStringLiteral("errorLabel"));
+    m_errorLabel->setProperty("isInfo", false);
     statusBar()->addWidget(m_connLabel);
     statusBar()->addWidget(m_errorLabel, 1);
     m_statsLabel = new QLabel(this); // CR-T03-7：接收/丢弃/入库计数（04 复核通过）
@@ -174,8 +171,7 @@ void MainWindow::showStatusMessage(const QString& message, bool isError)
     if (isError)
         statusBar()->clearMessage(); // 立即清除临时消息，避免错误行被其遮蔽
     m_errorLabel->setText(elided);
-    m_errorLabel->setStyleSheet(isError ? QStringLiteral("color:#c02c2c;")
-                                        : QStringLiteral("color:#6b7786;"));
+    theme::setPropertyState(m_errorLabel, "isInfo", !isError);
     m_errorLabel->setToolTip(message);
 }
 

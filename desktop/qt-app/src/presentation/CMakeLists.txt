@@ -13,6 +13,10 @@ add_library(iot_presentation STATIC
     pages/CommandsPage.cpp
     pages/EventsPage.cpp
     pages/SettingsPage.cpp
+    # 主题唯一来源（T-04R）：QSS 资源 + 颜色常量/尺寸助手
+    theme/Theme.cpp
+    theme/Theme.h
+    theme/theme.qrc
 )
 target_include_directories(iot_presentation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(iot_presentation PUBLIC iot_business Qt6::Widgets)

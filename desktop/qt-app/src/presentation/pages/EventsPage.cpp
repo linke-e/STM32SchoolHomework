@@ -8,6 +8,7 @@
 #include "business/DeviceRegistry.h"
 #include "business/Validation.h"
 #include "presentation/widgets/PageFeedback.h"
+#include "presentation/theme/Theme.h"
 
 #include <QComboBox>
 #include <QDateTime>
@@ -51,7 +52,7 @@ EventsPage::EventsPage(const PageServices& svc, QWidget* parent)
                 if (!result.ok) {
                     m_tableOverlay->showText(
                         QStringLiteral("查询失败：%1").arg(result.error),
-                        QColor(0xc0, 0x2c, 0x2c));
+                        theme::c(theme::kError));
                     m_prevButton->setEnabled(false);
                     m_nextButton->setEnabled(false);
                     return;
@@ -74,7 +75,7 @@ EventsPage::EventsPage(const PageServices& svc, QWidget* parent)
                 refreshPaginationLabel(m_hasMore);
                 if (page.items.isEmpty())
                     m_tableOverlay->showText(QStringLiteral("该时间段无事件"),
-                                             QColor(0x8a, 0x94, 0xa0));
+                                             theme::c(theme::kTextSecondary));
                 else
                     m_tableOverlay->hideOverlay();
             });
@@ -89,12 +90,15 @@ EventsPage::EventsPage(const PageServices& svc, QWidget* parent)
 void EventsPage::buildUi()
 {
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(8);
 
     auto* liveTitle = new QLabel(
         QStringLiteral("实时事件流（会话内，最新在前，上限 200 条）"), this);
+    liveTitle->setObjectName(QStringLiteral("pageTitle"));
     layout->addWidget(liveTitle);
     m_liveList = new QListWidget(this);
+    m_liveList->setObjectName(QStringLiteral("liveList"));
     m_liveList->setMaximumHeight(140);
     m_liveList->setAlternatingRowColors(true);
     layout->addWidget(m_liveList);
@@ -144,6 +148,7 @@ void EventsPage::buildUi()
     m_table->verticalHeader()->setVisible(false);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    theme::styleTable(m_table);
     m_tableOverlay = new ui::OverlayLabel(m_table);
     layout->addWidget(m_table, 1);
 
@@ -153,7 +158,7 @@ void EventsPage::buildUi()
     m_prevButton->setEnabled(false);
     m_nextButton->setEnabled(false);
     m_pageLabel = new QLabel(QString(), this);
-    m_pageLabel->setStyleSheet(QStringLiteral("color:#6b7786;"));
+    m_pageLabel->setObjectName(QStringLiteral("hintLabel"));
     pagerRow->addWidget(m_prevButton);
     pagerRow->addWidget(m_pageLabel);
     pagerRow->addStretch(1);
@@ -165,7 +170,7 @@ void EventsPage::buildUi()
     connect(m_prevButton, &QPushButton::clicked, this, [this]() { prevPage(); });
 
     m_tableOverlay->showText(QStringLiteral("选择设备与时间范围后查询历史事件"),
-                             QColor(0x8a, 0x94, 0xa0));
+                             theme::c(theme::kTextSecondary));
 }
 
 void EventsPage::rebuildDeviceList()
@@ -217,7 +222,7 @@ void EventsPage::runQuery()
     m_cursorIdStack.clear();
     m_cursorStack.append(std::nullopt);
     m_cursorIdStack.append(std::nullopt);
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_eventsSeq = m_svc.history.requestEvents(q);
     refreshPaginationLabel(false);
 }
@@ -237,7 +242,7 @@ void EventsPage::nextPage()
     q.cursorId = m_cursorIdStack.last();
     m_cursorStack.append(m_cursorStack.last());
     m_cursorIdStack.append(m_cursorIdStack.last());
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_eventsSeq = m_svc.history.requestEvents(q);
     refreshPaginationLabel(false);
 }
@@ -259,7 +264,7 @@ void EventsPage::prevPage()
         q.cursorUtcMs = m_cursorStack.last();
         q.cursorId = m_cursorIdStack.last();
     }
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_eventsSeq = m_svc.history.requestEvents(q);
     refreshPaginationLabel(false);
 }

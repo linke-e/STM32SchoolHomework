@@ -6,6 +6,7 @@
 #include "presentation/pages/SettingsPage.h"
 
 #include "business/PageServices.h"
+#include "presentation/theme/Theme.h"
 
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -29,18 +30,20 @@ SettingsPage::SettingsPage(const PageServices& svc, QWidget* parent)
                 m_connLabel->setText(
                     up ? QStringLiteral("● 已连接 Broker")
                        : QStringLiteral("● 未连接（自动重连中，退避 1s×2 上限 60s）"));
-                m_connLabel->setStyleSheet(
-                    up ? QStringLiteral("color:#1e8e3e; font-weight:600;")
-                       : QStringLiteral("color:#c02c2c; font-weight:600;"));
+                theme::setPropertyState(m_connLabel, "conn",
+                                        up ? QStringLiteral("up")
+                                           : QStringLiteral("down"));
             });
 }
 
 void SettingsPage::buildUi()
 {
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(8);
 
     auto* title = new QLabel(QStringLiteral("Broker 连接（MQTT 3.1.1，CleanSession=true）"), this);
+    title->setObjectName(QStringLiteral("pageTitle"));
     layout->addWidget(title);
 
     auto* form = new QVBoxLayout();
@@ -90,12 +93,13 @@ void SettingsPage::buildUi()
 
     // ---- 状态与信息 ----
     m_connLabel = new QLabel(QString(), this);
-    m_connLabel->setStyleSheet(QStringLiteral("color:#8a94a0; font-weight:600;"));
+    m_connLabel->setObjectName(QStringLiteral("connLabel"));
+    m_connLabel->setProperty("conn", QStringLiteral("down"));
     layout->addWidget(m_connLabel);
 
     m_infoLabel = new QLabel(QString(), this);
     m_infoLabel->setWordWrap(true);
-    m_infoLabel->setStyleSheet(QStringLiteral("color:#8a94a0; font-size: 9pt;"));
+    m_infoLabel->setObjectName(QStringLiteral("hintLabel"));
     layout->addWidget(m_infoLabel);
 
     // ---- 动作行 ----
@@ -105,8 +109,7 @@ void SettingsPage::buildUi()
         QStringLiteral("写入用户 INI：%APPDATA%/stm32-iot/qt-app.ini"
                        "（仓库外；重启后生效）"));
     m_applyButton = new QPushButton(QStringLiteral("应用并重连"), this);
-    m_applyButton->setStyleSheet(QStringLiteral(
-        "QPushButton { background:#1f6feb; color:white; padding: 6px 18px; }"));
+    m_applyButton->setObjectName(QStringLiteral("primaryButton"));
     actionRow->addWidget(m_saveButton);
     actionRow->addWidget(m_applyButton);
     actionRow->addStretch(1);

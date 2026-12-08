@@ -1,0 +1,19 @@
+== CR-T03-8 §4.4 真实 EMQX（127.0.0.1:1883）经 TCP 代理断开 ×3 ==
+time: 2026-12-08 20:56:47
+publisher: 真实网关（gateway_stm32_001，约 5 s/帧）
+app db=D:\BuildRequire\qtapp-cr8\real.db
+baseline rows=3
+[{"round": 1, "rows_before": 3, "cut_sockets": 1, "recovery_s": 3.5}, {"round": 2, "rows_before": 4, "cut_sockets": 1, "recovery_s": 0.5}, {"round": 3, "rows_before": 5, "cut_sockets": 1, "recovery_s": 0.5}]
+final rows=7
+--- 连接/订阅/统计日志 ---
+2026-12-08T12:56:16.085Z INFO  [3c14] infra: Broker 已连接（CleanSession=true），开始订阅…
+2026-12-08T12:56:16.087Z INFO  [3c14] infra: 订阅已完成（4/4 SUBACK 确认，QoS1）
+2026-12-08T12:56:16.242Z INFO  [3c14] infra: 接收统计：收 1（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 1 条/1 行 · 失败 0（连续 0）
+2026-12-08T12:56:28.886Z WARN  [3c14] infra: Broker 连接断开
+2026-12-08T12:56:29.462Z INFO  [3c14] infra: Broker 已连接（CleanSession=true），开始订阅…
+2026-12-08T12:56:29.463Z INFO  [3c14] infra: 订阅已完成（4/4 SUBACK 确认，QoS1）
+2026-12-08T12:56:37.423Z WARN  [3c14] infra: Broker 连接断开
+2026-12-08T12:56:38.004Z INFO  [3c14] infra: Broker 已连接（CleanSession=true），开始订阅…
+2026-12-08T12:56:38.006Z INFO  [3c14] infra: 订阅已完成（4/4 SUBACK 确认，QoS1）
+2026-12-08T12:56:42.939Z WARN  [3c14] infra: Broker 连接断开
+2026-12-08T12:56:43.536Z INFO  [3c14] infra: Broker 已连接（CleanSession=true），开始订阅…

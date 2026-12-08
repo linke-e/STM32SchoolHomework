@@ -23,6 +23,7 @@
 #include "presentation/pages/EventsPage.h"
 #include "presentation/pages/HistoryPage.h"
 #include "presentation/pages/SettingsPage.h"
+#include "presentation/theme/Theme.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -33,6 +34,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QListWidget>
+#include <QPalette>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QTemporaryDir>
@@ -281,6 +283,11 @@ public:
     {
         setWindowTitle(QStringLiteral("STM32 物联网数据采集上位机（演示数据渲染）"));
         resize(1180, 760);
+        // 截图代表性：外壳底色=主题窗口色（plain QWidget 默认调色板否则偏冷灰）
+        setAutoFillBackground(true);
+        QPalette pal = palette();
+        pal.setColor(QPalette::Window, theme::c(theme::kWindow));
+        setPalette(pal);
         auto* layout = new QHBoxLayout(this);
         layout->setContentsMargins(0, 0, 0, 0);
         layout->setSpacing(0);
@@ -295,11 +302,7 @@ public:
                       << QStringLiteral("事件/告警")
                       << QStringLiteral("设置"));
         nav->setCurrentRow(0);
-        nav->setStyleSheet(QStringLiteral(
-            "QListWidget { background:#1f2937; color:#cfd8e3; border:none; "
-            "font-size: 11pt; outline: 0; }"
-            "QListWidget::item { height: 44px; padding-left: 16px; }"
-            "QListWidget::item:selected { background:#1f6feb; color:white; }"));
+        theme::styleNavList(nav); // 主题配色由 theme.qss 提供（T-04R）
         stack = new QStackedWidget(this);
         stack->addWidget(new DashboardPage(svc, stack));
         stack->addWidget(new DevicesPage(svc, stack));
@@ -332,6 +335,7 @@ int main(int argc, char* argv[])
     qputenv("QT_QPA_PLATFORM", "offscreen");
     qputenv("QT_QPA_FONTDIR", "C:/Windows/Fonts");
     QApplication app(argc, argv);
+    theme::apply(&app); // 与产品同主题（T-04R）
 
     QCommandLineParser cli;
     cli.addHelpOption();

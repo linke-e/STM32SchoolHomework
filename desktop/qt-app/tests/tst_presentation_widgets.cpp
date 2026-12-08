@@ -140,10 +140,10 @@ private slots:
         // 中心应为曲线/背景像素（无崩溃即通过核心断言；这里验证渲染非全白——
         // 有线段着色存在）
         bool anyColored = false;
-        for (int y = 0; y < img.height() && !anyColored; ++y)
+        for (int y = 30; y < img.height() && !anyColored; ++y) // 跳过标题区（标题同为普鲁士蓝）
             for (int x = 0; x < img.width(); ++x) {
                 const QColor c = img.pixelColor(x, y);
-                if (c.blue() > 150 && c.red() < 80) { // 线色 #1f6feb 附近
+                if (c.blue() > 70 && c.red() < 40 && c.green() < 80) { // 线色 #003153 附近
                     anyColored = true;
                     break;
                 }

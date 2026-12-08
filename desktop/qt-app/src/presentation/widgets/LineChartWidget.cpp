@@ -1,6 +1,8 @@
 // LineChartWidget.cpp — 见头文件。
 #include "presentation/widgets/LineChartWidget.h"
 
+#include "presentation/theme/Theme.h"
+
 #include <QDateTime>
 #include <QMouseEvent>
 #include <QPainter>
@@ -46,6 +48,7 @@ LineChartWidget::LineChartWidget(QWidget* parent) : QWidget(parent)
 {
     setMouseTracking(true);
     setMinimumHeight(120);
+    m_lineColor = theme::c(theme::kPrimary); // 第一条曲线 = 主色（§3）
 }
 
 void LineChartWidget::setTitle(const QString& title)
@@ -57,6 +60,12 @@ void LineChartWidget::setTitle(const QString& title)
 void LineChartWidget::setUnit(const QString& unit)
 {
     m_unit = unit;
+    update();
+}
+
+void LineChartWidget::setLineColor(const QColor& color)
+{
+    m_lineColor = color;
     update();
 }
 
@@ -203,18 +212,18 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
     painter.setRenderHint(QPainter::Antialiasing, true);
 
     // 背景
-    painter.fillRect(rect(), QColor(0xfb, 0xfc, 0xfe));
+    painter.fillRect(rect(), theme::c(theme::kWindow));
     const QRectF plot = plotRect();
-    painter.fillRect(plot, QColor(0xff, 0xff, 0xff));
-    painter.setPen(QColor(0xd5, 0xdc, 0xe6));
+    painter.fillRect(plot, theme::c(theme::kCard));
+    painter.setPen(theme::c(theme::kBorder));
     painter.drawRect(plot.adjusted(0, 0, -1, -1));
 
     // 标题 + 单位（单位恒显示）
-    painter.setPen(QColor(0x2d, 0x3a, 0x4a));
+    painter.setPen(theme::c(theme::kText));
     painter.drawText(QRectF(0, 4, width() - kMarginRight, 18),
                      Qt::AlignLeft | Qt::AlignVCenter,
                      m_title.isEmpty() ? QStringLiteral("曲线") : m_title);
-    painter.setPen(QColor(0x6b, 0x77, 0x86));
+    painter.setPen(theme::c(theme::kTextSecondary));
     painter.drawText(QRectF(0, 4, width() - kMarginRight, 18),
                      Qt::AlignRight | Qt::AlignVCenter,
                      m_unit.isEmpty() ? QString()
@@ -231,7 +240,7 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
     }
 
     if (visible.isEmpty()) {
-        painter.setPen(QColor(0x9a, 0xa5, 0xb0));
+        painter.setPen(theme::c(theme::kTextSecondary));
         painter.drawText(plot, Qt::AlignCenter,
                          m_placeholder.isEmpty() ? QStringLiteral("暂无数据")
                                                  : m_placeholder);
@@ -247,7 +256,7 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
     const double ySpan = yHi - yLo;
 
     // y 轴刻度
-    painter.setPen(QColor(0x8a, 0x94, 0xa0));
+    painter.setPen(theme::c(theme::kTextSecondary));
     QFont small = font();
     small.setPointSizeF(font().pointSizeF() - 1);
     painter.setFont(small);
@@ -255,9 +264,9 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
     for (double v = std::ceil(yLo / yStep) * yStep; v <= yHi; v += yStep) {
         const double frac = (v - yLo) / ySpan;
         const double py = plot.bottom() - frac * plot.height();
-        painter.setPen(QColor(0xe8, 0xec, 0xf1));
+        painter.setPen(theme::c(theme::kBorder));
         painter.drawLine(QPointF(plot.left(), py), QPointF(plot.right(), py));
-        painter.setPen(QColor(0x8a, 0x94, 0xa0));
+        painter.setPen(theme::c(theme::kTextSecondary));
         painter.drawText(QRectF(0, py - 8, kMarginLeft - 6, 16),
                          Qt::AlignRight | Qt::AlignVCenter,
                          QString::number(v, 'g', 6));
@@ -269,9 +278,9 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
     for (double t = firstTick; t <= x1; t += xStepMs) {
         const double frac = (t - x0) / span;
         const double px = plot.left() + frac * plot.width();
-        painter.setPen(QColor(0xe8, 0xec, 0xf1));
+        painter.setPen(theme::c(theme::kBorder));
         painter.drawLine(QPointF(px, plot.top()), QPointF(px, plot.bottom()));
-        painter.setPen(QColor(0x8a, 0x94, 0xa0));
+        painter.setPen(theme::c(theme::kTextSecondary));
         painter.drawText(QRectF(px - 40, plot.bottom() + 3, 80, 16),
                          Qt::AlignCenter,
                          xTickLabel(qint64(t), qint64(span)));
@@ -288,7 +297,7 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
         return plot.bottom() - (v - yLo) / ySpan * plot.height();
     };
 
-    const QColor lineColor(0x1f, 0x6f, 0xeb);
+    const QColor lineColor = m_lineColor;
     QPen pen(lineColor);
     pen.setWidthF(1.6);
     painter.setPen(pen);
@@ -351,10 +360,14 @@ void LineChartWidget::paintEvent(QPaintEvent* event)
                                      .arg(valueText,
                                           dt.toString(QStringLiteral(
                                               "HH:mm:ss.zzz")));
-            painter.setPen(QColor(0x2d, 0x3a, 0x4a));
+            painter.setPen(theme::c(theme::kText));
             const QRectF infoRect = QRectF(plot.left() + 6, plot.top() + 4,
                                            plot.width() - 12, 18);
-            painter.fillRect(infoRect, QColor(0xff, 0xff, 0xe6));
+            painter.fillRect(infoRect, theme::c(theme::kCard));
+            // 卡片底色与窗口同色后（用户 2026-12-08 指示），读数框靠边框保持可辨
+            painter.setPen(theme::c(theme::kBorder));
+            painter.drawRect(infoRect.adjusted(0, 0, -1, -1));
+            painter.setPen(theme::c(theme::kText));
             painter.drawText(infoRect, Qt::AlignLeft | Qt::AlignVCenter, info);
         }
     }

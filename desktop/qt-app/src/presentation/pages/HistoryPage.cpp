@@ -11,6 +11,7 @@
 #include "business/Validation.h"
 #include "presentation/widgets/LineChartWidget.h"
 #include "presentation/widgets/PageFeedback.h"
+#include "presentation/theme/Theme.h"
 
 #include <QComboBox>
 #include <QDateTime>
@@ -46,7 +47,7 @@ HistoryPage::HistoryPage(const PageServices& svc, QWidget* parent)
                 if (!result.ok) {
                     m_chartOverlay->showText(
                         QStringLiteral("曲线查询失败：%1").arg(result.error),
-                        QColor(0xc0, 0x2c, 0x2c));
+                        theme::c(theme::kError));
                     return;
                 }
                 QVector<QPointF> points;
@@ -56,7 +57,7 @@ HistoryPage::HistoryPage(const PageServices& svc, QWidget* parent)
                 m_chart->setSamples(points);
                 if (points.isEmpty())
                     m_chartOverlay->showText(QStringLiteral("该时间段无该指标数据"),
-                                             QColor(0x8a, 0x94, 0xa0));
+                                             theme::c(theme::kTextSecondary));
                 else
                     m_chartOverlay->hideOverlay();
             });
@@ -67,7 +68,7 @@ HistoryPage::HistoryPage(const PageServices& svc, QWidget* parent)
                 if (!result.ok) {
                     m_tableOverlay->showText(
                         QStringLiteral("查询失败：%1").arg(result.error),
-                        QColor(0xc0, 0x2c, 0x2c));
+                        theme::c(theme::kError));
                     m_prevButton->setEnabled(false);
                     m_nextButton->setEnabled(false);
                     return;
@@ -103,7 +104,7 @@ HistoryPage::HistoryPage(const PageServices& svc, QWidget* parent)
                 refreshPaginationLabel();
                 if (page.items.isEmpty())
                     m_tableOverlay->showText(QStringLiteral("该时间段无数据"),
-                                             QColor(0x8a, 0x94, 0xa0));
+                                             theme::c(theme::kTextSecondary));
                 else
                     m_tableOverlay->hideOverlay();
             });
@@ -147,7 +148,8 @@ HistoryPage::HistoryPage(const PageServices& svc, QWidget* parent)
 void HistoryPage::buildUi()
 {
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(8);
 
     // ---- 筛选行 ----
     auto* filterRow = new QHBoxLayout();
@@ -197,11 +199,12 @@ void HistoryPage::buildUi()
                        "分页游标式，每页最多 %1 行。")
             .arg(kDefaultPageLimit),
         this);
-    hint->setStyleSheet(QStringLiteral("color:#8a94a0; font-size: 9pt;"));
+    hint->setObjectName(QStringLiteral("hintLabel"));
     layout->addWidget(hint);
 
     // ---- 曲线 ----
     m_chart = new LineChartWidget(this);
+    m_chart->setLineColor(theme::c(theme::kPrimary));
     m_chart->setMinimumHeight(200);
     m_chartOverlay = new ui::OverlayLabel(m_chart);
     layout->addWidget(m_chart, 2);
@@ -220,6 +223,7 @@ void HistoryPage::buildUi()
     m_table->verticalHeader()->setVisible(false);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    theme::styleTable(m_table);
     m_tableOverlay = new ui::OverlayLabel(m_table);
     layout->addWidget(m_table, 3);
 
@@ -229,7 +233,7 @@ void HistoryPage::buildUi()
     m_prevButton->setEnabled(false);
     m_nextButton->setEnabled(false);
     m_pageLabel = new QLabel(QString(), this);
-    m_pageLabel->setStyleSheet(QStringLiteral("color:#6b7786;"));
+    m_pageLabel->setObjectName(QStringLiteral("hintLabel"));
     pagerRow->addWidget(m_prevButton);
     pagerRow->addWidget(m_pageLabel);
     pagerRow->addStretch(1);
@@ -242,9 +246,9 @@ void HistoryPage::buildUi()
     connect(m_prevButton, &QPushButton::clicked, this, [this]() { prevPage(); });
 
     m_tableOverlay->showText(QStringLiteral("选择设备/指标与时间范围后查询"),
-                             QColor(0x8a, 0x94, 0xa0));
+                             theme::c(theme::kTextSecondary));
     m_chartOverlay->showText(QStringLiteral("查询后显示指标曲线"),
-                             QColor(0x8a, 0x94, 0xa0));
+                             theme::c(theme::kTextSecondary));
 }
 
 void HistoryPage::rebuildDeviceList()
@@ -314,14 +318,14 @@ void HistoryPage::runQuery()
         seriesQuery.metricKey = metricKey;
         seriesQuery.fromUtcMs = fromMs;
         seriesQuery.toUtcMs = toMs;
-        m_chartOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+        m_chartOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
         m_seriesSeq = m_svc.history.requestSeries(seriesQuery);
     } else {
         m_chart->clear();
         m_chartOverlay->showText(
             QStringLiteral("该指标当前无实时归属 sensor（重启后曲线归属不可用；"
                            "表格与导出不受影响）"),
-            QColor(0x8a, 0x94, 0xa0));
+            theme::c(theme::kTextSecondary));
         m_seriesSeq = 0;
     }
 
@@ -333,7 +337,7 @@ void HistoryPage::runQuery()
     rowsQuery.deviceId = deviceId;
     rowsQuery.fromUtcMs = fromMs;
     rowsQuery.toUtcMs = toMs;
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_rowsSeq = m_svc.history.requestValueRows(rowsQuery);
     refreshPaginationLabel();
 }
@@ -352,7 +356,7 @@ void HistoryPage::nextPage()
     q.cursorUtcMs = last.utcMs;
     q.cursorMessageId = last.id;
     m_cursorStack.append(last);
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_rowsSeq = m_svc.history.requestValueRows(q);
     refreshPaginationLabel();
 }
@@ -372,7 +376,7 @@ void HistoryPage::prevPage()
         q.cursorUtcMs = cur.utcMs;
         q.cursorMessageId = cur.id;
     }
-    m_tableOverlay->showText(QStringLiteral("查询中…"), QColor(0x6b, 0x77, 0x86));
+    m_tableOverlay->showText(QStringLiteral("查询中…"), theme::c(theme::kTextSecondary));
     m_rowsSeq = m_svc.history.requestValueRows(q);
     refreshPaginationLabel();
 }

@@ -92,6 +92,18 @@ set_tests_properties(broker_smoke PROPERTIES
     TIMEOUT 120
     RUN_SERIAL TRUE)
 
+# ---- tst_resubscribe（CR-T03-8 判据：重连后订阅未确认必须被发现并重订阅）----
+# 假 broker 在连接#2 故意不回 SUBACK；应用须告警、断开重连，连接#3 确认后恢复入库。
+add_executable(tst_resubscribe tst_resubscribe.cpp)
+target_compile_definitions(tst_resubscribe PRIVATE
+    SIO_QT_APP_EXE="$<TARGET_FILE:qt_app>")
+target_link_libraries(tst_resubscribe PRIVATE Qt6::Core Qt6::Network Qt6::Sql)
+add_test(NAME tst_resubscribe COMMAND tst_resubscribe)
+set_tests_properties(tst_resubscribe PROPERTIES
+    ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"
+    TIMEOUT 120
+    RUN_SERIAL TRUE)
+
 # ---- GUI 冒烟（CR-T03-3 §5 新增判据，M2/M3 发布门）----
 # qt_app headful 启动存活 ≥6 s（SIO_SMOKE_MS 存活窗）后干净退出 rc=0；
 # --config 注入隔离配置（broker=127.0.0.1:1 不可达端口；DB/日志在测试目录），

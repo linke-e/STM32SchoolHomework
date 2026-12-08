@@ -1,6 +1,8 @@
 // PageFeedback.cpp — 见头文件。
 #include "presentation/widgets/PageFeedback.h"
 
+#include "presentation/theme/Theme.h"
+
 #include <QEvent>
 #include <QResizeEvent>
 #include <QShowEvent>
@@ -13,19 +15,19 @@ namespace ui {
 QColor severityColor(const QString& severity)
 {
     if (severity == QLatin1String("error"))
-        return QColor(0xc0, 0x2c, 0x2c);
+        return theme::c(theme::kError);
     if (severity == QLatin1String("warning"))
-        return QColor(0xc8, 0x7a, 0x0a);
-    return QColor(0x2f, 0x6f, 0x3f);
+        return theme::c(theme::kWarning);
+    return theme::c(theme::kSuccess); // info
 }
 
 QColor deviceStateColor(const QString& state)
 {
     if (state == QLatin1String("online"))
-        return QColor(0x1e, 0x8e, 0x3e);
+        return theme::c(theme::kSuccess);
     if (state == QLatin1String("offline"))
-        return QColor(0xc0, 0x2c, 0x2c);
-    return QColor(0x8a, 0x94, 0xa0);
+        return theme::c(theme::kError);
+    return theme::c(theme::kTextSecondary);
 }
 
 QString deviceStateText(const QString& state)
@@ -40,13 +42,13 @@ QString deviceStateText(const QString& state)
 QColor commandStatusColor(const QString& status)
 {
     if (status == QLatin1String("success"))
-        return QColor(0x1e, 0x8e, 0x3e);
+        return theme::c(theme::kSuccess);
     if (status == QLatin1String("pending"))
-        return QColor(0x1f, 0x6f, 0xeb);
+        return theme::c(theme::kWarning);
     if (status == QLatin1String("timeout"))
-        return QColor(0xc8, 0x7a, 0x0a);
+        return theme::c(theme::kWarning); // 与等待中同色，靠文字区分（T-04R）
     // rejected / error 归并"失败"（红），细节保留 tooltip/详情
-    return QColor(0xc0, 0x2c, 0x2c);
+    return theme::c(theme::kError);
 }
 
 QString commandStatusText(const QString& status)
@@ -91,10 +93,9 @@ OverlayLabel::OverlayLabel(QWidget* host)
 void OverlayLabel::showText(const QString& text, const QColor& color)
 {
     setText(text);
-    setStyleSheet(
-        QStringLiteral("background: rgba(255,255,255,190); color: %1; "
-                       "font-size: 12pt; padding: 8px;")
-            .arg(color.name()));
+    // 底色/字号/内边距由 theme.qss 的 OverlayLabel 规则提供；此处只覆盖
+    // 传入的文字颜色（状态语义色）。
+    setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
     refit();
     raise();
     setVisible(true);

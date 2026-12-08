@@ -7,6 +7,7 @@
 #include "business/MetricCatalog.h"
 #include "business/Validation.h"
 #include "presentation/widgets/PageFeedback.h"
+#include "presentation/theme/Theme.h"
 
 #include <QComboBox>
 #include <QDateTime>
@@ -76,7 +77,8 @@ CommandsPage::CommandsPage(const PageServices& svc, QWidget* parent)
 void CommandsPage::buildUi()
 {
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(8);
 
     // ---- 发送区 ----
     auto* sendRow = new QHBoxLayout();
@@ -107,9 +109,7 @@ void CommandsPage::buildUi()
     }
 
     m_sendButton = new QPushButton(QStringLiteral("发送命令"), this);
-    m_sendButton->setStyleSheet(QStringLiteral(
-        "QPushButton { background:#1f6feb; color:white; padding: 6px 18px; }"
-        "QPushButton:disabled { background:#9aa7b4; }"));
+    m_sendButton->setObjectName(QStringLiteral("primaryButton"));
     connect(m_sendButton, &QPushButton::clicked, this, [this]() {
         const QString deviceId = selectedDevice();
         const int interval = m_intervalSpin->value();
@@ -131,22 +131,21 @@ void CommandsPage::buildUi()
     layout->addLayout(sendRow);
 
     m_gateReason = new QLabel(QString(), this);
-    m_gateReason->setStyleSheet(QStringLiteral("color:#c87a0a; font-size: 9pt;"));
+    m_gateReason->setObjectName(QStringLiteral("gateReason"));
+    m_gateReason->setProperty("gate", QStringLiteral("warn"));
     layout->addWidget(m_gateReason);
 
     // ---- 当前命令卡 ----
     {
         auto* frame = new QFrame(this);
-        frame->setStyleSheet(QStringLiteral(
-            "QFrame { background:#f6f8fb; border: 1px solid #dde3ea; "
-            "border-radius: 6px; }"));
+        frame->setObjectName(QStringLiteral("cardFrame"));
         auto* cardLayout = new QVBoxLayout(frame);
-        cardLayout->setContentsMargins(12, 8, 12, 8);
+        cardLayout->setContentsMargins(16, 8, 16, 8);
         m_cardTitle = new QLabel(QStringLiteral("当前命令：无"), frame);
-        m_cardTitle->setStyleSheet(QStringLiteral("font-weight: 600;"));
+        m_cardTitle->setObjectName(QStringLiteral("cardTitle"));
         m_cardDetail = new QLabel(QString(), frame);
         m_cardDetail->setWordWrap(true);
-        m_cardDetail->setStyleSheet(QStringLiteral("color:#6b7786; font-size: 9pt;"));
+        m_cardDetail->setObjectName(QStringLiteral("cardSub"));
         cardLayout->addWidget(m_cardTitle);
         cardLayout->addWidget(m_cardDetail);
         layout->addWidget(frame);
@@ -154,7 +153,9 @@ void CommandsPage::buildUi()
 
     // ---- 历史表 ----
     auto* historyRow = new QHBoxLayout();
-    historyRow->addWidget(new QLabel(QStringLiteral("命令历史"), this));
+    auto* historyTitle = new QLabel(QStringLiteral("命令历史"), this);
+    historyTitle->setObjectName(QStringLiteral("pageTitle"));
+    historyRow->addWidget(historyTitle);
     historyRow->addStretch(1);
     historyRow->addWidget(new QLabel(QStringLiteral("状态过滤"), this));
     m_statusFilter = new QComboBox(this);
@@ -184,6 +185,7 @@ void CommandsPage::buildUi()
     m_table->verticalHeader()->setVisible(false);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    theme::styleTable(m_table);
     m_tableOverlay = new ui::OverlayLabel(m_table);
     layout->addWidget(m_table, 1);
 
@@ -192,7 +194,7 @@ void CommandsPage::buildUi()
                        "迟到响应只提示不改终态。")
             .arg(m_svc.configOf().commandTimeoutMs),
         this);
-    hint->setStyleSheet(QStringLiteral("color:#8a94a0; font-size: 9pt;"));
+    hint->setObjectName(QStringLiteral("hintLabel"));
     layout->addWidget(hint);
 }
 
@@ -231,8 +233,8 @@ void CommandsPage::refreshSendGate()
     m_sendButton->setEnabled(ok);
     m_gateReason->setText(ok ? QStringLiteral("就绪。")
                              : CommandService::sendCheckText(check));
-    m_gateReason->setStyleSheet(ok ? QStringLiteral("color:#1e8e3e; font-size: 9pt;")
-                                   : QStringLiteral("color:#c87a0a; font-size: 9pt;"));
+    theme::setPropertyState(m_gateReason, "gate",
+                            ok ? QStringLiteral("ok") : QStringLiteral("warn"));
     m_sendButton->setToolTip(ok ? QString()
                                 : CommandService::sendCheckText(check));
 }
@@ -274,9 +276,13 @@ void CommandsPage::refreshCurrentCard()
     if (focus->late)
         title += QStringLiteral(" · 迟到响应已收到（终态保持）");
     m_cardTitle->setText(title);
-    m_cardTitle->setStyleSheet(
-        QStringLiteral("font-weight: 600; color: %1;")
-            .arg(ui::commandStatusColor(focus->status).name()));
+    // 状态以文字+颜色双通道呈现；等待中/超时同为警告色（见 theme.qss）
+    const QString cmdState =
+        focus->status == QLatin1String("pending")   ? QStringLiteral("pending")
+        : focus->status == QLatin1String("success") ? QStringLiteral("success")
+        : focus->status == QLatin1String("timeout") ? QStringLiteral("timeout")
+                                                    : QStringLiteral("fail");
+    theme::setPropertyState(m_cardTitle, "cmdState", cmdState);
 
     // 详情：command_id + error_code 细节（error 归并展示但细节保留于此）
     QStringList detail;
@@ -309,7 +315,7 @@ void CommandsPage::refreshHistoryTable()
     m_table->setRowCount(0);
     if (deviceId.isEmpty()) {
         m_tableOverlay->showText(QStringLiteral("暂无设备"),
-                                 QColor(0x8a, 0x94, 0xa0));
+                                 theme::c(theme::kTextSecondary));
         return;
     }
 
@@ -362,7 +368,7 @@ void CommandsPage::refreshHistoryTable()
     }
     if (m_table->rowCount() == 0)
         m_tableOverlay->showText(QStringLiteral("暂无命令记录"),
-                                 QColor(0x8a, 0x94, 0xa0));
+                                 theme::c(theme::kTextSecondary));
     else
         m_tableOverlay->hideOverlay();
 }

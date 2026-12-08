@@ -103,7 +103,7 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
 
 ## 5. 数据流与时序（Business 视角）
 
-1. **连接**：`connectToBroker(cfg)` → `connectionStateChanged(true/false)`；断线按配置指数退避（1s×2 上限 60s）；每次连接成功后自动重新订阅（CleanSession=true）。
+1. **连接与订阅（CR-T03-8）**：`connectToBroker(cfg)` → `connectionStateChanged(true/false)`；断线按配置指数退避（1s×2 上限 60s）。每次连接成功（CleanSession=true）后重新订阅，**订阅以 SUBACK 为准**：4 个过滤器全部收到 SUBACK（`QMqttSubscription::Subscribed`）才记录 `订阅已完成（4/4 SUBACK 确认）`；5 s 内未全部确认 → WARNING（逐个过滤器打印 `SubscriptionPending/Error` 状态）→ 断开重连并重新订阅，直到确认为止。旧订阅对象在 CONNACK 清表之后、创建新订阅之前同步回收（避免析构时按 topic 误取消新订阅，见 RPT-T03-007）。
 2. **遥测**：worker 管线 = 八步校验 → message_id 幂等（telemetry/event/response；**status 不去重**）→ 归一化 → 单事务入库（设备/传感器自动注册 + messages + values + 已限频事件）→ 发 `telemetryReceived`。**信号先落库后发**；落库失败仍发实时信号并另发 `errorOccurred(5002)`。
 3. **状态**：`deviceStatusChanged`；设备行 upsert + `device_status_changed` 事件（状态变化时）。
 4. **命令**：`publishCommand(deviceId, request)`——deviceId 以参数为准；`commandId` 为空时基础设施生成（32 位十六进制，DATA_SCHEMA §1）；先校验（ID/白名单/键集精确匹配 → 失败经 `errorOccurred` 1001/1002/1003，**不发布**）→ 落 `pending` → QoS1 发布。同设备 pending 超过软上限（默认 16）→ `errorOccurred(5004)` 拒发。

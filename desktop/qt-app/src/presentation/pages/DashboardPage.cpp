@@ -7,6 +7,7 @@
 #include "business/Validation.h"
 #include "presentation/widgets/LineChartWidget.h"
 #include "presentation/widgets/PageFeedback.h"
+#include "presentation/theme/Theme.h"
 
 #include <QDateTime>
 #include <QHBoxLayout>
@@ -14,14 +15,6 @@
 #include <QVBoxLayout>
 
 namespace sio {
-
-namespace {
-const char* kCardStyle =
-    "QFrame { background: #ffffff; border: 1px solid #dde3ea; border-radius: 6px; }";
-const char* kCardTitleStyle = "color:#6b7786; font-size: 10pt;";
-const char* kCardValueStyle = "font-size: 20pt; font-weight: 600;";
-const char* kCardSubStyle = "color:#8a94a0; font-size: 9pt;";
-} // namespace
 
 DashboardPage::DashboardPage(const PageServices& svc, QWidget* parent)
     : QWidget(parent)
@@ -46,11 +39,15 @@ DashboardPage::DashboardPage(const PageServices& svc, QWidget* parent)
 void DashboardPage::buildUi()
 {
     auto* rootLayout = new QVBoxLayout(this);
-    rootLayout->setContentsMargins(16, 12, 16, 12);
-    rootLayout->setSpacing(10);
+    rootLayout->setContentsMargins(16, 16, 16, 16);
+    rootLayout->setSpacing(16);
 
     // ---- 顶部：设备选择 + 横幅 ----
     auto* topRow = new QHBoxLayout();
+    auto* pageTitle = new QLabel(QStringLiteral("仪表盘"), this);
+    pageTitle->setObjectName(QStringLiteral("pageTitle"));
+    topRow->addWidget(pageTitle);
+    topRow->addSpacing(16);
     m_deviceCombo = new QComboBox(this);
     m_deviceCombo->setMinimumWidth(220);
     connect(m_deviceCombo, &QComboBox::currentIndexChanged, this,
@@ -61,26 +58,26 @@ void DashboardPage::buildUi()
     rootLayout->addLayout(topRow);
 
     m_banner = new QLabel(this);
-    m_banner->setStyleSheet(QStringLiteral("color:#c02c2c; padding: 4px 8px;"));
+    m_banner->setObjectName(QStringLiteral("banner"));
     m_banner->setWordWrap(true);
     m_banner->hide();
     rootLayout->addWidget(m_banner);
 
     // ---- 指标卡片行 ----
     auto* cardsRow = new QHBoxLayout();
-    cardsRow->setSpacing(10);
+    cardsRow->setSpacing(8);
     for (const MetricSpec& spec : MetricCatalog::all()) {
         auto* frame = new QFrame(this);
-        frame->setStyleSheet(QLatin1String(kCardStyle));
-        frame->setMinimumHeight(92);
+        frame->setObjectName(QStringLiteral("cardFrame"));
+        frame->setMinimumHeight(112);
         auto* layout = new QVBoxLayout(frame);
-        layout->setContentsMargins(12, 8, 12, 8);
+        layout->setContentsMargins(16, 8, 16, 8);
         auto* title = new QLabel(spec.label, frame);
-        title->setStyleSheet(QLatin1String(kCardTitleStyle));
+        title->setObjectName(QStringLiteral("cardTitle"));
         auto* value = new QLabel(QStringLiteral("—"), frame);
-        value->setStyleSheet(QLatin1String(kCardValueStyle));
+        value->setObjectName(QStringLiteral("cardValue"));
         auto* sub = new QLabel(QString(), frame);
-        sub->setStyleSheet(QLatin1String(kCardSubStyle));
+        sub->setObjectName(QStringLiteral("cardSub"));
         sub->setWordWrap(true);
         layout->addWidget(title);
         layout->addWidget(value);
@@ -93,16 +90,16 @@ void DashboardPage::buildUi()
     // 设备状态卡
     {
         auto* frame = new QFrame(this);
-        frame->setStyleSheet(QLatin1String(kCardStyle));
-        frame->setMinimumHeight(92);
+        frame->setObjectName(QStringLiteral("cardFrame"));
+        frame->setMinimumHeight(112);
         auto* layout = new QVBoxLayout(frame);
-        layout->setContentsMargins(12, 8, 12, 8);
+        layout->setContentsMargins(16, 8, 16, 8);
         auto* title = new QLabel(QStringLiteral("设备状态"), frame);
-        title->setStyleSheet(QLatin1String(kCardTitleStyle));
+        title->setObjectName(QStringLiteral("cardTitle"));
         m_stateValue = new QLabel(QStringLiteral("—"), frame);
-        m_stateValue->setStyleSheet(QLatin1String(kCardValueStyle));
+        m_stateValue->setObjectName(QStringLiteral("cardValue"));
         m_stateSub = new QLabel(QString(), frame);
-        m_stateSub->setStyleSheet(QLatin1String(kCardSubStyle));
+        m_stateSub->setObjectName(QStringLiteral("cardSub"));
         m_stateSub->setWordWrap(true);
         layout->addWidget(title);
         layout->addWidget(m_stateValue);
@@ -114,17 +111,17 @@ void DashboardPage::buildUi()
     // ---- 更新时间行（Scope 2：更新时间） ----
     {
         auto* frame = new QFrame(this);
-        frame->setStyleSheet(QLatin1String(kCardStyle));
+        frame->setObjectName(QStringLiteral("cardFrame"));
         auto* layout = new QHBoxLayout(frame);
-        layout->setContentsMargins(12, 6, 12, 6);
+        layout->setContentsMargins(16, 8, 16, 8);
         auto* title = new QLabel(QStringLiteral("最近更新："), frame);
-        title->setStyleSheet(QLatin1String(kCardTitleStyle));
+        title->setObjectName(QStringLiteral("cardTitle"));
         m_updateValue = new QLabel(QStringLiteral("—"), frame);
         m_updateSub = new QLabel(QString(), frame);
-        m_updateSub->setStyleSheet(QLatin1String(kCardSubStyle));
+        m_updateSub->setObjectName(QStringLiteral("cardSub"));
         layout->addWidget(title);
         layout->addWidget(m_updateValue);
-        layout->addSpacing(18);
+        layout->addSpacing(16);
         layout->addWidget(m_updateSub);
         layout->addStretch(1);
         rootLayout->addWidget(frame);
@@ -132,11 +129,17 @@ void DashboardPage::buildUi()
 
     // ---- 实时曲线行 ----
     auto* curvesRow = new QHBoxLayout();
-    curvesRow->setSpacing(10);
+    curvesRow->setSpacing(8);
     for (const MetricSpec& spec : MetricCatalog::all()) {
         auto* chart = new LineChartWidget(this);
         chart->setTitle(spec.label);
         chart->setUnit(spec.unit);
+        // 曲线配色（§3 角色）：温度=主色、湿度=第二条、光照=第三条
+        chart->setLineColor(spec.key == QLatin1String("temperature_c")
+                                ? theme::c(theme::kPrimary)
+                            : spec.key == QLatin1String("humidity_rh")
+                                ? theme::c(theme::kCurve2)
+                                : theme::c(theme::kCurve3));
         chart->setPlaceholderText(QStringLiteral("等待遥测…"));
         chart->setMinimumHeight(150);
         m_curves.insert(spec.key, chart);
@@ -160,6 +163,7 @@ void DashboardPage::buildUi()
     m_strip->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_strip->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_strip->setMaximumHeight(150);
+    theme::styleTable(m_strip);
     rootLayout->addWidget(m_strip);
 }
 
@@ -301,14 +305,15 @@ void DashboardPage::refreshCards()
                                  QStringLiteral("HH:mm:ss")))
                        : QStringLiteral(" · 设备时间未同步");
             card.sub->setText(sub);
-            card.value->setStyleSheet(QLatin1String(kCardValueStyle));
+            theme::setPropertyState(card.value, "dataState",
+                                    QStringLiteral("normal"));
             break;
         }
         case MetricView::InvalidRejected:
             // **无效呈现**：显示"无效"而非 0（rejectedMetricCount 项未绘制）
             card.value->setText(QStringLiteral("无效"));
-            card.value->setStyleSheet(QStringLiteral(
-                "font-size: 20pt; font-weight: 600; color:#c87a0a;"));
+            theme::setPropertyState(card.value, "dataState",
+                                    QStringLiteral("invalid"));
             card.sub->setText(
                 QStringLiteral("sensor=%1 · %2 项越界/未注册被拒收（不入库、不绘制为 0）")
                     .arg(disp.sensorId)
@@ -316,8 +321,8 @@ void DashboardPage::refreshCards()
             break;
         case MetricView::SensorError:
             card.value->setText(QStringLiteral("—"));
-            card.value->setStyleSheet(QStringLiteral(
-                "font-size: 20pt; font-weight: 600; color:#c02c2c;"));
+            theme::setPropertyState(card.value, "dataState",
+                                    QStringLiteral("error"));
             card.sub->setText(
                 QStringLiteral("sensor=%1 · 传感器错误 %2（%3）%4")
                     .arg(disp.sensorId)
@@ -327,7 +332,8 @@ void DashboardPage::refreshCards()
             break;
         case MetricView::NoData:
             card.value->setText(QStringLiteral("—"));
-            card.value->setStyleSheet(QLatin1String(kCardValueStyle));
+            theme::setPropertyState(card.value, "dataState",
+                                    QStringLiteral("normal"));
             card.sub->setText(disp.sensorId.isEmpty()
                                   ? QStringLiteral("无该指标数据")
                                   : QStringLiteral("sensor=%1 · 本周期未上报")
@@ -339,7 +345,8 @@ void DashboardPage::refreshCards()
     // 设备状态卡
     if (deviceId.isEmpty()) {
         m_stateValue->setText(QStringLiteral("—"));
-        m_stateValue->setStyleSheet(QLatin1String(kCardValueStyle));
+        theme::setPropertyState(m_stateValue, "dataState",
+                                QStringLiteral("unknown"));
         m_stateSub->setText(QString());
         m_updateValue->setText(QStringLiteral("—"));
         m_updateSub->setText(QString());
@@ -347,9 +354,7 @@ void DashboardPage::refreshCards()
     }
     const QString state = m_svc.telemetry.deviceState(deviceId);
     m_stateValue->setText(ui::deviceStateText(state));
-    m_stateValue->setStyleSheet(QStringLiteral(
-        "font-size: 20pt; font-weight: 600; color: %1;")
-        .arg(ui::deviceStateColor(state).name()));
+    theme::setPropertyState(m_stateValue, "dataState", state);
 
     // O5 重点项之一：optional 未知 RSSI / 空固件 = 未知
     QStringList stateDetail;

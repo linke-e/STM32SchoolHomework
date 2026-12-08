@@ -1,0 +1,14 @@
+CR-T03-8 clean isolated build + full ctest (Agent 03, 2026-12-08T21:00:18)
+build dir: D:\BuildRequire\Qt\_src\qtapp-build-lead (junction source, Release, MSVC 14.52.36725 / Qt 6.11.2)
+CONFIG_EXIT=0 BUILD_EXIT=0 ERRORS=0 WARNINGS=0
+--- build tail ---
+[110/112] Linking CXX executable tests\tst_business_telemetry.exe
+[111/112] Building CXX object tests\CMakeFiles\tst_business_history.dir\tst_business_history.cpp.obj
+[112/112] Linking CXX executable tests\tst_business_history.exe
+--- ctest ---
+      Start 16: gui_smoke
+16/16 Test #16: gui_smoke ........................   Passed    7.22 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) =  81.68 sec
