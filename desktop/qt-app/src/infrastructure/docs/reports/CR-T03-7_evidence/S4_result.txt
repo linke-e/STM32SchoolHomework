@@ -1,0 +1,19 @@
+== S4 (flap) 2026-12-08 14:44:45 ==
+cwd=D:\BuildRequire\Qt\_src\qtapp-build  minutes=10  port=19104
+db=C:\Users\lt\AppData\Local\Temp\cr7_run/S4.db
+rows 0 -> 82  rc=0
+broker connects=2 subscribes=8 pingreqs=27 delivered=82
+samples(s): 0.0s rows=-1 sent=0 | 60.1s rows=11 sent=11 | 120.1s rows=23 sent=23 | 180.2s rows=35 sent=35 | 240.3s rows=47 sent=47 | 300.3s rows=47 sent=47 | 360.4s rows=47 sent=47 | 420.0s rows=47 sent=47 | 480.1s rows=58 sent=58 | 540.3s rows=70 sent=70 | 600.4s rows=82 sent=82
+--- key log ---
+2026-12-08T06:34:45.533Z INFO  [9318] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S4.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:34:45.613Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:34:45.862Z INFO  [ac10] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:35:45.886Z INFO  [ac10] infra: 接收统计：收 11（遥测 11）· 丢弃 0（校验 0 / 重复 0）· 入库 11 条/22 行 · 失败 0（连续 0）
+2026-12-08T06:36:45.916Z INFO  [ac10] infra: 接收统计：收 23（遥测 23）· 丢弃 0（校验 0 / 重复 0）· 入库 23 条/46 行 · 失败 0（连续 0）
+2026-12-08T06:37:45.979Z INFO  [ac10] infra: 接收统计：收 35（遥测 35）· 丢弃 0（校验 0 / 重复 0）· 入库 35 条/70 行 · 失败 0（连续 0）
+2026-12-08T06:41:45.767Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:41:45.810Z WARN  [ac10] infra: 入库停滞：已 180 秒无成功入库（收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0））——请保存现场并检查数据库路径/写权限
+2026-12-08T06:41:46.060Z INFO  [ac10] infra: 接收统计：收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0）
+2026-12-08T06:42:46.081Z INFO  [ac10] infra: 接收统计：收 58（遥测 58）· 丢弃 0（校验 0 / 重复 0）· 入库 58 条/116 行 · 失败 0（连续 0）
+2026-12-08T06:43:46.127Z INFO  [ac10] infra: 接收统计：收 70（遥测 70）· 丢弃 0（校验 0 / 重复 0）· 入库 70 条/140 行 · 失败 0（连续 0）
+--- end ---

@@ -86,3 +86,7 @@ CR-T03-3-A（Agent 03 一行修复：gui_smoke 补 `ENVIRONMENT_MODIFICATION "PA
 ### 7.4 解锁
 
 M3 §3-8（Qt 端到端）解除本 CR 阻断——待 EMQX 启动 + ESP-01S 硬件链贯通后排期（Agent 06）。
+
+### 7.5 所有权追认（2026-12-08）
+
+§7.1 第 4 条所请的追认已完成：Agent 04 于 2026-12-08 复核并认可由 Agent 03 代为修改的六个页面头文件（`desktop/qt-app/src/presentation/pages/` 下）和 `desktop/qt-app/src/main.cpp`。

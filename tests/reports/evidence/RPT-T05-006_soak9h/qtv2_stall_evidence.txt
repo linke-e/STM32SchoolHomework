@@ -1,0 +1,85 @@
+== pre-soak Qt stall evidence (before restart), 2026-12-07T21:53:35.900070 ==
+[process]
+
+映像名称                       PID 会话名              会话#       内存使用 
+========================= ======== ================ =========== ============
+qt_app.exe                   28280 Console                    1    108,112 K
+
+[cmdline]
+
+
+
+
+CommandLine="E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\desktop\qt-app\build\qt_app.exe"
+
+CreationDate=20261207212742.596774+480
+
+
+
+
+
+
+
+
+[emqx clients]
+[
+ {
+  "clientid": "gateway_stm32_001",
+  "username": "stm32_001",
+  "connected": true,
+  "connected_at": "2026-12-07T12:00:20.557+00:00",
+  "clean_start": true
+ },
+ {
+  "clientid": "desktop_9a4471a3",
+  "username": "desktop_app",
+  "connected": true,
+  "connected_at": "2026-12-07T13:27:42.777+00:00",
+  "clean_start": true
+ }
+]
+[subscriptions]
+[
+ {
+  "node": "emqx@172.20.0.2",
+  "nl": 0,
+  "topic": "iot/v1/devices/+/telemetry",
+  "durable": false,
+  "clientid": "desktop_9a4471a3",
+  "qos": 1,
+  "rap": 0,
+  "rh": 0
+ },
+ {
+  "node": "emqx@172.20.0.2",
+  "nl": 0,
+  "topic": "iot/v1/devices/+/status",
+  "durable": false,
+  "clientid": "desktop_9a4471a3",
+  "qos": 1,
+  "rap": 0,
+  "rh": 0
+ },
+ {
+  "node": "emqx@172.20.0.2",
+  "nl": 0,
+  "topic": "iot/v1/devices/+/event",
+  "durable": false,
+  "clientid": "desktop_9a4471a3",
+  "qos": 1,
+  "rap": 0,
+  "rh": 0
+ },
+ {
+  "node": "emqx@172.20.0.2",
+  "nl": 0,
+  "topic": "iot/v1/devices/+/response",
+  "durable": false,
+  "clientid": "desktop_9a4471a3",
+  "qos": 1,
+  "rap": 0,
+  "rh": 0
+ }
+]
+[db] telemetry rows=885 last=2026-12-07T12:37:09.154000Z
+[db] devices=[('stm32_001', 1796647029154)]

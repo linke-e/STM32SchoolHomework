@@ -17,8 +17,13 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QHash>
+#include <QDateTime>
 #include <QHostAddress>
+#include <QPointer>
 #include <QProcess>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
@@ -33,13 +38,60 @@ public:
     explicit FakeSocket(QObject* parent) : QTcpSocket(parent) {}
 };
 
+// CR-T03-7：本档发布一条遥测，验证「收到 → 入库」端到端可见（事故判据）。
+QByteArray g_smokeMsgId;
+
 class FakeBroker : public QTcpServer {
 public:
     std::atomic<int> connects{0};
     std::atomic<int> subscribes{0};
     std::atomic<int> pingreqs{0};
     std::atomic<bool> warned{false};
+    std::atomic<bool> published{false};
     QHash<FakeSocket*, QByteArray> m_rx; // per-socket 帧重组缓冲
+
+    // CR-T03-7 判据 ⑥：订阅完成后由 broker 主动发布一条 QoS1 遥测，
+    // 用于验证「连接+订阅正常 → 收到 → 入库」全链（原判据只验握手）。
+    static QByteArray encodeFrame(quint8 header, const QByteArray& body)
+    {
+        QByteArray out;
+        out.append(char(header));
+        int len = body.size();
+        do {
+            quint8 b = quint8(len % 128);
+            len /= 128;
+            if (len > 0)
+                b |= 0x80;
+            out.append(char(b));
+        } while (len > 0);
+        out.append(body);
+        return out;
+    }
+
+    void publishTelemetry(FakeSocket* sock)
+    {
+        const QByteArray topic =
+            QByteArrayLiteral("iot/v1/devices/stm32_001/telemetry");
+        QByteArray payload;
+        payload += QByteArrayLiteral("{\"schema_version\":\"1.0\",\"message_id\":\"");
+        payload += g_smokeMsgId;
+        payload += QByteArrayLiteral(
+            "\",\"device_id\":\"stm32_001\",\"timestamp_utc_ms\":1796647000000,"
+            "\"gateway_uptime_ms\":1000,\"type\":\"telemetry\","
+            "\"data\":{\"sequence\":1,\"mcu_uptime_ms\":2,\"sensors\":["
+            "{\"sensor_id\":\"sensor_001\",\"sensor_type\":\"DHT22\","
+            "\"status\":\"ok\",\"values\":{\"temperature_c\":25.0}}]}}");
+        QByteArray body;
+        body.append(char((topic.size() >> 8) & 0xFF));
+        body.append(char(topic.size() & 0xFF));
+        body.append(topic);
+        body.append(char(0));
+        body.append(char(1)); // packet id = 1（QoS1）
+        body.append(payload);
+        sock->write(encodeFrame(0x32, body));
+        std::printf("[BROKER] PUBLISH telemetry（message_id=%s）→ 客户端\n",
+                    g_smokeMsgId.constData());
+    }
 
 protected:
     // MQTT 3.1.1 分帧：fixed header (type/flags 1B + remaining length varint
@@ -88,6 +140,14 @@ protected:
                 const char idLo = frame.at(3);
                 const char suback[] = { '\x90', '\x03', idHi, idLo, '\x00' };
                 sock->write(suback, 5);
+                // 4 个过滤器订阅完成后再投递（避免订阅前发布被丢弃）
+                if (subscribes.load() >= 4 && !published.exchange(true)) {
+                    QPointer<FakeSocket> alive(sock);
+                    QTimer::singleShot(300, this, [this, alive]() {
+                        if (alive)
+                            publishTelemetry(alive);
+                    });
+                }
             } else if (type == 0xC0) { // PINGREQ
                 ++pingreqs;
                 std::printf("[BROKER] PINGREQ #%d -> PINGRESP\n", pingreqs.load());
@@ -146,6 +206,10 @@ int main(int argc, char* argv[])
     std::printf("[SMOKE] fake broker @127.0.0.1:%u\n", unsigned(port));
 
     // ---- 隔离 ini（keepAlive 15s → 33s 窗覆盖 ≥2 个 ping 周期） ----
+    // CR-T03-7：DB 用**绝对路径**注入，使判据不依赖 database.path 的相对解析
+    // 规则（AppConfig 已把相对路径锚定到 exe 目录）。查询同一路径取行数。
+    const QString appDbPath =
+        QDir::fromNativeSeparators(workDir + QStringLiteral("/data.db"));
     const QString iniPath = workDir + QStringLiteral("/qt-app.ini");
     {
         QString ini;
@@ -154,7 +218,7 @@ int main(int argc, char* argv[])
                    .arg(port);
         ini += QStringLiteral("[reconnect]\ninitialMs=500\nmultiplier=2\n"
                               "maxMs=2000\n\n");
-        ini += QStringLiteral("[database]\npath=broker_smoke/data.db\n\n");
+        ini += QStringLiteral("[database]\npath=%1\n\n").arg(appDbPath);
         ini += QStringLiteral("[command]\ntimeoutMs=5000\n\n");
         ini += QStringLiteral("[logging]\nlevel=info\nfile=\n");
         QFile f(iniPath);
@@ -164,6 +228,10 @@ int main(int argc, char* argv[])
         }
         f.write(ini.toUtf8());
     }
+
+    // CR-T03-7 判据 ⑥：唯一 message_id（跨运行不重复，避免幂等跳过）
+    g_smokeMsgId = QByteArrayLiteral("smoke-")
+                   + QByteArray::number(QDateTime::currentMSecsSinceEpoch());
 
     // ---- 启动 qt_app（SIO_SMOKE_MS=33000：≥2 个 keepalive 周期） ----
     QProcess appProc;
@@ -213,18 +281,56 @@ int main(int argc, char* argv[])
         appRc.store(appProc.exitCode());
     }
 
-    // ---- 判定（CR §5 判据 ①②③④⑤） ----
+    // ---- CR-T03-7 判据 ⑥：发布的那条遥测必须"收到并入库" ----
+    int msgRows = -1;
+    int valueRows = -1;
+    {
+        const QString connName = QStringLiteral("smoke_verify");
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"),
+                                                        connName);
+            db.setDatabaseName(appDbPath);
+            if (db.open()) {
+                QSqlQuery q(db);
+                q.prepare(QStringLiteral(
+                    "SELECT (SELECT COUNT(*) FROM telemetry_messages"
+                    "        WHERE message_id = ?),"
+                    "       (SELECT COUNT(*) FROM telemetry_values"
+                    "        WHERE message_id = ?)"));
+                q.addBindValue(QString::fromUtf8(g_smokeMsgId));
+                q.addBindValue(QString::fromUtf8(g_smokeMsgId));
+                if (q.exec() && q.next()) {
+                    msgRows = q.value(0).toInt();
+                    valueRows = q.value(1).toInt();
+                } else {
+                    std::fprintf(stderr, "WARN: 入库断言查询失败：%s\n",
+                                 qUtf8Printable(q.lastError().text()));
+                }
+                q.finish();
+                db.close();
+            } else {
+                std::fprintf(stderr, "WARN: 无法打开 app DB %s：%s\n",
+                             qUtf8Printable(db.databaseName()),
+                             qUtf8Printable(db.lastError().text()));
+            }
+        }
+        QSqlDatabase::removeDatabase(connName);
+    }
+
+    // ---- 判定（CR §5 判据 ①②③④⑤ + CR-T03-7 ⑥） ----
     const bool c1 = broker.connects.load() >= 1;
     const bool c2 = broker.subscribes.load() >= 4;
     const bool c3 = broker.pingreqs.load() >= 2;
     const bool c4 = done.load() && appRc.load() == 0;
     const bool c5 = !g_qtWarnings.load();
+    const bool c6 = msgRows == 1 && valueRows == 1;
 
     std::printf("[SMOKE] 判定：CONNECT=%d(需≥1) SUBSCRIBE=%d(需≥4) "
-                "PINGREQ=%d(需≥2) app_rc=%d(需0) 跨线程告警=%s(需无)\n",
+                "PINGREQ=%d(需≥2) app_rc=%d(需0) 跨线程告警=%s(需无) "
+                "入库 msg=%d 行=%d(需 1/1)\n",
                 broker.connects.load(), broker.subscribes.load(),
                 broker.pingreqs.load(), appRc.load(),
-                g_qtWarnings.load() ? "有" : "无");
+                g_qtWarnings.load() ? "有" : "无", msgRows, valueRows);
 
     // 附 qt_app 侧日志（诊断 connected/订阅链路）
     {
@@ -236,7 +342,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    const bool pass = c1 && c2 && c3 && c4 && c5;
+    const bool pass = c1 && c2 && c3 && c4 && c5 && c6;
     std::printf("[SMOKE] %s\n", pass ? "PASS" : "FAIL");
     return pass ? 0 : 1;
 }

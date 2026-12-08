@@ -1,0 +1,36 @@
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+      Start  1: tst_migration
+ 1/15 Test  #1: tst_migration ....................   Passed    0.20 sec
+      Start  2: tst_repository
+ 2/15 Test  #2: tst_repository ...................   Passed    1.01 sec
+      Start  3: tst_protocol_validation
+ 3/15 Test  #3: tst_protocol_validation ..........   Passed    0.06 sec
+      Start  4: tst_ingest_stats
+ 4/15 Test  #4: tst_ingest_stats .................   Passed    0.04 sec
+      Start  5: tst_appconfig
+ 5/15 Test  #5: tst_appconfig ....................   Passed    0.05 sec
+      Start  6: tst_command_flow
+ 6/15 Test  #6: tst_command_flow .................   Passed    0.19 sec
+      Start  7: tst_queryplans
+ 7/15 Test  #7: tst_queryplans ...................   Passed    2.85 sec
+      Start  8: tst_wal_recovery
+ 8/15 Test  #8: tst_wal_recovery .................   Passed    0.70 sec
+      Start  9: tst_business_commands
+ 9/15 Test  #9: tst_business_commands ............   Passed    0.20 sec
+      Start 10: tst_business_telemetry
+10/15 Test #10: tst_business_telemetry ...........   Passed    0.22 sec
+      Start 11: tst_business_history
+11/15 Test #11: tst_business_history .............   Passed    2.27 sec
+      Start 12: tst_presentation_widgets
+12/15 Test #12: tst_presentation_widgets .........   Passed    0.20 sec
+      Start 13: harness_tvdb_product
+13/15 Test #13: harness_tvdb_product .............   Passed    1.15 sec
+      Start 14: broker_smoke
+14/15 Test #14: broker_smoke .....................   Passed   34.38 sec
+      Start 15: gui_smoke
+15/15 Test #15: gui_smoke ........................   Passed    7.39 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =  50.94 sec

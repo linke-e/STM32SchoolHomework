@@ -1,0 +1,932 @@
+T0 connected_at=2026-12-07T12:00:20.557+00:00 connected=True
+subscribed (granted=[1, 1, 1, 1])
+1796653474.3 | status | online | gw_up=8640083
+1796653474.3 | telemetry | seq=1735 gw_up=8674557
+1796653479.3 | telemetry | seq=1736 gw_up=8679556
+1796653484.4 | telemetry | seq=1737 gw_up=8684556
+1796653489.5 | telemetry | seq=1738 gw_up=8689556
+1796653494.5 | telemetry | seq=1739 gw_up=8694556
+1796653499.6 | telemetry | seq=1740 gw_up=8699555
+1796653500.6 | status | online | gw_up=8700083
+1796653503.6 | [progress] tel=6 events=0 status=2 buf=0B
+1796653504.6 | telemetry | seq=1741 gw_up=8704555
+1796653509.7 | telemetry | seq=1742 gw_up=8709555
+1796653514.7 | telemetry | seq=1743 gw_up=8714555
+1796653519.8 | telemetry | seq=1744 gw_up=8719554
+1796653524.8 | telemetry | seq=1745 gw_up=8724554
+1796653529.9 | telemetry | seq=1746 gw_up=8729554
+1796653533.9 | [progress] tel=12 events=0 status=2 buf=0B
+1796653535.0 | telemetry | seq=1747 gw_up=8734554
+1796653540.0 | telemetry | seq=1748 gw_up=8739553
+1796653545.0 | telemetry | seq=1749 gw_up=8744553
+1796653550.1 | telemetry | seq=1750 gw_up=8749553
+1796653555.1 | telemetry | seq=1751 gw_up=8754553
+1796653559.2 | telemetry | seq=1752 gw_up=8759552
+1796653560.2 | status | online | gw_up=8760083
+1796653564.2 | telemetry | seq=1753 gw_up=8764552
+1796653564.2 | [progress] tel=19 events=0 status=3 buf=0B
+1796653569.3 | telemetry | seq=1754 gw_up=8769551
+1796653574.3 | telemetry | seq=1755 gw_up=8774552
+1796653579.4 | telemetry | seq=1756 gw_up=8779551
+1796653584.4 | telemetry | seq=1757 gw_up=8784551
+1796653589.4 | telemetry | seq=1758 gw_up=8789550
+1796653594.5 | telemetry | seq=1759 gw_up=8794550
+1796653594.5 | [progress] tel=25 events=0 status=3 buf=0B
+1796653599.6 | telemetry | seq=1760 gw_up=8799550
+1796653604.6 | telemetry | seq=1761 gw_up=8804550
+1796653609.6 | telemetry | seq=1762 gw_up=8809549
+1796653614.7 | telemetry | seq=1763 gw_up=8814550
+1796653619.7 | telemetry | seq=1764 gw_up=8819549
+1796653619.7 | status | online | gw_up=8820083
+1796653624.7 | telemetry | seq=1765 gw_up=8824549
+1796653624.7 | [progress] tel=31 events=0 status=4 buf=0B
+1796653629.8 | telemetry | seq=1766 gw_up=8829548
+1796653634.9 | telemetry | seq=1767 gw_up=8834548
+1796653639.9 | telemetry | seq=1768 gw_up=8839548
+1796653645.0 | telemetry | seq=1769 gw_up=8844548
+1796653650.0 | telemetry | seq=1770 gw_up=8849547
+1796653655.1 | telemetry | seq=1771 gw_up=8854547
+1796653655.1 | [progress] tel=37 events=0 status=4 buf=0B
+1796653660.1 | telemetry | seq=1772 gw_up=8859547
+1796653664.1 | telemetry | seq=1773 gw_up=8864547
+1796653669.2 | telemetry | seq=1774 gw_up=8869546
+1796653674.2 | telemetry | seq=1775 gw_up=8874546
+1796653679.3 | telemetry | seq=1776 gw_up=8879546
+1796653680.3 | status | online | gw_up=8880083
+1796653684.3 | telemetry | seq=1777 gw_up=8884546
+1796653685.4 | [progress] tel=43 events=0 status=5 buf=0B
+1796653689.4 | telemetry | seq=1778 gw_up=8889545
+1796653694.4 | telemetry | seq=1779 gw_up=8894546
+1796653699.5 | telemetry | seq=1780 gw_up=8899545
+1796653704.5 | telemetry | seq=1781 gw_up=8904545
+1796653709.6 | telemetry | seq=1782 gw_up=8909544
+1796653714.7 | telemetry | seq=1783 gw_up=8914544
+1796653715.7 | [progress] tel=49 events=0 status=5 buf=0B
+1796653719.7 | telemetry | seq=1784 gw_up=8919544
+1796653724.8 | telemetry | seq=1785 gw_up=8924544
+1796653729.8 | telemetry | seq=1786 gw_up=8929543
+1796653734.9 | telemetry | seq=1787 gw_up=8934543
+1796653739.9 | telemetry | seq=1788 gw_up=8939543
+1796653739.9 | status | online | gw_up=8940083
+1796653745.0 | telemetry | seq=1789 gw_up=8944543
+1796653746.0 | [progress] tel=55 events=0 status=6 buf=0B
+1796653750.0 | telemetry | seq=1790 gw_up=8949542
+1796653755.1 | telemetry | seq=1791 gw_up=8954542
+1796653760.1 | telemetry | seq=1792 gw_up=8959542
+1796653764.2 | telemetry | seq=1793 gw_up=8964542
+1796653769.2 | telemetry | seq=1794 gw_up=8969541
+1796653774.3 | telemetry | seq=1795 gw_up=8974541
+1796653776.3 | [progress] tel=61 events=0 status=6 buf=0B
+1796653779.3 | telemetry | seq=1796 gw_up=8979541
+1796653784.4 | telemetry | seq=1797 gw_up=8984541
+1796653789.4 | telemetry | seq=1798 gw_up=8989540
+1796653794.5 | telemetry | seq=1799 gw_up=8994540
+1796653799.5 | telemetry | seq=1800 gw_up=8999540
+1796653800.5 | status | online | gw_up=9000083
+1796653804.6 | telemetry | seq=1801 gw_up=9004540
+1796653806.6 | [progress] tel=67 events=0 status=7 buf=0B
+1796653809.6 | telemetry | seq=1802 gw_up=9009539
+1796653814.7 | telemetry | seq=1803 gw_up=9014539
+1796653819.7 | telemetry | seq=1804 gw_up=9019538
+1796653824.8 | telemetry | seq=1805 gw_up=9024539
+1796653829.8 | telemetry | seq=1806 gw_up=9029538
+1796653834.9 | telemetry | seq=1807 gw_up=9034538
+1796653836.9 | [progress] tel=73 events=0 status=7 buf=0B
+1796653839.9 | telemetry | seq=1808 gw_up=9039537
+1796653844.9 | telemetry | seq=1809 gw_up=9044537
+1796653850.0 | telemetry | seq=1810 gw_up=9049537
+1796653855.0 | telemetry | seq=1811 gw_up=9054537
+1796653860.1 | telemetry | seq=1812 gw_up=9059537
+1796653860.1 | status | online | gw_up=9060083
+1796653865.1 | telemetry | seq=1813 gw_up=9064537
+1796653867.1 | [progress] tel=79 events=0 status=8 buf=0B
+1796653870.1 | telemetry | seq=1814 gw_up=9069536
+1796653874.2 | telemetry | seq=1815 gw_up=9074536
+1796653879.2 | telemetry | seq=1816 gw_up=9079535
+1796653884.3 | telemetry | seq=1817 gw_up=9084535
+1796653889.3 | telemetry | seq=1818 gw_up=9089535
+1796653894.4 | telemetry | seq=1819 gw_up=9094535
+1796653897.4 | [progress] tel=85 events=0 status=8 buf=0B
+1796653899.4 | telemetry | seq=1820 gw_up=9099534
+1796653904.5 | telemetry | seq=1821 gw_up=9104534
+1796653909.5 | telemetry | seq=1822 gw_up=9109534
+1796653914.5 | telemetry | seq=1823 gw_up=9114534
+1796653919.6 | telemetry | seq=1824 gw_up=9119533
+1796653920.6 | status | online | gw_up=9120083
+1796653924.6 | telemetry | seq=1825 gw_up=9124533
+1796653927.7 | [progress] tel=91 events=0 status=9 buf=0B
+1796653929.7 | telemetry | seq=1826 gw_up=9129533
+1796653934.7 | telemetry | seq=1827 gw_up=9134533
+1796653939.8 | telemetry | seq=1828 gw_up=9139532
+1796653944.8 | telemetry | seq=1829 gw_up=9144532
+1796653949.9 | telemetry | seq=1830 gw_up=9149532
+1796653954.9 | telemetry | seq=1831 gw_up=9154532
+1796653957.9 | [progress] tel=97 events=0 status=9 buf=0B
+1796653960.0 | telemetry | seq=1832 gw_up=9159531
+1796653965.0 | telemetry | seq=1833 gw_up=9164531
+1796653970.0 | telemetry | seq=1834 gw_up=9169531
+1796653975.0 | telemetry | seq=1835 gw_up=9174531
+1796653980.1 | telemetry | seq=1836 gw_up=9179530
+1796653980.1 | status | online | gw_up=9180083
+1796653985.1 | telemetry | seq=1837 gw_up=9184530
+1796653988.1 | [progress] tel=103 events=0 status=10 buf=0B
+1796653989.1 | telemetry | seq=1838 gw_up=9189530
+1796653994.2 | telemetry | seq=1839 gw_up=9194530
+1796653999.2 | telemetry | seq=1840 gw_up=9199529
+1796654004.3 | telemetry | seq=1841 gw_up=9204529
+1796654009.3 | telemetry | seq=1842 gw_up=9209529
+1796654014.4 | telemetry | seq=1843 gw_up=9214529
+1796654018.4 | [progress] tel=109 events=0 status=10 buf=0B
+1796654019.4 | telemetry | seq=1844 gw_up=9219528
+1796654024.4 | telemetry | seq=1845 gw_up=9224528
+1796654029.5 | telemetry | seq=1846 gw_up=9229528
+1796654034.5 | telemetry | seq=1847 gw_up=9234528
+1796654039.6 | telemetry | seq=1848 gw_up=9239527
+1796654040.6 | status | online | gw_up=9240083
+1796654044.6 | telemetry | seq=1849 gw_up=9244527
+1796654048.6 | [progress] tel=115 events=0 status=11 buf=0B
+1796654049.7 | telemetry | seq=1850 gw_up=9249526
+1796654054.7 | telemetry | seq=1851 gw_up=9254527
+1796654059.7 | telemetry | seq=1852 gw_up=9259526
+1796654064.8 | telemetry | seq=1853 gw_up=9264526
+1796654069.8 | telemetry | seq=1854 gw_up=9269525
+1796654074.9 | telemetry | seq=1855 gw_up=9274526
+1796654078.9 | [progress] tel=121 events=0 status=11 buf=0B
+1796654080.0 | telemetry | seq=1856 gw_up=9279525
+1796654085.0 | telemetry | seq=1857 gw_up=9284525
+1796654090.0 | telemetry | seq=1858 gw_up=9289525
+1796654095.1 | telemetry | seq=1859 gw_up=9294525
+1796654100.1 | telemetry | seq=1860 gw_up=9299524
+1796654100.1 | status | online | gw_up=9300083
+1796654104.2 | telemetry | seq=1861 gw_up=9304524
+1796654109.2 | telemetry | seq=1862 gw_up=9309523
+1796654109.2 | [progress] tel=128 events=0 status=12 buf=0B
+1796654114.2 | telemetry | seq=1863 gw_up=9314524
+1796654119.3 | telemetry | seq=1864 gw_up=9319523
+1796654124.3 | telemetry | seq=1865 gw_up=9324523
+1796654129.4 | telemetry | seq=1866 gw_up=9329522
+1796654134.4 | telemetry | seq=1867 gw_up=9334522
+1796654139.5 | telemetry | seq=1868 gw_up=9339522
+1796654139.5 | [progress] tel=134 events=0 status=12 buf=0B
+1796654144.5 | telemetry | seq=1869 gw_up=9344522
+1796654149.5 | telemetry | seq=1870 gw_up=9349521
+1796654154.6 | telemetry | seq=1871 gw_up=9354521
+1796654159.6 | telemetry | seq=1872 gw_up=9359521
+1796654160.6 | status | online | gw_up=9360083
+1796654164.7 | telemetry | seq=1873 gw_up=9364521
+1796654169.7 | telemetry | seq=1874 gw_up=9369520
+1796654169.7 | [progress] tel=140 events=0 status=13 buf=0B
+1796654174.7 | telemetry | seq=1875 gw_up=9374520
+1796654179.8 | telemetry | seq=1876 gw_up=9379520
+1796654184.8 | telemetry | seq=1877 gw_up=9384520
+1796654189.9 | telemetry | seq=1878 gw_up=9389519
+1796654194.9 | telemetry | seq=1879 gw_up=9394519
+1796654199.9 | telemetry | seq=1880 gw_up=9399519
+1796654199.9 | [progress] tel=146 events=0 status=13 buf=0B
+1796654205.0 | telemetry | seq=1881 gw_up=9404519
+1796654210.0 | telemetry | seq=1882 gw_up=9409518
+1796654215.1 | telemetry | seq=1883 gw_up=9414518
+1796654220.1 | telemetry | seq=1884 gw_up=9419518
+1796654220.1 | status | online | gw_up=9420083
+1796654224.2 | telemetry | seq=1885 gw_up=9424518
+1796654229.2 | telemetry | seq=1886 gw_up=9429517
+1796654230.2 | [progress] tel=152 events=0 status=14 buf=0B
+1796654234.2 | telemetry | seq=1887 gw_up=9434517
+1796654239.3 | telemetry | seq=1888 gw_up=9439517
+1796654244.3 | telemetry | seq=1889 gw_up=9444517
+1796654249.3 | telemetry | seq=1890 gw_up=9449516
+1796654254.4 | telemetry | seq=1891 gw_up=9454516
+1796654259.4 | telemetry | seq=1892 gw_up=9459516
+1796654260.4 | [progress] tel=158 events=0 status=14 buf=0B
+1796654264.4 | telemetry | seq=1893 gw_up=9464516
+1796654269.4 | telemetry | seq=1894 gw_up=9469515
+1796654274.5 | telemetry | seq=1895 gw_up=9474515
+1796654279.5 | telemetry | seq=1896 gw_up=9479515
+1796654280.5 | status | online | gw_up=9480083
+1796654284.5 | telemetry | seq=1897 gw_up=9484515
+1796654289.6 | telemetry | seq=1898 gw_up=9489514
+1796654290.6 | [progress] tel=164 events=0 status=15 buf=0B
+1796654294.6 | telemetry | seq=1899 gw_up=9494514
+1796654299.7 | telemetry | seq=1900 gw_up=9499514
+1796654304.8 | telemetry | seq=1901 gw_up=9504514
+1796654309.8 | telemetry | seq=1902 gw_up=9509513
+1796654314.8 | telemetry | seq=1903 gw_up=9514513
+1796654319.9 | telemetry | seq=1904 gw_up=9519513
+1796654320.9 | [progress] tel=170 events=0 status=15 buf=0B
+1796654324.9 | telemetry | seq=1905 gw_up=9524513
+1796654330.0 | telemetry | seq=1906 gw_up=9529512
+1796654335.0 | telemetry | seq=1907 gw_up=9534512
+1796654340.0 | telemetry | seq=1908 gw_up=9539512
+1796654340.0 | status | online | gw_up=9540083
+1796654345.1 | telemetry | seq=1909 gw_up=9544512
+1796654350.1 | telemetry | seq=1910 gw_up=9549511
+1796654351.1 | [progress] tel=176 events=0 status=16 buf=0B
+1796654354.1 | telemetry | seq=1911 gw_up=9554511
+1796654359.2 | telemetry | seq=1912 gw_up=9559510
+1796654364.2 | telemetry | seq=1913 gw_up=9564511
+1796654369.2 | telemetry | seq=1914 gw_up=9569510
+1796654374.3 | telemetry | seq=1915 gw_up=9574510
+1796654379.3 | telemetry | seq=1916 gw_up=9579510
+1796654381.3 | [progress] tel=182 events=0 status=16 buf=0B
+1796654384.3 | telemetry | seq=1917 gw_up=9584510
+1796654389.4 | telemetry | seq=1918 gw_up=9589509
+1796654394.4 | telemetry | seq=1919 gw_up=9594509
+1796654399.5 | telemetry | seq=1920 gw_up=9599508
+1796654400.5 | status | online | gw_up=9600083
+1796654404.5 | telemetry | seq=1921 gw_up=9604508
+1796654409.5 | telemetry | seq=1922 gw_up=9609508
+1796654411.5 | [progress] tel=188 events=0 status=17 buf=0B
+1796654414.5 | telemetry | seq=1923 gw_up=9614508
+1796654419.6 | telemetry | seq=1924 gw_up=9619507
+1796654424.6 | telemetry | seq=1925 gw_up=9624507
+1796654429.6 | telemetry | seq=1926 gw_up=9629507
+1796654434.7 | telemetry | seq=1927 gw_up=9634507
+1796654439.7 | telemetry | seq=1928 gw_up=9639506
+1796654441.7 | [progress] tel=194 events=0 status=17 buf=0B
+1796654444.8 | telemetry | seq=1929 gw_up=9644506
+1796654449.8 | telemetry | seq=1930 gw_up=9649506
+1796654454.9 | telemetry | seq=1931 gw_up=9654506
+1796654459.9 | telemetry | seq=1932 gw_up=9659505
+1796654459.9 | status | online | gw_up=9660083
+1796654465.0 | telemetry | seq=1933 gw_up=9664505
+1796654470.0 | telemetry | seq=1934 gw_up=9669505
+1796654472.0 | [progress] tel=200 events=0 status=18 buf=0B
+1796654475.0 | telemetry | seq=1935 gw_up=9674505
+1796654480.1 | telemetry | seq=1936 gw_up=9679504
+1796654485.1 | telemetry | seq=1937 gw_up=9684504
+1796654489.1 | telemetry | seq=1938 gw_up=9689504
+1796654494.2 | telemetry | seq=1939 gw_up=9694504
+1796654499.2 | telemetry | seq=1940 gw_up=9699503
+1796654502.3 | [progress] tel=206 events=0 status=18 buf=0B
+1796654504.3 | telemetry | seq=1941 gw_up=9704503
+1796654509.3 | telemetry | seq=1942 gw_up=9709503
+1796654514.4 | telemetry | seq=1943 gw_up=9714503
+1796654519.4 | telemetry | seq=1944 gw_up=9719502
+1796654520.5 | status | online | gw_up=9720083
+1796654524.5 | telemetry | seq=1945 gw_up=9724502
+1796654529.5 | telemetry | seq=1946 gw_up=9729501
+1796654532.5 | [progress] tel=212 events=0 status=19 buf=0B
+1796654534.6 | telemetry | seq=1947 gw_up=9734502
+1796654539.6 | telemetry | seq=1948 gw_up=9739501
+1796654544.6 | telemetry | seq=1949 gw_up=9744501
+1796654549.7 | telemetry | seq=1950 gw_up=9749501
+1796654554.7 | telemetry | seq=1951 gw_up=9754500
+1796654559.8 | telemetry | seq=1952 gw_up=9759500
+1796654562.8 | [progress] tel=218 events=0 status=19 buf=0B
+1796654564.8 | telemetry | seq=1953 gw_up=9764500
+1796654569.9 | telemetry | seq=1954 gw_up=9769499
+1796654574.9 | telemetry | seq=1955 gw_up=9774500
+1796654579.9 | telemetry | seq=1956 gw_up=9779499
+1796654579.9 | status | online | gw_up=9780083
+1796654585.0 | telemetry | seq=1957 gw_up=9784499
+1796654590.0 | telemetry | seq=1958 gw_up=9789498
+1796654593.0 | [progress] tel=224 events=0 status=20 buf=0B
+1796654595.0 | telemetry | seq=1959 gw_up=9794498
+1796654600.1 | telemetry | seq=1960 gw_up=9799498
+1796654605.1 | telemetry | seq=1961 gw_up=9804498
+1796654609.2 | telemetry | seq=1962 gw_up=9809497
+1796654614.2 | telemetry | seq=1963 gw_up=9814497
+1796654619.2 | telemetry | seq=1964 gw_up=9819497
+1796654623.2 | [progress] tel=230 events=0 status=20 buf=0B
+1796654624.2 | telemetry | seq=1965 gw_up=9824497
+1796654629.2 | telemetry | seq=1966 gw_up=9829496
+1796654634.3 | telemetry | seq=1967 gw_up=9834496
+1796654639.3 | telemetry | seq=1968 gw_up=9839496
+1796654640.4 | status | online | gw_up=9840083
+1796654644.4 | telemetry | seq=1969 gw_up=9844496
+1796654649.4 | telemetry | seq=1970 gw_up=9849495
+1796654653.4 | [progress] tel=236 events=0 status=21 buf=0B
+1796654654.5 | telemetry | seq=1971 gw_up=9854495
+1796654659.5 | telemetry | seq=1972 gw_up=9859495
+1796654664.5 | telemetry | seq=1973 gw_up=9864495
+1796654669.6 | telemetry | seq=1974 gw_up=9869494
+1796654674.6 | telemetry | seq=1975 gw_up=9874494
+1796654679.6 | telemetry | seq=1976 gw_up=9879494
+1796654683.7 | [progress] tel=242 events=0 status=21 buf=0B
+1796654684.7 | telemetry | seq=1977 gw_up=9884494
+1796654689.7 | telemetry | seq=1978 gw_up=9889493
+1796654694.7 | telemetry | seq=1979 gw_up=9894493
+1796654699.8 | telemetry | seq=1980 gw_up=9899493
+1796654699.8 | status | online | gw_up=9900083
+1796654704.8 | telemetry | seq=1981 gw_up=9904493
+1796654709.9 | telemetry | seq=1982 gw_up=9909492
+1796654713.9 | [progress] tel=248 events=0 status=22 buf=0B
+1796654714.9 | telemetry | seq=1983 gw_up=9914492
+1796654719.9 | telemetry | seq=1984 gw_up=9919492
+1796654725.0 | telemetry | seq=1985 gw_up=9924492
+1796654730.0 | telemetry | seq=1986 gw_up=9929491
+1796654735.1 | telemetry | seq=1987 gw_up=9934491
+1796654740.1 | telemetry | seq=1988 gw_up=9939491
+1796654744.1 | [progress] tel=254 events=0 status=22 buf=0B
+1796654745.1 | telemetry | seq=1989 gw_up=9944491
+1796654749.2 | telemetry | seq=1990 gw_up=9949490
+1796654754.3 | telemetry | seq=1991 gw_up=9954490
+1796654759.3 | telemetry | seq=1992 gw_up=9959490
+1796654760.3 | status | online | gw_up=9960083
+1796654764.4 | telemetry | seq=1993 gw_up=9964490
+1796654769.4 | telemetry | seq=1994 gw_up=9969489
+1796654774.5 | telemetry | seq=1995 gw_up=9974489
+1796654774.5 | [progress] tel=261 events=0 status=23 buf=0B
+1796654779.5 | telemetry | seq=1996 gw_up=9979489
+1796654784.6 | telemetry | seq=1997 gw_up=9984489
+1796654789.6 | telemetry | seq=1998 gw_up=9989488
+1796654794.6 | telemetry | seq=1999 gw_up=9994488
+1796654799.7 | telemetry | seq=2000 gw_up=9999488
+1796654804.8 | telemetry | seq=2001 gw_up=10004488
+1796654804.8 | [progress] tel=267 events=0 status=23 buf=0B
+1796654809.8 | telemetry | seq=2002 gw_up=10009487
+1796654814.9 | telemetry | seq=2003 gw_up=10014487
+1796654819.9 | telemetry | seq=2004 gw_up=10019487
+1796654819.9 | status | online | gw_up=10020083
+1796654824.9 | telemetry | seq=2005 gw_up=10024487
+1796654830.0 | telemetry | seq=2006 gw_up=10029486
+1796654835.0 | telemetry | seq=2007 gw_up=10034486
+1796654835.0 | [progress] tel=273 events=0 status=24 buf=0B
+1796654840.0 | telemetry | seq=2008 gw_up=10039485
+1796654845.1 | telemetry | seq=2009 gw_up=10044485
+1796654850.1 | telemetry | seq=2010 gw_up=10049485
+1796654854.1 | telemetry | seq=2011 gw_up=10054485
+1796654859.2 | telemetry | seq=2012 gw_up=10059485
+1796654864.2 | telemetry | seq=2013 gw_up=10064485
+1796654865.2 | [progress] tel=279 events=0 status=24 buf=0B
+1796654869.3 | telemetry | seq=2014 gw_up=10069484
+1796654874.3 | telemetry | seq=2015 gw_up=10074484
+1796654879.4 | telemetry | seq=2016 gw_up=10079483
+1796654880.4 | status | online | gw_up=10080083
+1796654884.4 | telemetry | seq=2017 gw_up=10084484
+1796654889.5 | telemetry | seq=2018 gw_up=10089483
+1796654894.5 | telemetry | seq=2019 gw_up=10094483
+1796654895.5 | [progress] tel=285 events=0 status=25 buf=0B
+1796654899.6 | telemetry | seq=2020 gw_up=10099482
+1796654904.6 | telemetry | seq=2021 gw_up=10104482
+1796654909.6 | telemetry | seq=2022 gw_up=10109482
+1796654914.7 | telemetry | seq=2023 gw_up=10114482
+1796654919.7 | telemetry | seq=2024 gw_up=10119481
+1796654924.8 | telemetry | seq=2025 gw_up=10124481
+1796654925.8 | [progress] tel=291 events=0 status=25 buf=0B
+1796654929.8 | telemetry | seq=2026 gw_up=10129481
+1796654934.9 | telemetry | seq=2027 gw_up=10134481
+1796654939.9 | telemetry | seq=2028 gw_up=10139480
+1796654939.9 | status | online | gw_up=10140083
+1796654944.9 | telemetry | seq=2029 gw_up=10144480
+1796654950.0 | telemetry | seq=2030 gw_up=10149480
+1796654955.0 | telemetry | seq=2031 gw_up=10154480
+1796654956.0 | [progress] tel=297 events=0 status=26 buf=0B
+1796654960.1 | telemetry | seq=2032 gw_up=10159479
+1796654965.1 | telemetry | seq=2033 gw_up=10164479
+1796654970.1 | telemetry | seq=2034 gw_up=10169479
+1796654974.2 | telemetry | seq=2035 gw_up=10174479
+1796654979.2 | telemetry | seq=2036 gw_up=10179478
+1796654984.2 | telemetry | seq=2037 gw_up=10184478
+1796654986.2 | [progress] tel=303 events=0 status=26 buf=0B
+1796654989.3 | telemetry | seq=2038 gw_up=10189478
+1796654994.3 | telemetry | seq=2039 gw_up=10194478
+1796654999.3 | telemetry | seq=2040 gw_up=10199477
+1796655000.3 | status | online | gw_up=10200083
+1796655004.4 | telemetry | seq=2041 gw_up=10204477
+1796655009.4 | telemetry | seq=2042 gw_up=10209477
+1796655014.4 | telemetry | seq=2043 gw_up=10214477
+1796655016.4 | [progress] tel=309 events=0 status=27 buf=0B
+1796655019.5 | telemetry | seq=2044 gw_up=10219476
+1796655024.5 | telemetry | seq=2045 gw_up=10224476
+1796655029.6 | telemetry | seq=2046 gw_up=10229476
+1796655034.6 | telemetry | seq=2047 gw_up=10234476
+1796655039.6 | telemetry | seq=2048 gw_up=10239475
+1796655044.7 | telemetry | seq=2049 gw_up=10244475
+1796655046.7 | [progress] tel=315 events=0 status=27 buf=0B
+1796655049.7 | telemetry | seq=2050 gw_up=10249475
+1796655054.7 | telemetry | seq=2051 gw_up=10254475
+1796655059.8 | telemetry | seq=2052 gw_up=10259474
+1796655059.8 | status | online | gw_up=10260083
+1796655064.8 | telemetry | seq=2053 gw_up=10264474
+1796655069.8 | telemetry | seq=2054 gw_up=10269473
+1796655074.9 | telemetry | seq=2055 gw_up=10274474
+1796655076.9 | [progress] tel=321 events=0 status=28 buf=0B
+1796655079.9 | telemetry | seq=2056 gw_up=10279473
+1796655084.9 | telemetry | seq=2057 gw_up=10284473
+1796655090.0 | telemetry | seq=2058 gw_up=10289473
+1796655095.0 | telemetry | seq=2059 gw_up=10294472
+1796655100.0 | telemetry | seq=2060 gw_up=10299472
+1796655105.0 | telemetry | seq=2061 gw_up=10304472
+1796655107.1 | [progress] tel=327 events=0 status=28 buf=0B
+1796655110.1 | telemetry | seq=2062 gw_up=10309471
+1796655115.1 | telemetry | seq=2063 gw_up=10314471
+1796655119.2 | telemetry | seq=2064 gw_up=10319471
+1796655120.2 | status | online | gw_up=10320083
+1796655124.2 | telemetry | seq=2065 gw_up=10324471
+1796655129.2 | telemetry | seq=2066 gw_up=10329470
+1796655134.3 | telemetry | seq=2067 gw_up=10334470
+1796655137.3 | [progress] tel=333 events=0 status=29 buf=0B
+1796655139.3 | telemetry | seq=2068 gw_up=10339470
+1796655144.3 | telemetry | seq=2069 gw_up=10344470
+1796655149.4 | telemetry | seq=2070 gw_up=10349469
+1796655154.4 | telemetry | seq=2071 gw_up=10354469
+1796655159.5 | telemetry | seq=2072 gw_up=10359469
+1796655164.5 | telemetry | seq=2073 gw_up=10364469
+1796655167.5 | [progress] tel=339 events=0 status=29 buf=0B
+1796655169.6 | telemetry | seq=2074 gw_up=10369468
+1796655174.6 | telemetry | seq=2075 gw_up=10374468
+1796655179.6 | telemetry | seq=2076 gw_up=10379468
+1796655180.7 | status | online | gw_up=10380083
+1796655184.7 | telemetry | seq=2077 gw_up=10384468
+1796655189.7 | telemetry | seq=2078 gw_up=10389467
+1796655194.8 | telemetry | seq=2079 gw_up=10394467
+1796655197.8 | [progress] tel=345 events=0 status=30 buf=0B
+1796655199.8 | telemetry | seq=2080 gw_up=10399467
+1796655204.9 | telemetry | seq=2081 gw_up=10404467
+1796655209.9 | telemetry | seq=2082 gw_up=10409466
+1796655214.9 | telemetry | seq=2083 gw_up=10414466
+1796655220.0 | telemetry | seq=2084 gw_up=10419466
+1796655225.0 | telemetry | seq=2085 gw_up=10424466
+1796655228.1 | [progress] tel=351 events=0 status=30 buf=0B
+1796655230.1 | telemetry | seq=2086 gw_up=10429465
+1796655234.1 | telemetry | seq=2087 gw_up=10434465
+1796655239.2 | telemetry | seq=2088 gw_up=10439465
+1796655240.2 | status | online | gw_up=10440083
+1796655244.2 | telemetry | seq=2089 gw_up=10444465
+1796655249.3 | telemetry | seq=2090 gw_up=10449464
+1796655254.3 | telemetry | seq=2091 gw_up=10454464
+1796655258.4 | [progress] tel=357 events=0 status=31 buf=0B
+1796655259.4 | telemetry | seq=2092 gw_up=10459464
+1796655264.4 | telemetry | seq=2093 gw_up=10464464
+1796655269.4 | telemetry | seq=2094 gw_up=10469463
+1796655274.5 | telemetry | seq=2095 gw_up=10474463
+1796655279.5 | telemetry | seq=2096 gw_up=10479463
+1796655284.6 | telemetry | seq=2097 gw_up=10484463
+1796655288.6 | [progress] tel=363 events=0 status=31 buf=0B
+1796655289.6 | telemetry | seq=2098 gw_up=10489462
+1796655294.6 | telemetry | seq=2099 gw_up=10494462
+1796655299.7 | telemetry | seq=2100 gw_up=10499462
+1796655300.7 | status | online | gw_up=10500083
+1796655304.7 | telemetry | seq=2101 gw_up=10504462
+1796655309.7 | telemetry | seq=2102 gw_up=10509461
+1796655314.8 | telemetry | seq=2103 gw_up=10514461
+1796655318.8 | [progress] tel=369 events=0 status=32 buf=0B
+1796655319.8 | telemetry | seq=2104 gw_up=10519461
+1796655324.9 | telemetry | seq=2105 gw_up=10524461
+1796655329.9 | telemetry | seq=2106 gw_up=10529460
+1796655335.0 | telemetry | seq=2107 gw_up=10534460
+1796655340.0 | telemetry | seq=2108 gw_up=10539459
+1796655345.1 | telemetry | seq=2109 gw_up=10544459
+1796655349.1 | [progress] tel=375 events=0 status=32 buf=0B
+1796655350.1 | telemetry | seq=2110 gw_up=10549459
+1796655355.1 | telemetry | seq=2111 gw_up=10554459
+1796655360.1 | telemetry | seq=2112 gw_up=10559458
+1796655360.1 | status | online | gw_up=10560083
+1796655364.1 | telemetry | seq=2113 gw_up=10564458
+1796655369.2 | telemetry | seq=2114 gw_up=10569458
+1796655374.2 | telemetry | seq=2115 gw_up=10574458
+1796655379.2 | telemetry | seq=2116 gw_up=10579457
+1796655379.2 | [progress] tel=382 events=0 status=33 buf=0B
+1796655384.3 | telemetry | seq=2117 gw_up=10584457
+1796655389.3 | telemetry | seq=2118 gw_up=10589457
+1796655394.4 | telemetry | seq=2119 gw_up=10594457
+1796655399.4 | telemetry | seq=2120 gw_up=10599456
+1796655404.4 | telemetry | seq=2121 gw_up=10604456
+1796655409.5 | telemetry | seq=2122 gw_up=10609456
+1796655409.5 | [progress] tel=388 events=0 status=33 buf=0B
+1796655414.5 | telemetry | seq=2123 gw_up=10614456
+1796655419.6 | telemetry | seq=2124 gw_up=10619455
+1796655420.6 | status | online | gw_up=10620083
+1796655424.6 | telemetry | seq=2125 gw_up=10624455
+1796655429.6 | telemetry | seq=2126 gw_up=10629455
+1796655434.7 | telemetry | seq=2127 gw_up=10634455
+1796655439.7 | telemetry | seq=2128 gw_up=10639454
+1796655439.7 | [progress] tel=394 events=0 status=34 buf=0B
+1796655444.7 | telemetry | seq=2129 gw_up=10644454
+1796655449.8 | telemetry | seq=2130 gw_up=10649454
+1796655454.9 | telemetry | seq=2131 gw_up=10654454
+1796655459.9 | telemetry | seq=2132 gw_up=10659453
+1796655464.9 | telemetry | seq=2133 gw_up=10664453
+1796655470.0 | telemetry | seq=2134 gw_up=10669453
+1796655470.0 | [progress] tel=400 events=0 status=34 buf=0B
+1796655475.0 | telemetry | seq=2135 gw_up=10674453
+1796655480.0 | telemetry | seq=2136 gw_up=10679452
+1796655480.0 | status | online | gw_up=10680083
+1796655485.1 | telemetry | seq=2137 gw_up=10684452
+1796655490.1 | telemetry | seq=2138 gw_up=10689452
+1796655494.2 | telemetry | seq=2139 gw_up=10694452
+1796655499.2 | telemetry | seq=2140 gw_up=10699451
+1796655500.2 | [progress] tel=406 events=0 status=35 buf=0B
+1796655504.2 | telemetry | seq=2141 gw_up=10704451
+1796655509.3 | telemetry | seq=2142 gw_up=10709451
+1796655514.3 | telemetry | seq=2143 gw_up=10714451
+1796655519.4 | telemetry | seq=2144 gw_up=10719450
+1796655524.4 | telemetry | seq=2145 gw_up=10724450
+1796655529.4 | telemetry | seq=2146 gw_up=10729450
+1796655530.4 | [progress] tel=412 events=0 status=35 buf=0B
+1796655534.5 | telemetry | seq=2147 gw_up=10734450
+1796655539.5 | telemetry | seq=2148 gw_up=10739449
+1796655540.5 | status | online | gw_up=10740083
+1796655544.6 | telemetry | seq=2149 gw_up=10744449
+1796655549.6 | telemetry | seq=2150 gw_up=10749449
+1796655554.6 | telemetry | seq=2151 gw_up=10754449
+1796655559.7 | telemetry | seq=2152 gw_up=10759448
+1796655560.7 | [progress] tel=418 events=0 status=36 buf=0B
+1796655564.7 | telemetry | seq=2153 gw_up=10764448
+1796655569.7 | telemetry | seq=2154 gw_up=10769447
+1796655574.8 | telemetry | seq=2155 gw_up=10774447
+1796655579.8 | telemetry | seq=2156 gw_up=10779447
+1796655584.8 | telemetry | seq=2157 gw_up=10784447
+1796655589.9 | telemetry | seq=2158 gw_up=10789446
+1796655590.9 | [progress] tel=424 events=0 status=36 buf=0B
+1796655594.9 | telemetry | seq=2159 gw_up=10794447
+1796655600.0 | telemetry | seq=2160 gw_up=10799446
+1796655600.0 | status | online | gw_up=10800083
+1796655605.0 | telemetry | seq=2161 gw_up=10804446
+1796655610.1 | telemetry | seq=2162 gw_up=10809445
+1796655615.1 | telemetry | seq=2163 gw_up=10814445
+1796655620.1 | telemetry | seq=2164 gw_up=10819445
+1796655621.1 | [progress] tel=430 events=0 status=37 buf=0B
+1796655624.2 | telemetry | seq=2165 gw_up=10824445
+1796655629.2 | telemetry | seq=2166 gw_up=10829444
+1796655634.2 | telemetry | seq=2167 gw_up=10834444
+1796655639.3 | telemetry | seq=2168 gw_up=10839444
+1796655644.3 | telemetry | seq=2169 gw_up=10844444
+1796655649.3 | telemetry | seq=2170 gw_up=10849443
+1796655651.4 | [progress] tel=436 events=0 status=37 buf=0B
+1796655654.4 | telemetry | seq=2171 gw_up=10854443
+1796655659.4 | telemetry | seq=2172 gw_up=10859443
+1796655660.4 | status | online | gw_up=10860083
+1796655664.5 | telemetry | seq=2173 gw_up=10864443
+1796655669.5 | telemetry | seq=2174 gw_up=10869442
+1796655674.5 | telemetry | seq=2175 gw_up=10874442
+1796655679.6 | telemetry | seq=2176 gw_up=10879442
+1796655681.6 | [progress] tel=442 events=0 status=38 buf=0B
+1796655684.6 | telemetry | seq=2177 gw_up=10884442
+1796655689.6 | telemetry | seq=2178 gw_up=10889441
+1796655694.7 | telemetry | seq=2179 gw_up=10894441
+1796655699.7 | telemetry | seq=2180 gw_up=10899441
+1796655704.7 | telemetry | seq=2181 gw_up=10904441
+1796655709.8 | telemetry | seq=2182 gw_up=10909440
+1796655711.8 | [progress] tel=448 events=0 status=38 buf=0B
+1796655714.9 | telemetry | seq=2183 gw_up=10914440
+1796655719.9 | telemetry | seq=2184 gw_up=10919440
+1796655719.9 | status | online | gw_up=10920083
+1796655724.9 | telemetry | seq=2185 gw_up=10924440
+1796655730.0 | telemetry | seq=2186 gw_up=10929439
+1796655735.0 | telemetry | seq=2187 gw_up=10934439
+1796655740.1 | telemetry | seq=2188 gw_up=10939439
+1796655742.1 | [progress] tel=454 events=0 status=39 buf=0B
+1796655745.1 | telemetry | seq=2189 gw_up=10944439
+1796655749.2 | telemetry | seq=2190 gw_up=10949438
+1796655754.2 | telemetry | seq=2191 gw_up=10954438
+1796655759.2 | telemetry | seq=2192 gw_up=10959438
+1796655764.3 | telemetry | seq=2193 gw_up=10964438
+1796655769.3 | telemetry | seq=2194 gw_up=10969437
+1796655772.3 | [progress] tel=460 events=0 status=39 buf=0B
+1796655774.3 | telemetry | seq=2195 gw_up=10974437
+1796655779.4 | telemetry | seq=2196 gw_up=10979437
+1796655780.4 | status | online | gw_up=10980083
+1796655784.5 | telemetry | seq=2197 gw_up=10984436
+1796655789.5 | telemetry | seq=2198 gw_up=10989436
+1796655794.5 | telemetry | seq=2199 gw_up=10994436
+1796655799.5 | telemetry | seq=2200 gw_up=10999435
+1796655802.6 | [progress] tel=466 events=0 status=40 buf=0B
+1796655804.6 | telemetry | seq=2201 gw_up=11004435
+1796655809.6 | telemetry | seq=2202 gw_up=11009435
+1796655814.7 | telemetry | seq=2203 gw_up=11014435
+1796655819.7 | telemetry | seq=2204 gw_up=11019434
+1796655824.7 | telemetry | seq=2205 gw_up=11024435
+1796655829.8 | telemetry | seq=2206 gw_up=11029434
+1796655832.8 | [progress] tel=472 events=0 status=40 buf=0B
+1796655834.8 | telemetry | seq=2207 gw_up=11034434
+1796655839.9 | telemetry | seq=2208 gw_up=11039433
+1796655839.9 | status | online | gw_up=11040083
+1796655844.9 | telemetry | seq=2209 gw_up=11044434
+1796655850.0 | telemetry | seq=2210 gw_up=11049433
+1796655855.0 | telemetry | seq=2211 gw_up=11054433
+1796655860.1 | telemetry | seq=2212 gw_up=11059432
+1796655863.1 | [progress] tel=478 events=0 status=41 buf=0B
+1796655865.1 | telemetry | seq=2213 gw_up=11064432
+1796655869.1 | telemetry | seq=2214 gw_up=11069432
+1796655874.2 | telemetry | seq=2215 gw_up=11074432
+1796655879.2 | telemetry | seq=2216 gw_up=11079431
+1796655884.2 | telemetry | seq=2217 gw_up=11084431
+1796655889.3 | telemetry | seq=2218 gw_up=11089431
+1796655893.3 | [progress] tel=484 events=0 status=41 buf=0B
+1796655894.3 | telemetry | seq=2219 gw_up=11094431
+1796655899.4 | telemetry | seq=2220 gw_up=11099430
+1796655900.4 | status | online | gw_up=11100083
+1796655904.4 | telemetry | seq=2221 gw_up=11104430
+1796655909.4 | telemetry | seq=2222 gw_up=11109430
+1796655914.4 | telemetry | seq=2223 gw_up=11114430
+1796655919.5 | telemetry | seq=2224 gw_up=11119429
+1796655923.5 | [progress] tel=490 events=0 status=42 buf=0B
+1796655924.5 | telemetry | seq=2225 gw_up=11124429
+1796655929.5 | telemetry | seq=2226 gw_up=11129429
+1796655934.6 | telemetry | seq=2227 gw_up=11134429
+1796655939.6 | telemetry | seq=2228 gw_up=11139428
+1796655944.7 | telemetry | seq=2229 gw_up=11144428
+1796655949.7 | telemetry | seq=2230 gw_up=11149428
+1796655953.7 | [progress] tel=496 events=0 status=42 buf=0B
+1796655954.7 | telemetry | seq=2231 gw_up=11154428
+1796655959.8 | telemetry | seq=2232 gw_up=11159427
+1796655959.8 | status | online | gw_up=11160083
+1796655964.8 | telemetry | seq=2233 gw_up=11164427
+1796655969.8 | telemetry | seq=2234 gw_up=11169427
+1796655974.9 | telemetry | seq=2235 gw_up=11174427
+1796655979.9 | telemetry | seq=2236 gw_up=11179426
+1796655983.9 | [progress] tel=502 events=0 status=43 buf=0B
+1796655985.0 | telemetry | seq=2237 gw_up=11184426
+1796655990.0 | telemetry | seq=2238 gw_up=11189426
+1796655995.0 | telemetry | seq=2239 gw_up=11194426
+1796656000.1 | telemetry | seq=2240 gw_up=11199425
+1796656005.1 | telemetry | seq=2241 gw_up=11204425
+1796656009.1 | telemetry | seq=2242 gw_up=11209425
+1796656014.2 | telemetry | seq=2243 gw_up=11214425
+1796656014.2 | [progress] tel=509 events=0 status=43 buf=0B
+1796656019.2 | telemetry | seq=2244 gw_up=11219424
+1796656020.2 | status | online | gw_up=11220083
+1796656024.2 | telemetry | seq=2245 gw_up=11224424
+1796656029.3 | telemetry | seq=2246 gw_up=11229424
+1796656034.3 | telemetry | seq=2247 gw_up=11234424
+1796656039.4 | telemetry | seq=2248 gw_up=11239423
+1796656044.4 | telemetry | seq=2249 gw_up=11244423
+1796656044.4 | [progress] tel=515 events=0 status=44 buf=0B
+1796656049.4 | telemetry | seq=2250 gw_up=11249422
+1796656054.4 | telemetry | seq=2251 gw_up=11254423
+1796656059.5 | telemetry | seq=2252 gw_up=11259422
+1796656064.5 | telemetry | seq=2253 gw_up=11264422
+1796656069.5 | telemetry | seq=2254 gw_up=11269421
+1796656074.6 | telemetry | seq=2255 gw_up=11274421
+1796656074.6 | [progress] tel=521 events=0 status=44 buf=0B
+1796656079.6 | telemetry | seq=2256 gw_up=11279421
+1796656080.6 | status | online | gw_up=11280083
+1796656084.7 | telemetry | seq=2257 gw_up=11284421
+1796656089.7 | telemetry | seq=2258 gw_up=11289420
+1796656094.7 | telemetry | seq=2259 gw_up=11294420
+1796656099.8 | telemetry | seq=2260 gw_up=11299420
+1796656104.8 | telemetry | seq=2261 gw_up=11304420
+1796656104.8 | [progress] tel=527 events=0 status=45 buf=0B
+1796656109.8 | telemetry | seq=2262 gw_up=11309419
+1796656114.9 | telemetry | seq=2263 gw_up=11314419
+1796656119.9 | telemetry | seq=2264 gw_up=11319419
+1796656124.9 | telemetry | seq=2265 gw_up=11324419
+1796656130.0 | telemetry | seq=2266 gw_up=11329418
+1796656135.0 | telemetry | seq=2267 gw_up=11334418
+1796656135.0 | [progress] tel=533 events=0 status=45 buf=0B
+1796656140.1 | telemetry | seq=2268 gw_up=11339418
+1796656140.1 | status | online | gw_up=11340083
+1796656145.1 | telemetry | seq=2269 gw_up=11344418
+1796656149.2 | telemetry | seq=2270 gw_up=11349417
+1796656154.2 | telemetry | seq=2271 gw_up=11354417
+1796656159.3 | telemetry | seq=2272 gw_up=11359417
+1796656164.3 | telemetry | seq=2273 gw_up=11364417
+1796656165.3 | [progress] tel=539 events=0 status=46 buf=0B
+1796656169.4 | telemetry | seq=2274 gw_up=11369416
+1796656174.4 | telemetry | seq=2275 gw_up=11374416
+1796656179.4 | telemetry | seq=2276 gw_up=11379416
+1796656184.5 | telemetry | seq=2277 gw_up=11384416
+1796656189.5 | telemetry | seq=2278 gw_up=11389415
+1796656194.5 | telemetry | seq=2279 gw_up=11394415
+1796656195.6 | [progress] tel=545 events=0 status=46 buf=0B
+1796656199.6 | telemetry | seq=2280 gw_up=11399415
+1796656200.6 | status | online | gw_up=11400083
+1796656204.6 | telemetry | seq=2281 gw_up=11404415
+1796656209.7 | telemetry | seq=2282 gw_up=11409414
+1796656214.7 | telemetry | seq=2283 gw_up=11414414
+1796656219.7 | telemetry | seq=2284 gw_up=11419414
+1796656224.8 | telemetry | seq=2285 gw_up=11424414
+1796656225.8 | [progress] tel=551 events=0 status=47 buf=0B
+1796656229.8 | telemetry | seq=2286 gw_up=11429413
+1796656234.9 | telemetry | seq=2287 gw_up=11434413
+1796656240.0 | telemetry | seq=2288 gw_up=11439413
+1796656245.0 | telemetry | seq=2289 gw_up=11444413
+1796656250.0 | telemetry | seq=2290 gw_up=11449412
+1796656255.1 | telemetry | seq=2291 gw_up=11454412
+1796656256.1 | [progress] tel=557 events=0 status=47 buf=0B
+1796656260.1 | telemetry | seq=2292 gw_up=11459412
+1796656260.1 | status | online | gw_up=11460083
+1796656265.1 | telemetry | seq=2293 gw_up=11464412
+1796656270.1 | telemetry | seq=2294 gw_up=11469411
+1796656274.2 | telemetry | seq=2295 gw_up=11474411
+1796656279.2 | telemetry | seq=2296 gw_up=11479410
+1796656284.3 | telemetry | seq=2297 gw_up=11484410
+1796656286.3 | [progress] tel=563 events=0 status=48 buf=0B
+1796656289.3 | telemetry | seq=2298 gw_up=11489410
+1796656294.4 | telemetry | seq=2299 gw_up=11494410
+1796656299.4 | telemetry | seq=2300 gw_up=11499409
+1796656304.5 | telemetry | seq=2301 gw_up=11504409
+1796656309.5 | telemetry | seq=2302 gw_up=11509409
+1796656314.5 | telemetry | seq=2303 gw_up=11514409
+1796656316.5 | [progress] tel=569 events=0 status=48 buf=0B
+1796656319.5 | telemetry | seq=2304 gw_up=11519408
+1796656320.5 | status | online | gw_up=11520083
+1796656324.6 | telemetry | seq=2305 gw_up=11524409
+1796656329.6 | telemetry | seq=2306 gw_up=11529408
+1796656334.7 | telemetry | seq=2307 gw_up=11534408
+1796656339.7 | telemetry | seq=2308 gw_up=11539407
+1796656344.7 | telemetry | seq=2309 gw_up=11544407
+1796656346.7 | [progress] tel=575 events=0 status=49 buf=0B
+1796656349.8 | telemetry | seq=2310 gw_up=11549407
+1796656354.8 | telemetry | seq=2311 gw_up=11554407
+1796656359.9 | telemetry | seq=2312 gw_up=11559406
+1796656364.9 | telemetry | seq=2313 gw_up=11564406
+1796656370.0 | telemetry | seq=2314 gw_up=11569406
+1796656375.0 | telemetry | seq=2315 gw_up=11574406
+1796656377.0 | [progress] tel=581 events=0 status=49 buf=0B
+1796656380.1 | telemetry | seq=2316 gw_up=11579405
+1796656380.1 | status | online | gw_up=11580083
+1796656385.1 | telemetry | seq=2317 gw_up=11584405
+1796656390.1 | telemetry | seq=2318 gw_up=11589405
+1796656395.1 | telemetry | seq=2319 gw_up=11594405
+1796656399.2 | telemetry | seq=2320 gw_up=11599404
+1796656404.2 | telemetry | seq=2321 gw_up=11604404
+1796656407.2 | [progress] tel=587 events=0 status=50 buf=0B
+1796656409.2 | telemetry | seq=2322 gw_up=11609404
+1796656414.3 | telemetry | seq=2323 gw_up=11614404
+1796656419.3 | telemetry | seq=2324 gw_up=11619403
+1796656424.3 | telemetry | seq=2325 gw_up=11624403
+1796656429.4 | telemetry | seq=2326 gw_up=11629403
+1796656434.4 | telemetry | seq=2327 gw_up=11634403
+1796656437.4 | [progress] tel=593 events=0 status=50 buf=0B
+1796656439.4 | telemetry | seq=2328 gw_up=11639402
+1796656440.4 | status | online | gw_up=11640083
+1796656444.5 | telemetry | seq=2329 gw_up=11644402
+1796656449.5 | telemetry | seq=2330 gw_up=11649402
+1796656454.5 | telemetry | seq=2331 gw_up=11654402
+1796656459.5 | telemetry | seq=2332 gw_up=11659401
+1796656464.6 | telemetry | seq=2333 gw_up=11664401
+1796656467.6 | [progress] tel=599 events=0 status=51 buf=0B
+1796656469.6 | telemetry | seq=2334 gw_up=11669401
+1796656474.7 | telemetry | seq=2335 gw_up=11674401
+1796656479.7 | telemetry | seq=2336 gw_up=11679400
+1796656484.7 | telemetry | seq=2337 gw_up=11684400
+1796656489.8 | telemetry | seq=2338 gw_up=11689400
+1796656494.8 | telemetry | seq=2339 gw_up=11694400
+1796656497.8 | [progress] tel=605 events=0 status=51 buf=0B
+1796656499.8 | telemetry | seq=2340 gw_up=11699399
+1796656499.8 | status | online | gw_up=11700083
+1796656504.9 | telemetry | seq=2341 gw_up=11704399
+1796656509.9 | telemetry | seq=2342 gw_up=11709398
+1796656515.0 | telemetry | seq=2343 gw_up=11714399
+1796656520.0 | telemetry | seq=2344 gw_up=11719398
+1796656525.0 | telemetry | seq=2345 gw_up=11724398
+1796656528.1 | [progress] tel=611 events=0 status=52 buf=0B
+1796656530.1 | telemetry | seq=2346 gw_up=11729398
+1796656535.1 | telemetry | seq=2347 gw_up=11734398
+1796656539.1 | telemetry | seq=2348 gw_up=11739397
+1796656544.2 | telemetry | seq=2349 gw_up=11744397
+1796656549.2 | telemetry | seq=2350 gw_up=11749397
+1796656554.2 | telemetry | seq=2351 gw_up=11754397
+1796656558.2 | [progress] tel=617 events=0 status=52 buf=0B
+1796656559.2 | telemetry | seq=2352 gw_up=11759396
+1796656560.2 | status | online | gw_up=11760083
+1796656564.3 | telemetry | seq=2353 gw_up=11764396
+1796656569.3 | telemetry | seq=2354 gw_up=11769396
+1796656574.3 | telemetry | seq=2355 gw_up=11774395
+1796656579.4 | telemetry | seq=2356 gw_up=11779395
+1796656584.5 | telemetry | seq=2357 gw_up=11784395
+1796656588.5 | [progress] tel=623 events=0 status=53 buf=0B
+1796656589.5 | telemetry | seq=2358 gw_up=11789394
+1796656594.5 | telemetry | seq=2359 gw_up=11794395
+1796656599.6 | telemetry | seq=2360 gw_up=11799394
+1796656604.6 | telemetry | seq=2361 gw_up=11804394
+1796656609.6 | telemetry | seq=2362 gw_up=11809393
+1796656614.6 | telemetry | seq=2363 gw_up=11814394
+1796656618.7 | [progress] tel=629 events=0 status=53 buf=0B
+1796656619.7 | telemetry | seq=2364 gw_up=11819393
+1796656620.7 | status | online | gw_up=11820083
+1796656624.7 | telemetry | seq=2365 gw_up=11824393
+1796656629.8 | telemetry | seq=2366 gw_up=11829392
+1796656634.8 | telemetry | seq=2367 gw_up=11834393
+1796656639.8 | telemetry | seq=2368 gw_up=11839392
+1796656644.9 | telemetry | seq=2369 gw_up=11844392
+1796656648.9 | [progress] tel=635 events=0 status=54 buf=0B
+1796656649.9 | telemetry | seq=2370 gw_up=11849391
+1796656655.0 | telemetry | seq=2371 gw_up=11854391
+1796656660.0 | telemetry | seq=2372 gw_up=11859391
+1796656665.0 | telemetry | seq=2373 gw_up=11864391
+1796656670.1 | telemetry | seq=2374 gw_up=11869390
+1796656675.1 | telemetry | seq=2375 gw_up=11874390
+1796656679.1 | telemetry | seq=2376 gw_up=11879390
+1796656679.1 | [progress] tel=642 events=0 status=54 buf=0B
+1796656680.1 | status | online | gw_up=11880083
+1796656684.2 | telemetry | seq=2377 gw_up=11884390
+1796656689.2 | telemetry | seq=2378 gw_up=11889389
+1796656694.3 | telemetry | seq=2379 gw_up=11894389
+1796656699.3 | telemetry | seq=2380 gw_up=11899389
+1796656704.3 | telemetry | seq=2381 gw_up=11904389
+1796656709.3 | telemetry | seq=2382 gw_up=11909388
+1796656709.3 | [progress] tel=648 events=0 status=55 buf=0B
+1796656714.4 | telemetry | seq=2383 gw_up=11914388
+1796656719.4 | telemetry | seq=2384 gw_up=11919388
+1796656724.4 | telemetry | seq=2385 gw_up=11924388
+1796656729.5 | telemetry | seq=2386 gw_up=11929387
+1796656734.5 | telemetry | seq=2387 gw_up=11934387
+1796656739.5 | telemetry | seq=2388 gw_up=11939387
+1796656739.5 | [progress] tel=654 events=0 status=55 buf=0B
+1796656740.5 | status | online | gw_up=11940083
+1796656744.6 | telemetry | seq=2389 gw_up=11944387
+1796656749.6 | telemetry | seq=2390 gw_up=11949386
+1796656754.6 | telemetry | seq=2391 gw_up=11954386
+1796656759.7 | telemetry | seq=2392 gw_up=11959386
+1796656764.7 | telemetry | seq=2393 gw_up=11964386
+1796656769.7 | telemetry | seq=2394 gw_up=11969385
+1796656769.7 | [progress] tel=660 events=0 status=56 buf=0B
+1796656774.8 | telemetry | seq=2395 gw_up=11974385
+1796656779.8 | telemetry | seq=2396 gw_up=11979385
+1796656784.9 | telemetry | seq=2397 gw_up=11984385
+1796656789.9 | telemetry | seq=2398 gw_up=11989384
+1796656794.9 | telemetry | seq=2399 gw_up=11994384
+1796656800.0 | telemetry | seq=2400 gw_up=11999383
+1796656800.0 | status | online | gw_up=12000083
+1796656800.0 | [progress] tel=666 events=0 status=57 buf=0B
+1796656805.0 | telemetry | seq=2401 gw_up=12004384
+1796656810.1 | telemetry | seq=2402 gw_up=12009383
+1796656815.1 | telemetry | seq=2403 gw_up=12014383
+1796656820.1 | telemetry | seq=2404 gw_up=12019383
+1796656825.1 | telemetry | seq=2405 gw_up=12024382
+1796656829.1 | telemetry | seq=2406 gw_up=12029382
+1796656830.1 | [progress] tel=672 events=0 status=57 buf=0B
+1796656834.2 | telemetry | seq=2407 gw_up=12034382
+1796656839.2 | telemetry | seq=2408 gw_up=12039382
+1796656844.2 | telemetry | seq=2409 gw_up=12044382
+1796656849.3 | telemetry | seq=2410 gw_up=12049381
+1796656854.3 | telemetry | seq=2411 gw_up=12054381
+1796656859.3 | telemetry | seq=2412 gw_up=12059380
+1796656860.3 | status | online | gw_up=12060083
+1796656860.3 | [progress] tel=678 events=0 status=58 buf=0B
+1796656864.4 | telemetry | seq=2413 gw_up=12064381
+1796656869.4 | telemetry | seq=2414 gw_up=12069380
+1796656874.4 | telemetry | seq=2415 gw_up=12074380
+1796656879.4 | telemetry | seq=2416 gw_up=12079379
+1796656884.5 | telemetry | seq=2417 gw_up=12084379
+1796656889.5 | telemetry | seq=2418 gw_up=12089379
+1796656890.5 | [progress] tel=684 events=0 status=58 buf=0B
+1796656894.5 | telemetry | seq=2419 gw_up=12094379
+1796656899.6 | telemetry | seq=2420 gw_up=12099378
+1796656904.6 | telemetry | seq=2421 gw_up=12104378
+1796656909.7 | telemetry | seq=2422 gw_up=12109378
+1796656914.7 | telemetry | seq=2423 gw_up=12114378
+1796656919.8 | telemetry | seq=2424 gw_up=12119377
+1796656920.8 | status | online | gw_up=12120083
+1796656920.8 | [progress] tel=690 events=0 status=59 buf=0B
+1796656924.8 | telemetry | seq=2425 gw_up=12124377
+1796656929.8 | telemetry | seq=2426 gw_up=12129377
+1796656934.8 | telemetry | seq=2427 gw_up=12134377
+1796656939.9 | telemetry | seq=2428 gw_up=12139376
+1796656944.9 | telemetry | seq=2429 gw_up=12144376
+1796656949.9 | telemetry | seq=2430 gw_up=12149376
+1796656950.9 | [progress] tel=696 events=0 status=59 buf=0B
+1796656955.0 | telemetry | seq=2431 gw_up=12154376
+1796656960.0 | telemetry | seq=2432 gw_up=12159375
+1796656965.0 | telemetry | seq=2433 gw_up=12164375
+1796656970.1 | telemetry | seq=2434 gw_up=12169375
+1796656974.1 | telemetry | seq=2435 gw_up=12174375
+1796656979.2 | telemetry | seq=2436 gw_up=12179374
+1796656980.2 | status | online | gw_up=12180083
+1796656981.2 | [progress] tel=702 events=0 status=60 buf=0B
+1796656984.2 | telemetry | seq=2437 gw_up=12184374
+1796656989.3 | telemetry | seq=2438 gw_up=12189374
+1796656994.3 | telemetry | seq=2439 gw_up=12194374
+1796656999.3 | telemetry | seq=2440 gw_up=12199373
+1796657004.4 | telemetry | seq=2441 gw_up=12204373
+1796657009.4 | telemetry | seq=2442 gw_up=12209373
+1796657011.5 | [progress] tel=708 events=0 status=60 buf=0B
+1796657014.5 | telemetry | seq=2443 gw_up=12214373
+1796657019.5 | telemetry | seq=2444 gw_up=12219372
+1796657024.5 | telemetry | seq=2445 gw_up=12224372
+1796657029.5 | telemetry | seq=2446 gw_up=12229372
+1796657034.6 | telemetry | seq=2447 gw_up=12234372
+1796657039.6 | telemetry | seq=2448 gw_up=12239371
+1796657040.6 | status | online | gw_up=12240083
+1796657041.6 | [progress] tel=714 events=0 status=61 buf=0B
+1796657044.6 | telemetry | seq=2449 gw_up=12244371
+1796657049.7 | telemetry | seq=2450 gw_up=12249371
+1796657054.7 | telemetry | seq=2451 gw_up=12254371
+1796657059.8 | telemetry | seq=2452 gw_up=12259370
+1796657064.8 | telemetry | seq=2453 gw_up=12264370
+1796657069.8 | telemetry | seq=2454 gw_up=12269370
+1796657071.8 | [progress] tel=720 events=0 status=61 buf=0B
+T1 connected_at=2026-12-07T12:00:20.557+00:00 connected=True
+=== VERDICT ===
+{
+ "T0_connected_at": "2026-12-07T12:00:20.557+00:00",
+ "T1_connected_at": "2026-12-07T12:00:20.557+00:00",
+ "T1_connected": true,
+ "telemetry_frames": 720,
+ "events": [],
+ "status_lines": 61,
+ "stats": {
+  "reconnects": 0,
+  "partial_retained": 0,
+  "parse_errors": 0,
+  "pings_sent": 0,
+  "other_msgs": 0
+ },
+ "span_s": 3595.5,
+ "max_gap_s": 5.07,
+ "seq_first": 1735,
+ "seq_last": 2454,
+ "seq_gap_count": 0,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "status_coverage": "60/60 minutes covered",
+ "B1_pass": true,
+ "B2_pass": true,
+ "T8_pass": true,
+ "D2_status_coverage_ok": true,
+ "overall": "PASS"
+}

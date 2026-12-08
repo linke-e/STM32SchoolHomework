@@ -1,0 +1,39 @@
+{
+ "soak_start_local": "2026-12-07T22:02:38",
+ "soak_start_utc": "2026-12-07T14:02:38Z",
+ "planned_duration_s": 32400,
+ "sampling_interval_ms": 5000,
+ "observers": [
+  "deploy/integration/soak_v2.py (32400s)",
+  "qt_app.exe deploy build (PID see below)"
+ ],
+ "emqx_clients_at_start": [
+  {
+   "clientid": "gateway_stm32_001",
+   "username": "stm32_001",
+   "connected": true,
+   "connected_at": "2026-12-07T12:00:20.557+00:00"
+  },
+  {
+   "clientid": "desktop_6d3af177",
+   "username": "desktop_app",
+   "connected": true,
+   "connected_at": "2026-12-07T13:56:24.419+00:00"
+  }
+ ],
+ "db_rows_at_start": 959,
+ "db_last_at_start": "2026-12-07T14:02:34Z",
+ "stack_start": {
+  "used_B": 697,
+  "baseline_B": 696,
+  "line_B": 1920,
+  "first_non_a5": "0x20001F90",
+  "note": "corrected algorithm (bottom-up first non-A5)"
+ },
+ "h12_gateway_heap": "NOT_RUN (pending end-of-run justification)",
+ "reset_detection": "Broker-side only (LWT/uptime/connected_at) — CH340 RX on STM32 PA2, gateway UART0 banners not audible; wiring must stay as-is",
+ "soak_effective_start_local": "2026-12-07T22:24:32",
+ "soak_effective_start_utc": "2026-12-07T14:24:32Z",
+ "note": "首启(22:02)因进程管理混乱作废；正式窗=22:24:32 起 9 段×3600s。布置期处置：发现运行中 qt_app(21:27 实例)零入库并重启恢复（故障态证据 qtv2_stall_evidence.txt）；水位起点 697B（修正判读算法）。活性判据=EMQX 客户端表 soakv2-57594699 存活（keepalive 60s 窗验证 ALIVE）。",
+ "liveness_proof": "soakv2 client survived 95s > keepalive kick window (22:33)"
+}

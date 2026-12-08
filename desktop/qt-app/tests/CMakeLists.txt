@@ -44,6 +44,8 @@ set(SIO_TVDB_BULK_N "60000" CACHE STRING "Rows per device for query-plan bulk te
 sio_add_test(tst_migration)
 sio_add_test(tst_repository)
 sio_add_test(tst_protocol_validation)
+sio_add_test(tst_ingest_stats)
+sio_add_test(tst_appconfig)
 sio_add_test(tst_command_flow)
 sio_add_test(tst_queryplans)
 target_compile_definitions(tst_queryplans PRIVATE SIO_TVDB_BULK_N=${SIO_TVDB_BULK_N})
@@ -83,7 +85,7 @@ add_test(NAME harness_tvdb_product COMMAND harness_tvdb_product --out "${CMAKE_C
 add_executable(broker_smoke tst_broker_smoke.cpp)
 target_compile_definitions(broker_smoke PRIVATE
     SIO_QT_APP_EXE="$<TARGET_FILE:qt_app>")
-target_link_libraries(broker_smoke PRIVATE Qt6::Core Qt6::Network)
+target_link_libraries(broker_smoke PRIVATE Qt6::Core Qt6::Network Qt6::Sql)
 add_test(NAME broker_smoke COMMAND broker_smoke)
 set_tests_properties(broker_smoke PROPERTIES
     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QT6_BIN_DIR}"

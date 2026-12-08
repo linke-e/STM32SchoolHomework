@@ -34,6 +34,7 @@ add_library(iot_infrastructure STATIC
     src/infrastructure/protocol/StrictJson.cpp
     src/infrastructure/protocol/MessageValidator.cpp
     src/infrastructure/protocol/Mappers.cpp
+    src/infrastructure/diagnostics/IngestStats.cpp
     src/infrastructure/database/DatabaseManager.cpp
     src/infrastructure/database/MigrationRunner.cpp
     src/infrastructure/database/SqlUtil.cpp

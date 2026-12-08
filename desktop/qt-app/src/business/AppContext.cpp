@@ -192,7 +192,8 @@ bool AppContext::reconnectWithConfig(const MqttConfig& config)
 
 bool AppContext::saveUserConfig(const MqttConfig& config, QString* errorOut)
 {
-    // 与 AppConfig::load 默认路径一致（%APPDATA%/stm32-iot/qt-app.ini；
+    // 与 AppConfig::load 默认路径一致（AppConfigLocation=Windows 实测
+    // %LOCALAPPDATA%\stm32-iot\qt-app\qt-app.ini；
     // 仓库外，AGENTS.md 凭据策略允许的落点）。仅写 broker 段，其余键保留。
     const QString base = QStandardPaths::writableLocation(
         QStandardPaths::AppConfigLocation);

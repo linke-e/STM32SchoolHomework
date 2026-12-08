@@ -1,0 +1,30 @@
+T0 connected_at=2026-12-07T12:00:20.557+00:00 connected=True
+{
+ "T0_connected_at": "2026-12-07T12:00:20.557+00:00",
+ "T1_connected_at": "2026-12-07T12:00:20.557+00:00",
+ "T1_connected": true,
+ "telemetry_frames": 720,
+ "events": [],
+ "status_lines": 61,
+ "stats": {
+  "reconnects": 0,
+  "partial_retained": 0,
+  "parse_errors": 0,
+  "pings_sent": 0,
+  "other_msgs": 0
+ },
+ "span_s": 3595.3,
+ "max_gap_s": 5.07,
+ "seq_first": 7499,
+ "seq_last": 8218,
+ "seq_gap_count": 0,
+ "hb_lost_n": 0,
+ "hb_recovered_n": 0,
+ "status_coverage": "60/60 minutes covered",
+ "B1_pass": true,
+ "B2_pass": true,
+ "T8_pass": true,
+ "D2_status_coverage_ok": true,
+ "overall": "PASS"
+}
+--- 904 lines -> E:\Cache\RemoteStore\基于STM32的物联网数据采集上位机系统\tests\reports\evidence\RPT-T05-006_soak9h\soak_v2_seg9_of_3600s.txt

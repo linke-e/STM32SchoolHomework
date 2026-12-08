@@ -1,0 +1,26 @@
+2026-12-08T06:34:51.311Z INFO  [676c] infra: 配置文件：C:\Users\lt\AppData\Local\Temp\cr7_run\S5_qt-app.ini
+2026-12-08T06:34:51.311Z INFO  [676c] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T06:34:51.311Z INFO  [676c] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S5.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:34:51.332Z INFO  [676c] infra: 迁移前备份完成: C:/Users/lt/AppData/Local/Temp/cr7_run/S5.db.backup-20261208T063451Z-v0.sqlite
+2026-12-08T06:34:51.335Z INFO  [676c] infra: 迁移 0 → 1 完成
+2026-12-08T06:34:51.335Z INFO  [676c] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-08T06:34:51.336Z INFO  [676c] infra: db connection opened: conn_1_startup_Qt mainThread-   2702338241984 (thread Qt mainThread-   2702338241984)
+2026-12-08T06:34:51.341Z INFO  [ab94] infra: db connection opened: conn_1_ui-query_ui-query-   2702338662944 (thread ui-query-   2702338662944)
+2026-12-08T06:34:51.386Z INFO  [b1fc] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=19105, username=<unset>, password=<unset>, keepAlive=15s, cmdTimeout=5000ms, backoff=500..2000ms x2}
+2026-12-08T06:34:51.391Z INFO  [b1fc] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:34:51.637Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:35:51.640Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:36:51.653Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:37:51.475Z WARN  [b1fc] infra: 已连接 180 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T06:37:51.723Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:38:51.757Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:39:51.526Z WARN  [b1fc] infra: 已连接 300 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T06:39:51.775Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:40:51.807Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:41:51.561Z WARN  [b1fc] infra: 已连接 420 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T06:41:51.822Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:42:51.835Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:43:51.626Z WARN  [b1fc] infra: 已连接 540 秒但未收到任何消息（订阅/路由/网关侧可疑）
+2026-12-08T06:43:51.873Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:44:51.363Z WARN  [b1fc] infra: Broker 连接断开
+2026-12-08T06:44:51.369Z INFO  [676c] biz.app: 退出收尾完成（线程已停，WAL checkpoint）

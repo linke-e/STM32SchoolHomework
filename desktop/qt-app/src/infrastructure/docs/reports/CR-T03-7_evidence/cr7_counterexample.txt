@@ -1,0 +1,112 @@
+[A/counterexample] build rc=0 errors=0 warnings=0
+
+[A/counterexample] ctest rc=8
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 5: tst_appconfig
+1/1 Test #5: tst_appconfig ....................***Failed    0.05 sec
+********* Start testing of TestAppConfig *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 10
+PASS   : TestAppConfig::initTestCase()
+FAIL!  : TestAppConfig::relative_db_path_anchors_to_app_dir() Compared values are not the same
+   Actual   (cfg.value().databasePath): "data/telemetry.db"
+   Expected (expected)                : "D:/BuildRequire/Qt/_src/qtapp-build/tests/data/telemetry.db"
+D:\BuildRequire\qtapp_src\tests\tst_appconfig.cpp(51) : failure location
+PASS   : TestAppConfig::absolute_db_path_is_preserved()
+PASS   : TestAppConfig::missing_logging_file_defaults_to_file()
+PASS   : TestAppConfig::explicit_empty_log_file_stays_console_only()
+PASS   : TestAppConfig::ini_path_is_recorded()
+PASS   : TestAppConfig::cleanupTestCase()
+Totals: 6 passed, 1 failed, 0 skipped, 0 blacklisted, 15ms
+********* Finished testing of TestAppConfig *********
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.06 sec
+
+The following tests FAILED:
+	  5 - tst_appconfig (Failed)
+Errors while running CTest
+
+
+[A/restore] build rc=0 errors=0 warnings=0
+
+[A/restore] ctest rc=0
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 5: tst_appconfig
+1/1 Test #5: tst_appconfig ....................   Passed    0.12 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+
+[B/counterexample] build rc=0 errors=0 warnings=0
+
+[B/counterexample] ctest rc=8
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 14: broker_smoke
+1/1 Test #14: broker_smoke .....................***Failed   34.28 sec
+[SMOKE] fake broker @127.0.0.1:57414
+[BROKER] raw read 34 bytes: 10 20 00 04 4d 51 54 54 04 02 00 0f 00 14 62 72 6f 6b 65 72 73 6d 6f 6b 65 5f 65 32 65 64 32 37 33 61
+[BROKER] CONNECT #1 -> CONNACK rc=0
+[BROKER] raw read 124 bytes: 82 1f 00 02 00 1a 69 6f 74 2f 76 31 2f 64 65 76 69 63 65 73 2f 2b 2f 74 65 6c 65 6d 65 74 72 79 01 82 1c 00 03 00 17 69 6f 74 2f 76 31 2f 64 65 76 69 63 65 73 2f 2b 2f 73 74 61 74 75 73 01 82 1b 00 04 00 16 69 6f 74 2f 76 31 2f 64 65 76 69 63 65 73 2f 2b 2f 65 76 65 6e 74 01 82 1e 00 05 00 19 69 6f 74 2f 76 31 2f 64 65 76 69 63 65 73 2f 2b 2f 72 65 73 70 6f 6e 73 65 01
+[BROKER] SUBSCRIBE #1 -> SUBACK
+[BROKER] SUBSCRIBE #2 -> SUBACK
+[BROKER] SUBSCRIBE #3 -> SUBACK
+[BROKER] SUBSCRIBE #4 -> SUBACK
+[BROKER] raw read 2 bytes: c0 00
+[BROKER] PINGREQ #1 -> PINGRESP
+[BROKER] raw read 2 bytes: c0 00
+[BROKER] PINGREQ #2 -> PINGRESP
+[BROKER] raw read 2 bytes: e0 00
+[BROKER] DISCONNECT 收到（客户端主动断开）
+[BROKER] client disconnected
+[SMOKE] qt_app 退出 rc=0 (normal)
+[SMOKE] 判定：CONNECT=1(需≥1) SUBSCRIBE=4(需≥4) PINGREQ=2(需≥2) app_rc=0(需0) 跨线程告警=无(需无) 入库 msg=0 行=0(需 1/1)
+--- qt_app stderr ---
+2026-12-08T06:18:31.013Z INFO  [8d64] infra: �����ļ���D:\BuildRequire\Qt\_src\qtapp-build\tests\broker_smoke\qt-app.ini
+2026-12-08T06:18:31.013Z INFO  [8d64] infra: �����qt-app��Qt 6.11.2��
+2026-12-08T06:18:31.013Z INFO  [8d64] infra: ���ݿ��ļ���D:/BuildRequire/Qt/_src/qtapp-build/tests/broker_smoke/data.db�����̹���Ŀ¼��D:/BuildRequire/Qt/_src/qtapp-build/tests��
+2026-12-08T06:18:31.024Z INFO  [8d64] infra: Ǩ��բ�ţ�user_version=1 �� Ŀ�� 1������
+2026-12-08T06:18:31.024Z INFO  [8d64] biz.app: ���ݿ������user_version=1��բ��������
+2026-12-08T06:18:31.025Z INFO  [8d64] infra: db connection opened: conn_1_startup_Qt mainThread-   2397102801296 (thread Qt mainThread-   2397102801296)
+2026-12-08T06:18:31.030Z INFO  [89ac] infra: db connection opened: conn_1_ui-query_ui-query-   2397103488448 (thread ui-query-   2397103488448)
+2026-12-08T06:18:31.073Z INFO  [8bb0] infra: ���� Broker��MqttConfig{host=127.0.0.1, port=57414, username=<unset>, password=<unset>, keepAlive=15s, cmdTimeout=5000ms, backoff=500..2000ms x2}
+2026-12-08T06:18:31.078Z INFO  [8bb0] infra: Broker �����ӣ�������ɣ�4 ��������QoS1��
+2026-12-08T06:18:31.331Z INFO  [8bb0] infra: ����ͳ�ƣ��� 0��ң�� 0���� ���� 0��У�� 0 / �ظ� 0���� ��� 0 ��/0 �� �� ʧ�� 0������ 0��
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+2026-12-08T06:19:04.953Z WARN  [8bb0] infra: Broker ���ӶϿ�
+2026-12-08T06:19:04.956Z INFO  [8d64] biz.app: �˳���β��ɣ��߳���ͣ��WAL checkpoint��
+2026-12-08T06:19:04.956Z INFO  [8d64] infra: �˳���rc=0��
+
+----------------------
+[SMOKE] FAIL
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  34.29 sec
+
+The following tests FAILED:
+	 14 - broker_smoke (Failed)
+Errors while running CTest
+
+
+[B/restore] build rc=0 errors=0 warnings=0
+
+[B/restore] ctest rc=0
+Internal ctest changing into directory: D:/BuildRequire/Qt/_src/qtapp-build
+Test project D:/BuildRequire/Qt/_src/qtapp-build
+    Start 14: broker_smoke
+1/1 Test #14: broker_smoke .....................   Passed   34.26 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  34.26 sec

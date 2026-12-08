@@ -1,0 +1,17 @@
+== S3 (late) 2026-12-08 14:44:36 ==
+cwd=D:\BuildRequire\Qt\_src\qtapp-build  minutes=10  port=19103
+db=C:\Users\lt\AppData\Local\Temp\cr7_run/S3.db
+rows 0 -> 83  rc=0
+broker connects=1 subscribes=4 pingreqs=27 delivered=83
+samples(s): 0.0s rows=-1 sent=0 | 60.1s rows=0 sent=0 | 120.1s rows=0 sent=0 | 180.2s rows=0 sent=0 | 240.3s rows=12 sent=12 | 300.3s rows=24 sent=24 | 360.4s rows=36 sent=36 | 420.0s rows=47 sent=47 | 480.1s rows=59 sent=59 | 540.2s rows=71 sent=71 | 600.4s rows=83 sent=83
+--- key log ---
+2026-12-08T06:34:36.636Z INFO  [a8fc] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S3.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:37:36.970Z INFO  [a684] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:37:37.262Z INFO  [a684] infra: 接收统计：收 1（遥测 1）· 丢弃 0（校验 0 / 重复 0）· 入库 1 条/2 行 · 失败 0（连续 0）
+2026-12-08T06:38:37.266Z INFO  [a684] infra: 接收统计：收 12（遥测 12）· 丢弃 0（校验 0 / 重复 0）· 入库 12 条/24 行 · 失败 0（连续 0）
+2026-12-08T06:39:37.303Z INFO  [a684] infra: 接收统计：收 24（遥测 24）· 丢弃 0（校验 0 / 重复 0）· 入库 24 条/48 行 · 失败 0（连续 0）
+2026-12-08T06:40:37.543Z INFO  [a684] infra: 接收统计：收 36（遥测 36）· 丢弃 0（校验 0 / 重复 0）· 入库 36 条/72 行 · 失败 0（连续 0）
+2026-12-08T06:41:37.562Z INFO  [a684] infra: 接收统计：收 48（遥测 48）· 丢弃 0（校验 0 / 重复 0）· 入库 48 条/96 行 · 失败 0（连续 0）
+2026-12-08T06:42:37.581Z INFO  [a684] infra: 接收统计：收 59（遥测 59）· 丢弃 0（校验 0 / 重复 0）· 入库 59 条/118 行 · 失败 0（连续 0）
+2026-12-08T06:43:37.608Z INFO  [a684] infra: 接收统计：收 71（遥测 71）· 丢弃 0（校验 0 / 重复 0）· 入库 71 条/142 行 · 失败 0（连续 0）
+--- end ---

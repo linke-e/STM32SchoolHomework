@@ -14,6 +14,7 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDir>
 #include <QMessageBox>
 #include <QTimer>
 
@@ -52,6 +53,8 @@ int main(int argc, char* argv[])
     lo.maxSizeBytes = cfg.value().logging.maxSizeMb * 1024 * 1024;
     lo.backups = cfg.value().logging.backups;
     Logger::instance().init(lo);
+    INFRA_LOG.info(QStringLiteral("配置文件：%1")
+                       .arg(QDir::toNativeSeparators(cfg.value().iniPath)));
     INFRA_LOG.info(QStringLiteral("启动：%1（Qt %2）")
                        .arg(QApplication::applicationName())
                        .arg(QString::fromLatin1(qVersion())));

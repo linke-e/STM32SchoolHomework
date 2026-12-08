@@ -125,7 +125,7 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
 
 ## 7. 配置与凭据
 
-- `AppConfig::load(cliPath)`：显式 INI → `%APPDATA%/stm32-iot/qt-app.ini` → 内置默认；broker 段可被环境变量 `SIO_BROKER_HOST/PORT/USERNAME/PASSWORD` 覆盖。
+- `AppConfig::load(cliPath)`：显式 INI → 标准配置位置（Windows = `%LOCALAPPDATA%\stm32-iot\qt-app\qt-app.ini`）。**找不到 INI 时不再静默回退**：直接报错（`5003`，消息含所查路径与处置），**唯一例外**是四个环境变量 `SIO_BROKER_HOST` / `SIO_BROKER_PORT`（须为 1–65535 整数）/ `SIO_BROKER_USERNAME` / `SIO_BROKER_PASSWORD` **齐全**——此时无需 INI 即可启动（`cfg.iniPath` 记为「(环境变量，无 INI 文件)」）。缺任意一个 → 仍报错，并在消息中点名缺项。INI 存在时环境变量仍覆盖 broker 段。
 - 样例：`desktop/qt-app/config/qt-app.ini.example`。**凭据不进 Git**（默认路径在仓库外；密码日志经 `maskSecret` 掩码）。
 - 关键默认值与校验：keepAlive 15–120 s；commandTimeoutMs 必须 >4200（默认 5000）；重连 1s×2 上限 60s；clientId 每次启动重新生成（`desktop_<8hex>`）。
 
@@ -149,3 +149,22 @@ class Logger              { /* init(Options) / log(level, subsystem, msg) */ };
 - sensor_error 限频状态为进程内存态：重启后窗口重置（尽力而为的通知语义，不属数据通道）。
 - WAL：进程级异常退出恢复已实测（tst_wal_recovery）；OS 崩溃/断电级属 HARDWARE/Soak（R5，NOT_RUN）。
 - sequence 跳号仅统计丢失（日志），无插补、无事件（协议规定仅统计）。
+## 10. 接收/入库诊断探针（CR-T03-7，2026-12-08）
+
+`infrastructure/diagnostics/IngestStats.h` —— 进程级、线程安全的计数探针，用于区分「没收到 / 收到被丢弃 / 写库失败」三类运行期状态：
+
+```cpp
+#include "infrastructure/diagnostics/IngestStats.h"
+const sio::IngestStatsSnapshot s = sio::IngestStats::instance().snapshot();
+// s.received / s.droppedValidation / s.droppedDuplicate /
+// s.ingestedMessages / s.ingestedRows / s.ingestFailed /
+// s.consecutiveIngestFailures / last*UtcMs
+const bool stalled = sio::IngestStats::instance().ingestStalled(nowMs, 120000);
+```
+
+- **线程约束**：任意线程可调用（内部 `std::atomic` 无锁）；`snapshot()` 为逐字段读，并发下允许近似一致，**不得**用于精确对账。
+- **语义**：`received` 在 `onMessage` 入口计数（先于校验）；`droppedValidation`/`droppedDuplicate` 分列；`ingestedRows` 为实际写入的行数（遥测按指标行计，status/event/response 各 1）。
+- **日志**：MQTT 工作线程每 60 s 写一条 `接收统计：…`（INFO）；`ingestStalled` ≥2 min 或「已连接 ≥3 min 零消息」写 WARNING（节流 120 s）。
+- **界面**：主窗口状态栏常驻 `收 N · 丢弃 M · 入库 K 条/R 行 · 失败 F`，停滞时变红提示（presentation 侧，Agent 04 复核中）。
+- **配置取证**：启动首行日志含生效 INI 路径；`DatabaseManager` 构造记为最终**绝对**库路径 + 进程工作目录；`AppConfig::load` 把相对 `database.path`/`logging.file` 锚定到 `applicationDirPath()`，未配置日志文件时默认写 `%LOCALAPPDATA%/stm32-iot/qt-app/logs/qt-app.log`（显式 `file=` 空值仍为仅控制台）。
+

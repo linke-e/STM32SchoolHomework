@@ -1,0 +1,7 @@
+DEPLOY synced: same size=True
+DEPLOYED run from unrelated cwd: rc=0 in 10.6s
+  database created inside the working directory: False
+  log: 2026-12-08T07:37:06.535Z INFO  [c64c] infra: 配置文件：C:\Users\lt\AppData\Local\stm32-iot\qt-app\qt-app.ini
+  log: 2026-12-08T07:37:06.535Z INFO  [c64c] infra: 数据库文件：E:/Cache/RemoteStore/基于STM32的物联网数据采集上位机系统/desktop/qt-app/build/data/telemetry.db（进程工作目录：C:/Windows/TEMP/a00r6/t037/unrelated_cwd）
+  log: 2026-12-08T07:37:06.871Z INFO  [bbc4] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+  deployed dir now has its own data/telemetry.db: True

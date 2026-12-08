@@ -1,0 +1,15 @@
+tests\reports\evidence\RPT-T05-006_soak9h\stack\stack_end.bin size=2560
+  A deepest non-A5 at 0x20001F90 -> bytes used above it = 696 (inclusive 697)
+  B highest remaining A5 at 0x200021EC -> legacy reading = 91 B
+  A5 bytes remaining=1870 of 2560
+  bytes around the deepest point: a5 a5 a5 a5 a5 a5 a5 a5 df 37 00 00 00 02 00 00 41 01 00 00
+tests\reports\evidence\RPT-T05-006_soak9h\stack\stack_start.bin size=2560
+  A deepest non-A5 at 0x20001F90 -> bytes used above it = 696 (inclusive 697)
+  B highest remaining A5 at 0x200021EC -> legacy reading = 91 B
+  A5 bytes remaining=1870 of 2560
+  bytes around the deepest point: a5 a5 a5 a5 a5 a5 a5 a5 df 37 00 00 00 02 00 00 41 01 00 00
+firmware\stm32\reports\evidence\RPT-T01-008\stack_crt0154.bin size=2560
+  A deepest non-A5 at 0x20001F90 -> bytes used above it = 696 (inclusive 697)
+  B highest remaining A5 at 0x200021EC -> legacy reading = 91 B
+  A5 bytes remaining=1870 of 2560
+  bytes around the deepest point: a5 a5 a5 a5 a5 a5 a5 a5 df 37 00 00 00 02 00 00 41 01 00 00

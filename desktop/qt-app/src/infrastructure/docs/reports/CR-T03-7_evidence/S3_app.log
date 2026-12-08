@@ -1,0 +1,80 @@
+2026-12-08T06:34:36.635Z INFO  [a8fc] infra: 配置文件：C:\Users\lt\AppData\Local\Temp\cr7_run\S3_qt-app.ini
+2026-12-08T06:34:36.635Z INFO  [a8fc] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T06:34:36.636Z INFO  [a8fc] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S3.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:34:36.656Z INFO  [a8fc] infra: 迁移前备份完成: C:/Users/lt/AppData/Local/Temp/cr7_run/S3.db.backup-20261208T063436Z-v0.sqlite
+2026-12-08T06:34:36.659Z INFO  [a8fc] infra: 迁移 0 → 1 完成
+2026-12-08T06:34:36.659Z INFO  [a8fc] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-08T06:34:36.660Z INFO  [a8fc] infra: db connection opened: conn_1_startup_Qt mainThread-   2735358161680 (thread Qt mainThread-   2735358161680)
+2026-12-08T06:34:36.666Z INFO  [9d58] infra: db connection opened: conn_1_ui-query_ui-query-   2735358359120 (thread ui-query-   2735358359120)
+2026-12-08T06:34:36.714Z INFO  [a684] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=19103, username=<unset>, password=<unset>, keepAlive=15s, cmdTimeout=5000ms, backoff=500..2000ms x2}
+2026-12-08T06:34:40.805Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:34:41.301Z INFO  [a684] infra: 重连尝试（backoff=1000ms）
+2026-12-08T06:34:45.398Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:34:46.389Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:34:50.492Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:34:52.483Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:34:56.579Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:34:58.581Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:02.665Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:04.652Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:08.762Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:10.769Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:14.873Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:16.876Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:20.963Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:22.953Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:27.048Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:29.049Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:33.150Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:35.142Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:39.230Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:41.219Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:45.326Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:47.328Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:51.437Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:53.441Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:35:57.535Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:35:59.533Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:03.630Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:05.630Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:09.732Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:11.734Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:15.835Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:17.832Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:21.932Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:23.921Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:28.022Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:30.017Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:34.118Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:36.118Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:40.182Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:42.176Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:46.276Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:48.268Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:52.354Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:36:54.359Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:36:58.449Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:00.448Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:04.547Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:06.558Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:10.655Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:12.662Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:16.742Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:18.734Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:22.812Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:24.819Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:28.907Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:30.904Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:34.973Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:37:36.969Z INFO  [a684] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:37:36.970Z INFO  [a684] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:37:37.185Z INFO  [a684] infra: db connection opened: conn_1_mqtt_mqtt-worker-   2735358513520 (thread mqtt-worker-   2735358513520)
+2026-12-08T06:37:37.262Z INFO  [a684] infra: 接收统计：收 1（遥测 1）· 丢弃 0（校验 0 / 重复 0）· 入库 1 条/2 行 · 失败 0（连续 0）
+2026-12-08T06:38:37.266Z INFO  [a684] infra: 接收统计：收 12（遥测 12）· 丢弃 0（校验 0 / 重复 0）· 入库 12 条/24 行 · 失败 0（连续 0）
+2026-12-08T06:39:37.303Z INFO  [a684] infra: 接收统计：收 24（遥测 24）· 丢弃 0（校验 0 / 重复 0）· 入库 24 条/48 行 · 失败 0（连续 0）
+2026-12-08T06:40:37.543Z INFO  [a684] infra: 接收统计：收 36（遥测 36）· 丢弃 0（校验 0 / 重复 0）· 入库 36 条/72 行 · 失败 0（连续 0）
+2026-12-08T06:41:37.562Z INFO  [a684] infra: 接收统计：收 48（遥测 48）· 丢弃 0（校验 0 / 重复 0）· 入库 48 条/96 行 · 失败 0（连续 0）
+2026-12-08T06:42:37.581Z INFO  [a684] infra: 接收统计：收 59（遥测 59）· 丢弃 0（校验 0 / 重复 0）· 入库 59 条/118 行 · 失败 0（连续 0）
+2026-12-08T06:43:37.608Z INFO  [a684] infra: 接收统计：收 71（遥测 71）· 丢弃 0（校验 0 / 重复 0）· 入库 71 条/142 行 · 失败 0（连续 0）
+2026-12-08T06:44:36.673Z WARN  [a684] infra: Broker 连接断开
+2026-12-08T06:44:36.680Z INFO  [a8fc] biz.app: 退出收尾完成（线程已停，WAL checkpoint）

@@ -75,6 +75,8 @@ private:
     void handleEvent(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
     void handleResponse(const ValidatedMessage& msg, const QByteArray& raw, qint64 now);
     void logReject(const QString& topic, const ValidationFailure& f) const;
+    // CR-T03-7：接收/丢弃/入库计数健康检查（周期统计 + 停滞告警）。
+    void logIngestHealth(qint64 now);
 
     MqttConfig m_config;
     QMqttClient* m_client = nullptr;
@@ -83,6 +85,9 @@ private:
     int m_backoffMs = 0;
     bool m_stopping = false;
     bool m_connected = false;
+    qint64 m_connectedSinceMs = 0;   // 本次连接建立时刻（无消息告警用）
+    qint64 m_lastStatsLogMs = 0;     // 周期统计行节流
+    qint64 m_lastStallWarnMs = 0;    // 停滞告警节流
 
     MessageValidator m_validator;
     MessageIdDedup m_dedup{ 8192 };

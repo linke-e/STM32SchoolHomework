@@ -50,18 +50,19 @@ STM32↔ESP UART；ESP↔EMQX；Qt↔EMQX；MQTTX 观察和发测试消息。
 ### M4 — 系统验收与发布
 Agent 06 组织端到端、异常恢复、24h 稳定性和发布；Agent 05 独立报告；Agent 00 审查。
 **Gate：** 真实硬件主链路和发布文档完成。
+（"24h"已于 2026-12-08 校准为"单次连续运行不少于 9 小时"，见 `ACCEPTANCE_CRITERIA.md` 文首的校准记录。）
 
 ## 阻塞规则
 依赖未通过 Gate 不得验收；公共接口变化时受影响任务转 BLOCKED；并行任务用独立分支/Worktree；Agent 06 不得私改模块内部实现绕过缺陷。
 
-## Gate 状态（Agent 00 维护；2026-12-02）
+## Gate 状态（Agent 00 维护；2026-12-08）
 
 | Gate | 状态 | 宣告依据 |
 |---|---|---|
 | M0 | **CLOSED（2026-11-29）** | M0_GATE_REVIEW §8（O1–O6 全关；EMQX 6.3.3 实测固定 + Agent 00 复跑冒烟 13/13） |
 | M1 | **CLOSED（2026-12-02）** | REVIEW_M2-002 §4：模块 01/02/03/05 全 ACCEPTED，官方向量集 1.2.0 四方同判据 |
 | M2 | **CLOSED（2026-12-02）** | REVIEW_M2-002 §4：T-03 API FROZEN、T-04 ACCEPTED、「UI 不直接访问 MQTT/SQL」双方独立 grep 零命中 |
-| M3 | **就绪，未开始**（等待硬件窗口） | 就绪面板见 REVIEW_M2-002 §5；EMQX live、三家 SIMULATED 全绿、互审全闭环 |
-| M4 | 未开始 | 依赖 M3 |
+| M3 | **CLOSED（2026-12-07）** | REVIEW_M3-001：八个步骤在真实硬件上全部通过；联调期间的 14 个问题记录全部关闭 |
+| M4 | **CLOSED（2026-12-08）** | REVIEW_M4-001：真实硬件主链路通过；9 小时连续运行测试通过并经 Agent 00 独立复核；Qt 部署说明完成。带出一项未验证事项：网关的空闲内存没有测量（H-12） |
 
-模块验收台账：T-01/T-02/T-03/T-04 **ACCEPTED**（REVIEW_M2-001 §5 + REVIEW_M2-002 §3）；向量集 1.2.0 ACCEPTED；T-06 主线（集成/发布/24h）属 M3/M4。
+模块验收台账：T-01/T-02/T-03/T-04 **ACCEPTED**（REVIEW_M2-001 §5 + REVIEW_M2-002 §3）；向量集 1.2.0 ACCEPTED；T-06 的集成与发布义务已在 M3、M4 完成。

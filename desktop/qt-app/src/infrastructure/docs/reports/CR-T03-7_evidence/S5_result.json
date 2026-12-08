@@ -1,0 +1,130 @@
+{
+ "tag": "S5",
+ "mode": "silent",
+ "cwd": "D:\\BuildRequire\\Qt\\_src\\qtapp-build",
+ "minutes": 10,
+ "port": 19105,
+ "offscreen": true,
+ "db": "C:\\Users\\lt\\AppData\\Local\\Temp\\cr7_run/S5.db",
+ "rows_before": 0,
+ "rows_after": 0,
+ "app_rc": 0,
+ "connects": 1,
+ "subscribes": 4,
+ "pingreqs": 39,
+ "delivered": 0,
+ "samples": [
+  {
+   "t": 0.0,
+   "rows": -1,
+   "delivered": 0,
+   "connects": 0,
+   "subscribes": 0,
+   "pingreqs": 0
+  },
+  {
+   "t": 60.1,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 3
+  },
+  {
+   "t": 120.1,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 8
+  },
+  {
+   "t": 180.2,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 12
+  },
+  {
+   "t": 240.3,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 16
+  },
+  {
+   "t": 300.3,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 20
+  },
+  {
+   "t": 360.4,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 24
+  },
+  {
+   "t": 420.0,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 27
+  },
+  {
+   "t": 480.1,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 31
+  },
+  {
+   "t": 540.2,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 36
+  },
+  {
+   "t": 600.3,
+   "rows": 0,
+   "delivered": 0,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 39,
+   "exiting": true
+  }
+ ],
+ "key_log": [
+  "2026-12-08T06:34:51.311Z INFO  [676c] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S5.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）",
+  "2026-12-08T06:34:51.391Z INFO  [b1fc] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）",
+  "2026-12-08T06:34:51.637Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:35:51.640Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:36:51.653Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:37:51.475Z WARN  [b1fc] infra: 已连接 180 秒但未收到任何消息（订阅/路由/网关侧可疑）",
+  "2026-12-08T06:37:51.723Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:38:51.757Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:39:51.526Z WARN  [b1fc] infra: 已连接 300 秒但未收到任何消息（订阅/路由/网关侧可疑）",
+  "2026-12-08T06:39:51.775Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:40:51.807Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:41:51.561Z WARN  [b1fc] infra: 已连接 420 秒但未收到任何消息（订阅/路由/网关侧可疑）",
+  "2026-12-08T06:41:51.822Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:42:51.835Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:43:51.626Z WARN  [b1fc] infra: 已连接 540 秒但未收到任何消息（订阅/路由/网关侧可疑）",
+  "2026-12-08T06:43:51.873Z INFO  [b1fc] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）"
+ ],
+ "note": [
+  "14:34:51 broker listen on 19105",
+  "14:44:51 broker stopped (clients dropped)"
+ ],
+ "second_db_mtime": 1796710243.4028876
+}

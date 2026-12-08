@@ -1,17 +1,19 @@
 # 硬件架构与接口
 
-> **M3 接线与装配总表**：端到端 pin-to-pin 接线、供电/共地、烧录期差异、实物核对清单见 [M3_WIRING_ASSEMBLY.md](M3_WIRING_ASSEMBLY.md)（2026-12-02 起为接线文档入口；引脚权威 = `firmware/stm32/stm32_iot_node.ioc`）。
+> **M3 接线与装配总表**：端到端 pin-to-pin 接线、供电/共地、烧录期差异、实物核对清单见 [M3_WIRING_ASSEMBLY.md](M3_WIRING_ASSEMBLY.md)（2026-12-02 起为接线文档入口；引脚权威 = `firmware/stm32/stm32_iot_node.ioc`）。带图片的接线说明另见 `firmware/运行态接线表.md`、`firmware/测试态接线表A.md`、`firmware/测试态接线表B.md`。
 
 ## 1. 组成
-STM32F103C8T6、ESP8266 ESP-01S + 转接底板、DHT22、BH1750FVI、ST-Link、稳定 3.3V 电源。
+STM32F103C8T6、ESP8266 ESP-01S + 转接底板、DHT22、BH1750FVI、ST-Link、USB 转串口模块（CH340）。供电方式按实测确定：ESP 底板由 STM32 开发板的 5V 引脚供电（底板自带的稳压器把 5V 降到 3.3V），3.3V 只供给两个传感器。
 
 ## 2. 硬件框图
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#000000","primaryColor":"#000000","primaryTextColor":"#ffffff","primaryBorderColor":"#ffffff","lineColor":"#ffffff","secondaryColor":"#000000","secondaryTextColor":"#ffffff","secondaryBorderColor":"#ffffff","tertiaryColor":"#000000","tertiaryTextColor":"#ffffff","tertiaryBorderColor":"#ffffff","clusterBkg":"#000000","clusterBorder":"#ffffff","edgeLabelBackground":"#000000","titleColor":"#ffffff"}}}%%
 flowchart TB
-    P["Regulated 3.3V supply"] --> MCU["STM32F103C8T6"]
-    P --> ESP["ESP-01S adapter + ESP8266"]
+    P["5V 供电（经底板稳压器）"] --> ESP["ESP-01S adapter + ESP8266"]
+    P3["3.3V"] --> MCU["STM32F103C8T6"]
+    P3 --> DHT["DHT22"]
+    P3 --> BH["BH1750 module"]
     DHT["DHT22"] -->|"GPIO data"| MCU
     BH["BH1750 module"] <-->|"I2C"| MCU
     MCU <-->|"3.3V UART"| ESP
@@ -30,8 +32,9 @@ flowchart TB
 | ESP UART RX | PA10 / USART1_RX | 接 ESP TX |
 | BH1750 SCL | PB6 / I2C1_SCL | I2C 上拉 |
 | BH1750 SDA | PB7 / I2C1_SDA | I2C 上拉 |
-| DHT22 DATA | PB0（示例） | GPIO 双向时序 |
-| ESP RST（可选） | PB1（示例） | 通过适当电路控制 |
+| DHT22 DATA | PB0 | GPIO 双向时序，固件已启用内部上拉 |
+| 调试串口 TX | PA2（USART2_TX） | 115200，只发送日志，用来观察启动自检结果 |
+| ESP RST（可选） | PB1（规划，未实现） | 固件没有配置这个引脚，ESP 的复位由底板负责 |
 | SWDIO | PA13 | ST-Link |
 | SWCLK | PA14 | ST-Link |
 
@@ -45,6 +48,13 @@ flowchart TB
 5. 禁止 5V UART TX 直接接 ESP8266 RX。
 6. 正常启动时 GPIO0、GPIO2、EN/CH_PD、RST 必须满足启动绑带要求；正常启动通常 GPIO0、GPIO2、EN、RST 为高。下载模式另行处理。
 7. 转接板接口针脚顺序依版本而异，按丝印和万用表核对，不能只凭商品图推断。
+
+**实物联调中遇到的问题（2026-12-07）：**
+
+8. ESP-01S 没有防呆结构，可以反向插入 180°，插入后模块发热、指示灯不亮。插入前核对引脚顺序。
+9. BH1750 模块的引脚顺序要以模块丝印为准，曾把电源和地接反，纠正后模块仍然正常。
+10. USB 转串口模块接在供电不足的 USB 集线器上时，会在 ESP 发射无线信号时反复掉线。要接到电脑主板的 USB 口上，跳线选在 3.3V 一侧。
+11. 杜邦线和排针的接触不良会造成串口数据时断时续，表现为网关反复重启或者收不到数据。排查时先检查接线，再怀疑程序。
 
 ## 5. 传感器要求
 ### DHT22

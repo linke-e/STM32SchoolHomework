@@ -1,0 +1,9 @@
+閰嶇疆閿欒锛歔code=5003] 找不到配置文件：C:\Users\lt\AppData\Local\stm32-iot\qt-app\qt-app.ini
+处置（任选其一）：
+  1) 用 --config <ini路径> 指定配置文件；
+  2) 在上述位置放置 qt-app.ini（可从部署包示例复制）；
+  3) 用环境变量 SIO_BROKER_HOST/PORT/USERNAME/PASSWORD 注入。 (subsystem=infra.config, retryable=no)
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile
+libpng warning: iCCP: known incorrect sRGB profile

@@ -1,0 +1,22 @@
+2026-12-08T06:34:34.471Z INFO  [b578] infra: 配置文件：C:\Users\lt\AppData\Local\Temp\cr7_run\S1_qt-app.ini
+2026-12-08T06:34:34.471Z INFO  [b578] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T06:34:34.471Z INFO  [b578] infra: 数据库文件：D:/BuildRequire/Qt/_src/qtapp-build/data/telemetry.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:34:34.487Z INFO  [b578] infra: 迁移闸门：user_version=1 ≥ 目标 1，跳过
+2026-12-08T06:34:34.488Z INFO  [b578] biz.app: 数据库就绪：user_version=1（闸门跳过）
+2026-12-08T06:34:34.489Z INFO  [b578] infra: db connection opened: conn_1_startup_Qt mainThread-   2665387318848 (thread Qt mainThread-   2665387318848)
+2026-12-08T06:34:34.493Z INFO  [b2f8] infra: db connection opened: conn_1_ui-query_ui-query-   2665387860624 (thread ui-query-   2665387860624)
+2026-12-08T06:34:34.542Z INFO  [9614] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=19101, username=<unset>, password=<unset>, keepAlive=15s, cmdTimeout=5000ms, backoff=500..2000ms x2}
+2026-12-08T06:34:34.548Z INFO  [9614] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:34:34.793Z INFO  [9614] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:34:39.624Z INFO  [9614] infra: db connection opened: conn_1_mqtt_mqtt-worker-   2665387744144 (thread mqtt-worker-   2665387744144)
+2026-12-08T06:35:34.799Z INFO  [9614] infra: 接收统计：收 11（遥测 11）· 丢弃 0（校验 0 / 重复 0）· 入库 11 条/22 行 · 失败 0（连续 0）
+2026-12-08T06:36:34.830Z INFO  [9614] infra: 接收统计：收 23（遥测 23）· 丢弃 0（校验 0 / 重复 0）· 入库 23 条/46 行 · 失败 0（连续 0）
+2026-12-08T06:37:34.879Z INFO  [9614] infra: 接收统计：收 35（遥测 35）· 丢弃 0（校验 0 / 重复 0）· 入库 35 条/70 行 · 失败 0（连续 0）
+2026-12-08T06:38:34.887Z INFO  [9614] infra: 接收统计：收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0）
+2026-12-08T06:39:34.887Z INFO  [9614] infra: 接收统计：收 59（遥测 59）· 丢弃 0（校验 0 / 重复 0）· 入库 59 条/118 行 · 失败 0（连续 0）
+2026-12-08T06:40:34.894Z INFO  [9614] infra: 接收统计：收 70（遥测 70）· 丢弃 0（校验 0 / 重复 0）· 入库 70 条/140 行 · 失败 0（连续 0）
+2026-12-08T06:41:35.138Z INFO  [9614] infra: 接收统计：收 82（遥测 82）· 丢弃 0（校验 0 / 重复 0）· 入库 82 条/164 行 · 失败 0（连续 0）
+2026-12-08T06:42:35.200Z INFO  [9614] infra: 接收统计：收 94（遥测 94）· 丢弃 0（校验 0 / 重复 0）· 入库 94 条/188 行 · 失败 0（连续 0）
+2026-12-08T06:43:35.218Z INFO  [9614] infra: 接收统计：收 106（遥测 106）· 丢弃 0（校验 0 / 重复 0）· 入库 106 条/212 行 · 失败 0（连续 0）
+2026-12-08T06:44:34.520Z WARN  [9614] infra: Broker 连接断开
+2026-12-08T06:44:34.527Z INFO  [b578] biz.app: 退出收尾完成（线程已停，WAL checkpoint）

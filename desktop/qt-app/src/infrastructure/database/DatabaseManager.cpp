@@ -4,6 +4,7 @@
 #include "infrastructure/logging/Logger.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QSqlDriver>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -78,6 +79,12 @@ DatabaseManager::DatabaseManager(QString filePath)
         const int slash = qMax(m_filePath.lastIndexOf(u'/'), m_filePath.lastIndexOf(u'\\'));
         m_backupDir = slash >= 0 ? m_filePath.left(slash) : QStringLiteral(".");
     }
+    // CR-T03-7：启动即记录最终绝对库路径与进程工作目录。历史上「连接正常但
+    // 不入库」的真因正是同一 exe 在不同 cwd 下打开了第二份 data/telemetry.db
+    //（C:/Users/lt/data），当时的界面与日志都没有披露这一点。
+    INFRA_LOG.info(QStringLiteral("数据库文件：%1（进程工作目录：%2）")
+                       .arg(QFileInfo(m_filePath).absoluteFilePath(),
+                            QDir::currentPath()));
 }
 
 DatabaseManager::~DatabaseManager()

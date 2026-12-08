@@ -1,0 +1,82 @@
+2026-12-08T06:34:45.533Z INFO  [9318] infra: 配置文件：C:\Users\lt\AppData\Local\Temp\cr7_run\S4_qt-app.ini
+2026-12-08T06:34:45.533Z INFO  [9318] infra: 启动：qt-app（Qt 6.11.2）
+2026-12-08T06:34:45.533Z INFO  [9318] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S4.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）
+2026-12-08T06:34:45.553Z INFO  [9318] infra: 迁移前备份完成: C:/Users/lt/AppData/Local/Temp/cr7_run/S4.db.backup-20261208T063445Z-v0.sqlite
+2026-12-08T06:34:45.556Z INFO  [9318] infra: 迁移 0 → 1 完成
+2026-12-08T06:34:45.556Z INFO  [9318] biz.app: 数据库就绪：user_version=1（已迁移）
+2026-12-08T06:34:45.557Z INFO  [9318] infra: db connection opened: conn_1_startup_Qt mainThread-   1591289976992 (thread Qt mainThread-   1591289976992)
+2026-12-08T06:34:45.563Z INFO  [9f24] infra: db connection opened: conn_1_ui-query_ui-query-   1591290579584 (thread ui-query-   1591290579584)
+2026-12-08T06:34:45.608Z INFO  [ac10] infra: 连接 Broker：MqttConfig{host=127.0.0.1, port=19104, username=<unset>, password=<unset>, keepAlive=15s, cmdTimeout=5000ms, backoff=500..2000ms x2}
+2026-12-08T06:34:45.613Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:34:45.862Z INFO  [ac10] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）
+2026-12-08T06:34:50.680Z INFO  [ac10] infra: db connection opened: conn_1_mqtt_mqtt-worker-   1591290417360 (thread mqtt-worker-   1591290417360)
+2026-12-08T06:35:45.886Z INFO  [ac10] infra: 接收统计：收 11（遥测 11）· 丢弃 0（校验 0 / 重复 0）· 入库 11 条/22 行 · 失败 0（连续 0）
+2026-12-08T06:36:45.916Z INFO  [ac10] infra: 接收统计：收 23（遥测 23）· 丢弃 0（校验 0 / 重复 0）· 入库 23 条/46 行 · 失败 0（连续 0）
+2026-12-08T06:37:45.979Z INFO  [ac10] infra: 接收统计：收 35（遥测 35）· 丢弃 0（校验 0 / 重复 0）· 入库 35 条/70 行 · 失败 0（连续 0）
+2026-12-08T06:38:45.764Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:38:46.267Z INFO  [ac10] infra: 重连尝试（backoff=1000ms）
+2026-12-08T06:38:50.359Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:38:51.369Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:38:55.467Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:38:57.479Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:01.548Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:03.543Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:07.638Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:09.642Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:13.730Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:15.744Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:19.834Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:21.838Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:25.927Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:27.928Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:32.013Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:34.020Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:38.111Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:40.113Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:44.206Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:46.206Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:50.305Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:52.303Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:39:56.393Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:39:58.388Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:02.479Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:04.478Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:08.564Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:10.562Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:14.642Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:16.644Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:20.730Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:22.724Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:26.772Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:28.762Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:32.824Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:34.811Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:38.872Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:40.872Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:44.964Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:46.951Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:51.035Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:53.032Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:40:57.117Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:40:59.109Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:03.194Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:05.191Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:09.268Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:11.267Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:15.354Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:17.346Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:21.439Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:23.434Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:27.534Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:29.530Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:33.610Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:35.614Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:39.692Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:41:41.699Z INFO  [ac10] infra: 重连尝试（backoff=2000ms）
+2026-12-08T06:41:45.767Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）
+2026-12-08T06:41:45.810Z WARN  [ac10] infra: 入库停滞：已 180 秒无成功入库（收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0））——请保存现场并检查数据库路径/写权限
+2026-12-08T06:41:46.060Z INFO  [ac10] infra: 接收统计：收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0）
+2026-12-08T06:42:46.081Z INFO  [ac10] infra: 接收统计：收 58（遥测 58）· 丢弃 0（校验 0 / 重复 0）· 入库 58 条/116 行 · 失败 0（连续 0）
+2026-12-08T06:43:46.127Z INFO  [ac10] infra: 接收统计：收 70（遥测 70）· 丢弃 0（校验 0 / 重复 0）· 入库 70 条/140 行 · 失败 0（连续 0）
+2026-12-08T06:44:45.586Z WARN  [ac10] infra: Broker 连接断开
+2026-12-08T06:44:45.594Z INFO  [9318] biz.app: 退出收尾完成（线程已停，WAL checkpoint）

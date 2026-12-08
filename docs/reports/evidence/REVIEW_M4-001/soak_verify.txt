@@ -1,0 +1,10 @@
+telemetry_messages columns: ['message_id', 'device_id', 'sequence', 'device_timestamp_utc_ms', 'received_at_utc_ms', 'raw_json']
+Qt window rows=6484 seq 1735..8218 duplicates=0 discontinuities=[] span_h=9.00
+rows in the 2 minutes before the window: 24
+gateway uptime from stored payloads: n=6484 first=8674557 last=41087859 (=11.41 h) drops=0
+value metric=humidity_rh unit='%RH' n=6484 min=38.8 max=45.3 avg=40.891671807526215
+value metric=illuminance_lux unit='lx' n=6484 min=0.0 max=0.0 avg=0.0
+value metric=temperature_c unit='°C' n=6484 min=15.9 max=17.8 avg=16.70347008019741
+device_events rows in window: 0 (columns ['id', 'device_id', 'event_type', 'severity', 'message', 'occurred_at_utc_ms', 'raw_json'])
+command_history rows in window: 0 (columns ['command_id', 'device_id', 'command', 'request_json', 'response_json', 'status', 'created_at_utc_ms', 'completed_at_utc_ms'])
+db now: total=(7830, 1796686509013) latest=12-08 07:35:09

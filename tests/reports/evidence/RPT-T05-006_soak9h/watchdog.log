@@ -1,0 +1,25 @@
+2026-12-07T22:12:06 watchdog start: target soak_v2.py 32400s
+2026-12-07T22:12:06 launch part1 outfile=soak_v2_9h.txt
+2026-12-07T22:19:36 part1 exited rc=1 ran=450.0s (0.13 h)
+2026-12-07T22:19:36 unexpected exit — restarting as part2 (approx remaining 532 min)
+2026-12-07T22:24:31 watchdog v2 start: 9 segments x 3600s (total 9h)
+2026-12-07T22:24:31 gateway at start: connected_at=2026-12-07T12:00:20.557+00:00 connected=True
+2026-12-07T22:24:32 seg1 launch outfile=soak_v2_seg1_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-07T23:24:34 seg1 done rc=0 ran=3601.8s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-07T23:24:34 seg2 launch outfile=soak_v2_seg2_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T00:24:36 seg2 done rc=0 ran=3601.3s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T00:24:36 seg3 launch outfile=soak_v2_seg3_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T01:24:38 seg3 done rc=0 ran=3602.1s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T01:24:39 seg4 launch outfile=soak_v2_seg4_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T02:24:41 seg4 done rc=0 ran=3602.1s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T02:24:41 seg5 launch outfile=soak_v2_seg5_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T03:24:44 seg5 done rc=0 ran=3601.8s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T03:24:44 seg6 launch outfile=soak_v2_seg6_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T04:24:46 seg6 done rc=0 ran=3602.1s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T04:24:47 seg7 launch outfile=soak_v2_seg7_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T05:24:49 seg7 done rc=0 ran=3601.9s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T05:24:49 seg8 launch outfile=soak_v2_seg8_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T06:24:51 seg8 done rc=0 ran=3601.6s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T06:24:51 seg9 launch outfile=soak_v2_seg9_of_3600s.txt gw_connected_at=2026-12-07T12:00:20.557+00:00
+2026-12-08T07:24:53 seg9 done rc=0 ran=3601.4s gw: 2026-12-07T12:00:20.557+00:00 -> 2026-12-07T12:00:20.557+00:00 (connected True->True)
+2026-12-08T07:24:53 all 9 segments done; per-segment results: [{"seg": 1, "rc": 0, "ran_s": 3601.8, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 2, "rc": 0, "ran_s": 3601.3, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 3, "rc": 0, "ran_s": 3602.1, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 4, "rc": 0, "ran_s": 3602.1, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 5, "rc": 0, "ran_s": 3601.8, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 6, "rc": 0, "ran_s": 3602.1, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 7, "rc": 0, "ran_s": 3601.9, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 8, "rc": 0, "ran_s": 3601.6, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}, {"seg": 9, "rc": 0, "ran_s": 3601.4, "gw_ca_before": "2026-12-07T12:00:20.557+00:00", "gw_ca_after": "2026-12-07T12:00:20.557+00:00"}]

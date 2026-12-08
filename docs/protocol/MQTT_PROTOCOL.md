@@ -1,8 +1,8 @@
 # MQTT Protocol — ESP8266 / EMQX / Qt
 
-**版本：** 1.2.0 | **协议：** MQTT 3.1.1 | **修订日期：** 2026-11-27
+**版本：** 1.2.1 | **协议：** MQTT 3.1.1 | **修订日期：** 2026-12-08
 
-> 变更记录见文末 §12。v1.1 → v1.2 依据 ADR-0003。错误码、ID 格式的唯一权威来源是 DATA_SCHEMA.md。
+> 变更记录见文末 §12。v1.1 → v1.2 依据 ADR-0003。v1.2 → v1.2.1 依据 ADR-0008（网关发布的消息改为 QoS 0）。错误码、ID 格式的唯一权威来源是 DATA_SCHEMA.md。
 
 ## 1. 连接约定
 - ESP Client ID：`gateway_<device_id>`，全局唯一。
@@ -19,11 +19,13 @@
 
 | Topic | 方向 | QoS / retain | 用途 |
 |---|---|---|---|
-| `.../telemetry` | ESP→Qt | 1 / 不 retain | 遥测 |
-| `.../status` | ESP→Qt | 1 / retain | 在线状态 |
-| `.../event` | ESP→Qt | 1 / 不 retain | 网关/链路事件 |
+| `.../telemetry` | ESP→Qt | 0 / 不 retain | 遥测 |
+| `.../status` | ESP→Qt | 0 / retain | 在线状态 |
+| `.../event` | ESP→Qt | 0 / 不 retain | 网关/链路事件 |
 | `.../command` | Qt→ESP | 1 / 不 retain | 命令 |
-| `.../response` | ESP→Qt | 1 / 不 retain | 命令响应 |
+| `.../response` | ESP→Qt | 0 / 不 retain | 命令响应 |
+
+**QoS 的取值（ADR-0008，2026-12-08）**：网关发布的四类消息（遥测、状态、事件、应答）使用 QoS 0，遗嘱消息和 Qt 下发的命令使用 QoS 1。原设计为全部 QoS 1；网关固件从首次交付起实际按 QoS 0 发布，2026-12-08 核对时发现，经项目负责人确认后修改本表，使协议与实物一致。这样取舍的理由：Broker 在局域网内，9 小时连续运行测试（6484 帧遥测）没有丢帧；网关的资源有限，在发布路径上增加等待确认的流程会带来栈溢出的风险（CR-T02-7）。Qt 端仍按 message_id 去重（§10）。
 
 `device_id` 必须匹配 DATA_SCHEMA §1 的 ID 格式。Qt 可订阅 `iot/v1/devices/+/telemetry` 等通配符，但必须按根前缀过滤收到的 Topic。V1.0 实际只部署一个设备，实现不得硬编码单设备假设。
 
@@ -147,7 +149,7 @@ Qt 与 ESP 对每条收到的消息必须依次完成以下校验，任一步失
 | stm32_heartbeat_recovered | info | ESP | 心跳恢复 |
 | uart_error_rate_high | warning | ESP | §6.2：60 秒窗口内 UART 错帧数 ≥10 |
 | uart_error_rate_recovered | info | ESP | §6.2：此前处于 high，本窗口错帧数 <10 |
-| publish_failed | warning | ESP | 一条 QoS 1 消息达到客户端最大重试仍未发布成功 |
+| publish_failed | warning | ESP | 一条消息达到客户端最大重试仍未发布成功 |
 | schema_mismatch | error | ESP / Qt | 收到 schema_version 不兼容的消息 |
 
 ### 6.2 限频与窗口规则（冻结）
@@ -246,7 +248,7 @@ Qt 与 ESP 对每条收到的消息必须依次完成以下校验，任一步失
 - 心跳超时不影响 ESP 对命令的转发尝试（失败按 timeout/1006 处理）。
 
 ## 10. 幂等、重连和安全
-- QoS 1 允许重复。**Qt 按 message_id 幂等的范围：telemetry、event、response；status 不去重**（§5）。遥测可辅助使用 `device_id + data.sequence`。
+- QoS 1 允许重复。**Qt 按 message_id 幂等的范围：telemetry、event、response；status 不去重**（§5）。遥测可辅助使用 `device_id + data.sequence`。网关发布的消息自 v1.2.1 起为 QoS 0（ADR-0008），Broker 不会重投这些消息；Qt 端的幂等处理继续保留。
 - ESP 对 `command_id` 幂等，见 §11。
 - ESP LWT 发布 retained offline；连接后发布 retained online。
 - 断线后指数退避重连（初始 1 秒，倍增，上限 60 秒），恢复后重新订阅 command。
@@ -263,6 +265,7 @@ Qt 与 ESP 对每条收到的消息必须依次完成以下校验，任一步失
 ## 12. 变更记录
 | 版本 | 日期 | 变更 | 依据 |
 |---|---|---|---|
+| 1.2.1 | 2026-12-08 | 网关发布的遥测、状态、事件、应答由 QoS 1 改为 QoS 0；命令和遗嘱保持 QoS 1。与网关固件的实际做法对齐，固件不变 | ADR-0008 |
 | 1.2.0 | 2026-11-27 | 修正 envelope 矛盾：以按类型必填矩阵取代"七字段全部必填"（command 携带 `timestamp_utc_ms`、不携带网关时间字段与 data；response 携带时间字段）；冻结接收校验顺序；冻结 schema_version 与 message_id 的格式；**status 不做 message_id 去重**（修正遗嘱固定 message_id 与幂等规则冲突导致的二次掉线丢失）；冻结 CleanSession=true；新增 60 秒状态刷新；新增 `uart_error_rate_recovered` 事件与 UART 错帧率评估规则；severity 由"默认"改为"必须等于"；冻结限频边界；冻结 ESP 命令处理顺序（采纳 Q4）、1004 响应路由、参数键集精确匹配（采纳并扩展 Q5）、`applied`/`data` 条件必填；修正查询响应 data 的校验义务与平铺映射；冻结 ESP 串行处理、command_id 幂等与时序预算（采纳 Q6） | ADR-0003 |
 | 1.1.0 | 2026-11-27 | M0 冻结前规范化（M1–M6） | ADR-0002 |
 | 1.0.0 | 2026-11-27 | 初始冻结基线 | ADR-0001 |

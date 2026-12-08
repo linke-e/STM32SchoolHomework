@@ -1,0 +1,127 @@
+{
+ "tag": "S4",
+ "mode": "flap",
+ "cwd": "D:\\BuildRequire\\Qt\\_src\\qtapp-build",
+ "minutes": 10,
+ "port": 19104,
+ "offscreen": true,
+ "db": "C:\\Users\\lt\\AppData\\Local\\Temp\\cr7_run/S4.db",
+ "rows_before": 0,
+ "rows_after": 82,
+ "app_rc": 0,
+ "connects": 2,
+ "subscribes": 8,
+ "pingreqs": 27,
+ "delivered": 82,
+ "samples": [
+  {
+   "t": 0.0,
+   "rows": -1,
+   "delivered": 0,
+   "connects": 0,
+   "subscribes": 0,
+   "pingreqs": 0
+  },
+  {
+   "t": 60.1,
+   "rows": 11,
+   "delivered": 11,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 3
+  },
+  {
+   "t": 120.1,
+   "rows": 23,
+   "delivered": 23,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 8
+  },
+  {
+   "t": 180.2,
+   "rows": 35,
+   "delivered": 35,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 12
+  },
+  {
+   "t": 240.3,
+   "rows": 47,
+   "delivered": 47,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 16
+  },
+  {
+   "t": 300.3,
+   "rows": 47,
+   "delivered": 47,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 16
+  },
+  {
+   "t": 360.4,
+   "rows": 47,
+   "delivered": 47,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 16
+  },
+  {
+   "t": 420.0,
+   "rows": 47,
+   "delivered": 47,
+   "connects": 1,
+   "subscribes": 4,
+   "pingreqs": 16
+  },
+  {
+   "t": 480.1,
+   "rows": 58,
+   "delivered": 58,
+   "connects": 2,
+   "subscribes": 8,
+   "pingreqs": 19
+  },
+  {
+   "t": 540.3,
+   "rows": 70,
+   "delivered": 70,
+   "connects": 2,
+   "subscribes": 8,
+   "pingreqs": 23
+  },
+  {
+   "t": 600.4,
+   "rows": 82,
+   "delivered": 82,
+   "connects": 2,
+   "subscribes": 8,
+   "pingreqs": 27,
+   "exiting": true
+  }
+ ],
+ "key_log": [
+  "2026-12-08T06:34:45.533Z INFO  [9318] infra: 数据库文件：C:/Users/lt/AppData/Local/Temp/cr7_run/S4.db（进程工作目录：D:/BuildRequire/Qt/_src/qtapp-build）",
+  "2026-12-08T06:34:45.613Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）",
+  "2026-12-08T06:34:45.862Z INFO  [ac10] infra: 接收统计：收 0（遥测 0）· 丢弃 0（校验 0 / 重复 0）· 入库 0 条/0 行 · 失败 0（连续 0）",
+  "2026-12-08T06:35:45.886Z INFO  [ac10] infra: 接收统计：收 11（遥测 11）· 丢弃 0（校验 0 / 重复 0）· 入库 11 条/22 行 · 失败 0（连续 0）",
+  "2026-12-08T06:36:45.916Z INFO  [ac10] infra: 接收统计：收 23（遥测 23）· 丢弃 0（校验 0 / 重复 0）· 入库 23 条/46 行 · 失败 0（连续 0）",
+  "2026-12-08T06:37:45.979Z INFO  [ac10] infra: 接收统计：收 35（遥测 35）· 丢弃 0（校验 0 / 重复 0）· 入库 35 条/70 行 · 失败 0（连续 0）",
+  "2026-12-08T06:41:45.767Z INFO  [ac10] infra: Broker 已连接，订阅完成（4 过滤器，QoS1）",
+  "2026-12-08T06:41:45.810Z WARN  [ac10] infra: 入库停滞：已 180 秒无成功入库（收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0））——请保存现场并检查数据库路径/写权限",
+  "2026-12-08T06:41:46.060Z INFO  [ac10] infra: 接收统计：收 47（遥测 47）· 丢弃 0（校验 0 / 重复 0）· 入库 47 条/94 行 · 失败 0（连续 0）",
+  "2026-12-08T06:42:46.081Z INFO  [ac10] infra: 接收统计：收 58（遥测 58）· 丢弃 0（校验 0 / 重复 0）· 入库 58 条/116 行 · 失败 0（连续 0）",
+  "2026-12-08T06:43:46.127Z INFO  [ac10] infra: 接收统计：收 70（遥测 70）· 丢弃 0（校验 0 / 重复 0）· 入库 70 条/140 行 · 失败 0（连续 0）"
+ ],
+ "note": [
+  "14:34:45 broker listen on 19104",
+  "14:38:45 broker stopped (clients dropped)",
+  "14:41:45 broker listen on 19104",
+  "14:44:45 broker stopped (clients dropped)"
+ ],
+ "second_db_mtime": 1796710243.4028876
+}
